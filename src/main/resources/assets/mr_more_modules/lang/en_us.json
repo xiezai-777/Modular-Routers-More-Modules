@@ -1,7 +1,6 @@
 {
   "item.mr_more_modules.air_transfer_upgrade": "Air Transfer Upgrade",
   "item.mr_more_modules.air_transfer_upgrade.info": "Adds %s mL per air module transfer. Install up to %s in the router.",
-  "gui.mr_more_modules.air.filters_off": "No filter",
   "gui.mr_more_modules.air.range": "%s blocks",
   "gui.mr_more_modules.air.cross": "Cross-dim",
   "gui.mr_more_modules.air.filters_help": "Only compressed air moves. Filter slots, allow/deny lists and item matching are disabled.",
@@ -71,7 +70,6 @@
   "gui.mr_more_modules.chemical_filter.invalid": "Use a filled chemical container or drag in a valid chemical from JEI. Radioactive chemicals cannot be used as filter samples.",
   "item.mr_more_modules.source_module": "Source Module",
   "item.mr_more_modules.component_filter": "Component Filter",
-  "gui.mr_more_modules.source.filters_off": "No filter",
   "gui.mr_more_modules.source.filters_help": "Only Source moves between jars. Filter slots, allow/deny lists and item matching are disabled.",
   "gui.mr_more_modules.source.termination_help": "Choose when to stop later modules in this pass. Success requires an actual Source transfer.",
   "gui.mr_more_modules.source.input": "Input",

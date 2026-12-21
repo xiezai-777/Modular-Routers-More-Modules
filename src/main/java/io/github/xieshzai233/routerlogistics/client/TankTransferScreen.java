@@ -99,8 +99,6 @@ class TankTransferScreen extends ModuleScreen {
     @Override protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
         super.renderBg(graphics, partialTicks, mouseX, mouseY);
         graphics.blit(GUI_TEXTURE, leftPos + 8, topPos + 17, 204, 0, 52, 52);
-        RouterPanel.centered(graphics, font, Component.translatable(prefix + "filters_off"),
-                leftPos + 34, topPos + 78, 56, 0xff606060);
         TransferDirectionIcons.renderRouter(graphics, leftPos, topPos);
         TransferDirectionIcons.renderTarget(graphics, leftPos, topPos, preview);
     }

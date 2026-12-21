@@ -181,7 +181,7 @@ class ResourceCoverageTest {
         for (String lang : List.of("en_us", "zh_cn")) {
             var strings = com.google.gson.JsonParser.parseString(
                     text("assets/mr_more_modules/lang/" + lang + ".json")).getAsJsonObject();
-            for (String key : List.of("filters_off", "range", "cross", "filters_help", "buffer_help",
+            for (String key : List.of("range", "cross", "filters_help", "buffer_help",
                     "range_help", "cross_help", "augments_mk2", "augments_mk3", "termination_help",
                     "redstone_help", "input", "output", "hint")) {
                 assertTrue(!strings.get("gui.mr_more_modules.air." + key).getAsString().isBlank(), lang + key);

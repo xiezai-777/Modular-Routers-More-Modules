@@ -1,7 +1,6 @@
 {
   "item.mr_more_modules.air_transfer_upgrade": "空气传输升级",
   "item.mr_more_modules.air_transfer_upgrade.info": "每件使空气模块单次传输上限增加 %s mL。每台路由器最多安装 %s 件。",
-  "gui.mr_more_modules.air.filters_off": "过滤已禁用",
   "gui.mr_more_modules.air.range": "%s 格",
   "gui.mr_more_modules.air.cross": "跨维度",
   "gui.mr_more_modules.air.filters_help": "空气模块只传输压缩空气。过滤槽、黑白名单和物品匹配开关均已禁用。",
@@ -71,7 +70,6 @@
   "gui.mr_more_modules.chemical_filter.invalid": "请用装有化学品的容器标记，或从 JEI 拖入有效化学品。放射性化学品不能用作过滤样本。",
   "item.mr_more_modules.source_module": "魔源模块",
   "item.mr_more_modules.component_filter": "组件过滤器",
-  "gui.mr_more_modules.source.filters_off": "过滤已禁用",
   "gui.mr_more_modules.source.filters_help": "魔源模块只在魔源罐之间传输魔源。过滤槽、黑白名单和物品匹配开关均已禁用。",
   "gui.mr_more_modules.source.termination_help": "选择何时停止执行后续模块。实际传输魔源才算执行成功。",
   "gui.mr_more_modules.source.input": "输入",
