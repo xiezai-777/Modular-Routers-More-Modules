@@ -182,6 +182,7 @@ public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions 
                         return false;
                     }
                     moved = gatherOrSend(router, state, pass, tank, remote, key, limit, filter, pull);
+                    if (moved > 0) TransferPulse.sent(router, bound, pull);
                 }
                 RouterActivity.transferred(router, moduleStack, moved);
                 if (moved == 0) return false;
@@ -255,6 +256,7 @@ public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions 
                 int moved = gatherOrSend(router, state, pass, tank, remote, key, limit, filter, pull);
                 if (moved > 0 || SettingsStore.quarantine(state, key).blocked(now)) {
                     state.putInt("cursor", StockRouting.after(targets, target));
+                    if (moved > 0) TransferPulse.sent(router, target, pull);
                     return moved;
                 }
             }

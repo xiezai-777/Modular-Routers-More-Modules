@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.mixin;
 
+import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.integration.Options;
 import io.github.xieshzai233.routerlogistics.integration.ModuleEditTarget;
 import me.desht.modularrouters.container.ModuleMenu;
@@ -27,8 +28,11 @@ abstract class ModuleMenuMixin {
             player.closeContainer();
             return;
         }
-        if (slot < 0 || slot >= menu.slots.size() || !(stack.getItem() instanceof PlayerModule)
-                || Options.food(stack) == 0) return;
+        if (slot < 0 || slot >= menu.slots.size()) return;
+        boolean feeding = stack.getItem() instanceof PlayerModule && Options.food(stack) != 0;
+        if (!feeding && menu.getType() != RouterLogistics.AIR_MENU.get()
+                && menu.getType() != RouterLogistics.LIGHT_MENU.get()
+                && menu.getType() != RouterLogistics.SOURCE_MENU.get()) return;
         // MR also writes ghost slots on inventory shift-click even when their widgets are hidden.
         if (slot < ModuleMenu.AUGMENT_START || type == ClickType.QUICK_MOVE
                 && slot >= ModuleMenu.AUGMENT_START + AugmentItem.SLOTS

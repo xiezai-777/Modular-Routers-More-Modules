@@ -5,7 +5,9 @@ import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.client.render.area.IPositionProvider;
 import me.desht.modularrouters.client.util.TintColor;
 import me.desht.modularrouters.container.ModuleMenu;
+import me.desht.modularrouters.config.ConfigHolder;
 import me.desht.modularrouters.core.ModItems;
+import me.desht.modularrouters.core.ModSounds;
 import me.desht.modularrouters.item.augment.PickupDelayAugment;
 import me.desht.modularrouters.item.module.DropperModule;
 import me.desht.modularrouters.item.module.IRangedModule;
@@ -16,6 +18,7 @@ import me.desht.modularrouters.logic.compiled.CompiledModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.MenuType;
@@ -56,6 +59,8 @@ public final class PositionModules {
                                 | Math.clamp(fraction(local.z), 2, 14), pos);
             }
             player.getInventory().setChanged();
+            level.playSound(null, pos, ModSounds.SUCCESS.get(), SoundSource.BLOCKS,
+                    ConfigHolder.common.sound.bleepVolume.get().floatValue(), 1.3f);
             player.displayClientMessage(Component.translatable("gui.mr_more_modules.point.bound",
                     pos.toShortString(), index + 1, light ? 16 : 1), true);
         }
@@ -172,6 +177,7 @@ public final class PositionModules {
                     return false;
                 }
                 if (timed) SettingsStore.timingSuccess(state, now);
+                TransferPulse.sent(router, target, false);
                 return true;
             } finally {
                 if (!before.equals(state)) { SettingsStore.saveState(stack, state); router.setChanged(); }

@@ -125,6 +125,7 @@ public final class Options {
                 if (!(player.containerMenu instanceof ModuleMenu m) || m.containerId != edit.menu) return;
                 var stack = ModuleEditTarget.resolve(m, player);
                 if (stack.getCount() != 1 || !update(stack, player.level(), edit.action, edit.value, edit.pos)) return;
+                if (edit.action == FOOD) AirSlots.playerFilters(m, edit.value != 0);
                 var router = m.getRouter();
                 if (router != null) {
                     router.recompileNeeded(ModularRouterBlockEntity.RecompileFlag.MODULES);

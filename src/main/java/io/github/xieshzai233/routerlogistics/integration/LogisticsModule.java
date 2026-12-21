@@ -129,6 +129,7 @@ public final class LogisticsModule extends SenderModule2 implements TransferModu
                     state.putInt("cursor", StockRouting.after(targets, target));
                     if (!SettingsStore.quarantine(state, key).blocked(now)) SettingsStore.storeQuarantine(state, key, Quarantine.CLEAR);
                     RouterActivity.transferred(router, stack, moved);
+                    if (moved > 0) TransferPulse.sent(router, target, pull);
                     return moved > 0;
                 }
             }

@@ -131,7 +131,9 @@ public final class SourceModule extends ModuleItem implements IRangedModule, ITa
                             move.amount(), router.getBlockPos(), pos, level.dimension().location());
                 }
                 RouterActivity.transferred(router, moduleStack, result == SourceTransfer.Result.MOVED ? move.amount() : 0);
-                return result == SourceTransfer.Result.MOVED;
+                if (result != SourceTransfer.Result.MOVED) return false;
+                TransferPulse.sent(router, target, inbound);
+                return true;
             } finally {
                 executing = false;
             }

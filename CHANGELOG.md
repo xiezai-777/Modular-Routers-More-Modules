@@ -1,5 +1,23 @@
 # Changelog / 更新日志
 
+## [0.7.1](https://github.com/xiezai-777/Modular-Routers-More-Modules/releases/tag/v0.7.1)
+
+### 中文
+
+- **玩家模块**。调整界面注册方式，修复重复创建界面导致的空指针风险。切换喂食模式时同步禁用过滤槽，切回物品传输后恢复原有样本。
+- **光源与精确投掷**。潜行右键成功绑定目标时播放模块化路由器的提示音，音量跟随本体设置。
+- **魔源模块**。禁用过滤槽、黑白名单和物品匹配开关，阻止 Shift 点击及 JEI 拖入写入过滤槽。保留方向、终止条件和拓展设置，更新问号帮助。
+- **传输特效**。流体、化学品、空气、魔源和精确投掷成功时显示本体传输线，线上不显示物品。输入为蓝色，输出为橙色。跨维度、超出线条编码范围、玩家供电与喂食使用紫色短线。同一路由器到同一终点每 8 刻最多触发一次，持续 4 刻。安装两个消音升级可关闭。
+- **空气模块**。方向箭头旁的 Mk2、Mk3 图标分别改为普通空气罐和强化空气罐。
+
+### English
+
+- **Player Module** registers a single screen to prevent null access from an uninitialized duplicate. Feeding disables filter slots on both sides and restores the original samples when switching back to item transfer.
+- **Light and Precision Dropper** play the Modular Routers confirmation sound after a successful sneak-use binding and respect the configured volume.
+- **Source Module** disables filter slots, allow/deny lists and item matching, including shift-click and JEI ghost placement. Direction, termination and augments remain available. Updated the help overlay.
+- **Transfer effects** use stock beams without flying items for successful fluid, chemical, air, Source and precision drop operations. Blue indicates import and orange indicates export. Cross-dimensional and out-of-range targets, player charging and feeding use a short purple beam. Each router can pulse once per endpoint every 8 ticks for 4 ticks. Two Muffler Upgrades suppress the effect.
+- **Air Modules** show a standard canister for Mk2 and a reinforced canister for Mk3 beside the direction arrow.
+
 ## [0.7.0](https://github.com/xiezai-777/Modular-Routers-More-Modules/releases/tag/v0.7.0)
 
 ### 中文

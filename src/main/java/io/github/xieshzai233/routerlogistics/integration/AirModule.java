@@ -199,6 +199,7 @@ class AirModule extends ModuleItem implements ITargetedModule, IPositionProvider
                 RouterActivity.transferred(router, moduleStack, result == SourceTransfer.Result.MOVED ? prepared.move().amount() : 0);
                 if (result != SourceTransfer.Result.MOVED) return false;
                 if (timed) SettingsStore.timingSuccess(state, now);
+                TransferPulse.sent(router, target, inbound);
                 return true;
             } finally {
                 if (!before.equals(state)) {

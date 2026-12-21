@@ -5,9 +5,11 @@ import me.desht.modularrouters.container.FilterSlot;
 import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.container.handler.AugmentHandler;
 import me.desht.modularrouters.core.ModItems;
+import me.desht.modularrouters.core.ModMenuTypes;
 import me.desht.modularrouters.item.augment.AugmentItem;
 import me.desht.modularrouters.item.module.IRangedModule;
 import me.desht.modularrouters.item.module.ModuleItem;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -24,21 +26,54 @@ public final class AirSlots {
 
     @SubscribeEvent
     public static void opened(PlayerContainerEvent.Open event) {
-        if (event.getContainer() instanceof ModuleMenu menu && (menu.getType() == RouterLogistics.AIR_MENU.get() || menu.getType() == RouterLogistics.LIGHT_MENU.get())) {
+        if (!(event.getContainer() instanceof ModuleMenu menu)) return;
+        if (menu.getType() == ModMenuTypes.PLAYER_MENU.get())
+            playerFilters(menu, Options.food(menu.getLocator().getModuleStack(event.getEntity())) != 0);
+        else if (menu.getType() == RouterLogistics.SOURCE_MENU.get()) disableFilters(menu);
+        else if (menu.getType() == RouterLogistics.AIR_MENU.get() || menu.getType() == RouterLogistics.LIGHT_MENU.get())
             configure(menu);
+    }
+
+    // MR's JEI ghost handler accepts any FilterSlot, even an inactive one.
+    // Keep the original slot and handler so returning to item mode preserves every sample.
+    private static final class DisabledFilter extends SlotItemHandler {
+        private final FilterSlot original;
+
+        DisabledFilter(FilterSlot original, int slot) {
+            super(original.getItemHandler(), slot, original.x, original.y);
+            this.original = original;
+        }
+        @Override public boolean isActive() { return false; }
+        @Override public boolean mayPlace(ItemStack stack) { return false; }
+        @Override public boolean mayPickup(Player player) { return false; }
+    }
+
+    public static void playerFilters(ModuleMenu menu, boolean feeding) {
+        if (feeding) {
+            disableFilters(menu);
+        } else {
+            for (int i = 0; i < ModuleMenu.AUGMENT_START; i++) {
+                if (menu.getSlot(i) instanceof DisabledFilter slot) menu.slots.set(i, slot.original);
+            }
         }
     }
 
+    public static ModuleMenu disableFilters(ModuleMenu menu) {
+        for (int i = 0; i < ModuleMenu.AUGMENT_START; i++) {
+            if (!(menu.getSlot(i) instanceof FilterSlot filter)) continue;
+            Slot replacement = new DisabledFilter(filter, i);
+            replacement.index = i;
+            menu.slots.set(i, replacement);
+        }
+        return menu;
+    }
+
     public static ModuleMenu configure(ModuleMenu menu) {
-        for (int i = 0; i < ModuleMenu.AUGMENT_START + AugmentItem.SLOTS; i++) {
+        disableFilters(menu);
+        for (int i = ModuleMenu.AUGMENT_START; i < ModuleMenu.AUGMENT_START + AugmentItem.SLOTS; i++) {
             Slot old = menu.getSlot(i);
             Slot replacement;
-            if (old instanceof FilterSlot filter) {
-                replacement = new FilterSlot(filter.getItemHandler(), i, old.x, old.y) {
-                    @Override public boolean isActive() { return false; }
-                    @Override public boolean mayPlace(ItemStack stack) { return false; }
-                };
-            } else if (old instanceof SlotItemHandler slot && slot.getItemHandler() instanceof AugmentHandler handler) {
+            if (old instanceof SlotItemHandler slot && slot.getItemHandler() instanceof AugmentHandler handler) {
                 var module = (ModuleItem) handler.getHolderStack().getItem();
                 replacement = new SlotItemHandler(handler, i - ModuleMenu.AUGMENT_START, old.x, old.y) {
                     @Override public boolean mayPlace(ItemStack stack) {

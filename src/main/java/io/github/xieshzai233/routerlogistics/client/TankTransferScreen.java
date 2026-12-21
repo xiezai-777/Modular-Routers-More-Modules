@@ -6,7 +6,9 @@ import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.AirTransfer;
 import io.github.xieshzai233.routerlogistics.integration.TankRouting;
+import me.desht.modularrouters.client.gui.MouseOverHelp;
 import me.desht.modularrouters.client.gui.module.ModuleScreen;
+import me.desht.modularrouters.item.module.IRangedModule;
 import me.desht.modularrouters.client.gui.widgets.button.TexturedToggleButton;
 import me.desht.modularrouters.client.util.XYPoint;
 import me.desht.modularrouters.container.ModuleMenu;
@@ -24,18 +26,44 @@ class TankTransferScreen extends ModuleScreen {
     private final ItemStack preview;
     private final String prefix;
     private final int rate;
+    private final boolean air;
+    protected MouseOverHelp help;
+    private MouseOverHelp.Button question;
 
     TankTransferScreen(ModuleMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         direction = TankRouting.direction(moduleItemStack);
-        boolean air = menu.getType() == RouterLogistics.AIR_MENU.get();
+        air = menu.getType() == RouterLogistics.AIR_MENU.get();
         prefix = air ? "gui.mr_more_modules.air." : "gui.mr_more_modules.source.";
         rate = air ? AirTransfer.PER_RUN : TankRouting.PER_RUN;
-        preview = air ? moduleItemStack.copy() : SourceJarPreview.create();
+        preview = air ? AirModuleScreen.icon(moduleItemStack.getItem() instanceof IRangedModule
+                ? "air_canister" : "reinforced_air_canister") : SourceJarPreview.create();
     }
 
     @Override public void init() {
+        boolean active = question != null && question.isToggled();
+        help = new MouseOverHelp(this);
         super.init();
+        for (var child : children()) {
+            if (child instanceof MouseOverHelp.Button button) {
+                question = button;
+                button.setToggled(active);
+            } else if (child instanceof TexturedToggleButton toggle) {
+                int x = toggle.getX() - leftPos, y = toggle.getY() - topPos;
+                // Only the five filter controls. Termination at (45,93) remains independent.
+                if ((y == 75 && x <= 45) || (y == 93 && x <= 25)) {
+                    toggle.setToggled(false);
+                    toggle.active = toggle.visible = false;
+                }
+            }
+        }
+        help.setActive(active);
+        if (!air) {
+            help.addHelpRegion(leftPos + 6, topPos + 16, leftPos + 62, topPos + 92, prefix + "filters_help");
+            help.addHelpRegion(leftPos + 44, topPos + 92, leftPos + 62, topPos + 110, prefix + "termination_help");
+            help.addHelpRegion(leftPos + 68, topPos + 16, leftPos + 122, topPos + 70, "modularrouters.guiText.popup.noDirection");
+            help.addHelpRegion(leftPos + 77, topPos + 74, leftPos + 113, topPos + 110, "modularrouters.guiText.popup.augments");
+        }
         TransferDirectionIcons.addHelp(this, false,
                 Component.translatable(prefix + "hint", rate));
         addRenderableWidget(new TexturedToggleButton(leftPos + TransferDirectionIcons.BUTTON_X,
@@ -54,6 +82,15 @@ class TankTransferScreen extends ModuleScreen {
         });
     }
 
+    @Override public MouseOverHelp getMouseOverHelp() {
+        return help == null ? super.getMouseOverHelp() : help;
+    }
+
+    @Override public void containerTick() {
+        super.containerTick();
+        help.setActive(question != null && question.isToggled());
+    }
+
     private Component directionTooltip(String mode) {
         return Component.translatable(prefix + mode).append("\n")
                 .append(Component.translatable(prefix + "hint", rate));
@@ -61,6 +98,9 @@ class TankTransferScreen extends ModuleScreen {
 
     @Override protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
         super.renderBg(graphics, partialTicks, mouseX, mouseY);
+        graphics.blit(GUI_TEXTURE, leftPos + 8, topPos + 17, 204, 0, 52, 52);
+        RouterPanel.centered(graphics, font, Component.translatable(prefix + "filters_off"),
+                leftPos + 34, topPos + 78, 56, 0xff606060);
         TransferDirectionIcons.renderRouter(graphics, leftPos, topPos);
         TransferDirectionIcons.renderTarget(graphics, leftPos, topPos, preview);
     }

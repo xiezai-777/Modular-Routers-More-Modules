@@ -2,14 +2,13 @@ package io.github.xieshzai233.routerlogistics.client;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.integration.AdaptiveStatus;
+import io.github.xieshzai233.routerlogistics.integration.AirSlots;
 import io.github.xieshzai233.routerlogistics.integration.LogisticsUpgrades;
 import io.github.xieshzai233.routerlogistics.integration.Options;
 import me.desht.modularrouters.client.gui.module.PlayerModuleScreen;
 import me.desht.modularrouters.client.gui.MouseOverHelp;
 import me.desht.modularrouters.client.util.ClientUtil;
-import me.desht.modularrouters.container.FilterSlot;
 import me.desht.modularrouters.container.ModuleMenu;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -38,12 +37,6 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
 
     @EventBusSubscriber(modid = RouterLogistics.ID, value = Dist.CLIENT)
     public static final class Events {
-        @SubscribeEvent public static void opened(ScreenEvent.Opening event) {
-            if (event.getNewScreen() instanceof PlayerModuleScreen screen && screen.getClass() == PlayerModuleScreen.class
-                    && Minecraft.getInstance().player != null) {
-                event.setNewScreen(new PlayerFeedingScreen(screen.getMenu(), Minecraft.getInstance().player.getInventory(), screen.getTitle()));
-            }
-        }
         @SubscribeEvent public static void tooltip(ItemTooltipEvent event) {
             if (event.getItemStack().getItem() instanceof LogisticsUpgrades.Adaptive)
                 ClientUtil.getOpenItemRouter().ifPresent(router -> {
@@ -54,21 +47,22 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
         }
     }
 
-    private PlayerFeedingScreen(ModuleMenu menu, Inventory inv, Component title) {
+    public PlayerFeedingScreen(ModuleMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         mode = Options.food(moduleItemStack);
-        for (int i = 0; i < ModuleMenu.AUGMENT_START; i++) {
-            if (menu.getSlot(i) instanceof FilterSlot original) {
-                net.minecraft.world.inventory.Slot slot = new FilterSlot(original.getItemHandler(), i, original.x, original.y) {
-                    @Override public boolean isActive() { return mode == 0; }
-                };
-                slot.index = i;
-                menu.slots.set(i, slot);
-            }
-        }
+    }
+
+    @Override public void onInitGui(ScreenEvent.Init.Post event) {
+        if (event.getScreen() == this && modeButton != null) super.onInitGui(event);
+    }
+
+    @Override public void removed() {
+        menu.removeSlotListener(this);
+        super.removed();
     }
 
     @Override public void init() {
+        modeButton = null;
         feedingHelp = null;
         transfer.clear();
         super.init();
@@ -78,12 +72,15 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
             if (y == 32 && x >= 148 || y == 75 && x <= 45 || y == 93 && x <= 25) transfer.add(w);
         }
         modeButton = addRenderableWidget(new ExtendedButton(leftPos + 125, topPos + 53, 61, 17, Component.empty(), b -> {
-            mode = (mode + 1) % 4;
-            Options.update(moduleItemStack, minecraft.level, Options.FOOD, mode, BlockPos.ZERO);
+            if (minecraft.player == null || minecraft.player.containerMenu != menu || minecraft.level == null) return;
+            int next = (mode + 1) % 4;
+            if (!Options.update(moduleItemStack, minecraft.level, Options.FOOD, next, BlockPos.ZERO)) return;
+            mode = next;
             PacketDistributor.sendToServer(new Options.Edit(menu.containerId, Options.FOOD, mode, BlockPos.ZERO));
             refreshMode();
         }));
         modeButton.active = moduleItemStack.getCount() == 1;
+        modeButton.setTooltip(Tooltip.create(Component.translatable(KEY + "help")));
         refreshMode();
         super.getMouseOverHelp().addHelpRegion(leftPos + 124, topPos + 52, leftPos + 187, topPos + 71, KEY + "help");
         feedingHelp = new MouseOverHelp(this);
@@ -109,10 +106,10 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
     }
 
     private void refreshMode() {
+        AirSlots.playerFilters(menu, mode != 0);
         for (var widget : transfer) widget.visible = widget.active = mode == 0;
         setupButtonVisibility();
         modeButton.setMessage(Component.translatable(KEY + mode));
-        modeButton.setTooltip(Tooltip.create(Component.translatable(KEY + "help")));
     }
     @Override protected void renderBg(GuiGraphics g, float partial, int x, int y) {
         super.renderBg(g, partial, x, y);

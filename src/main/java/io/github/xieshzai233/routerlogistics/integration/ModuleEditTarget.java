@@ -3,7 +3,6 @@ package io.github.xieshzai233.routerlogistics.integration;
 import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.IntFunction;
-import me.desht.modularrouters.container.FilterSlot;
 import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.container.handler.AugmentHandler;
 import me.desht.modularrouters.container.handler.BaseModuleHandler.ModuleFilterHandler;
@@ -11,6 +10,7 @@ import me.desht.modularrouters.core.ModDataComponents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.neoforged.neoforge.items.SlotItemHandler;
 
 public final class ModuleEditTarget {
     private ModuleEditTarget() {}
@@ -18,7 +18,7 @@ public final class ModuleEditTarget {
     /** The locator follows a slot. Only the menu's original handler identifies the opened stack. */
     static ItemStack resolve(ModuleMenu menu, Player player) {
         if (!menu.stillValid(player) || menu.slots.isEmpty()
-                || !(menu.getSlot(0) instanceof FilterSlot filter)
+                || !(menu.getSlot(0) instanceof SlotItemHandler filter)
                 || !(filter.getItemHandler() instanceof ModuleFilterHandler handler)) return ItemStack.EMPTY;
         var holder = handler.getHolderStack();
         return current(menu, player, holder) ? holder : ItemStack.EMPTY;

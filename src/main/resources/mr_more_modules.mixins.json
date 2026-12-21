@@ -8,6 +8,9 @@
     "PlayerModuleMixin",
     "ModuleMenuMixin"
   ],
+  "client": [
+    "PlayerScreenRegistrationMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

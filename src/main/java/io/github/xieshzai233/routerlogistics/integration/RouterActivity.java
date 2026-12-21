@@ -36,6 +36,13 @@ public final class RouterActivity {
     private final IdentityHashMap<ItemStack, Sample> samples = new IdentityHashMap<>();
     Sample get(ItemStack stack) { return samples.get(stack); }
 
+    // Beams are independent of the opt-in Jade samples.
+    private TransferPulse pulses;
+    boolean shouldPulse(long endpoint, long now) {
+        if (pulses == null) pulses = new TransferPulse();
+        return pulses.ready(endpoint, now);
+    }
+
     static void record(ModularRouterBlockEntity router, ItemStack module, Outcome outcome, int amount) {
         if (!enabled || !(router instanceof Host host) || router.isRemoved() || router.getLevel() == null) return;
         host.mrmm$activity().samples.computeIfAbsent(module, ignored -> new Sample())

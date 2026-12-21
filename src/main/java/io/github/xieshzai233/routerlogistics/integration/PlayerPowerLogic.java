@@ -112,7 +112,10 @@ final class PlayerPowerLogic extends CompiledModule {
                 break; // Do not continue this pass after an untrusted write.
             }
         }
-        if (charged) inventory.setChanged();
+        if (charged) {
+            inventory.setChanged();
+            TransferPulse.sent(router, null, false);
+        }
         return charged;
     }
 

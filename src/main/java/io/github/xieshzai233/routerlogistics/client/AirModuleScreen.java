@@ -1,6 +1,5 @@
 package io.github.xieshzai233.routerlogistics.client;
 
-import me.desht.modularrouters.client.gui.MouseOverHelp;
 import me.desht.modularrouters.client.gui.widgets.textfield.TextFieldWidgetMR;
 import me.desht.modularrouters.core.ModItems;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -8,7 +7,6 @@ import net.minecraft.client.gui.components.Tooltip;
 import io.github.xieshzai233.routerlogistics.integration.Options;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.core.BlockPos;
-import me.desht.modularrouters.client.gui.widgets.button.TexturedToggleButton;
 import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.item.module.IRangedModule;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,8 +25,6 @@ final class AirModuleScreen extends TankTransferScreen {
     private final ItemStack gauge = icon("pressure_gauge");
     private TextFieldWidgetMR pressure;
     private int limit;
-    private MouseOverHelp help;
-    private MouseOverHelp.Button question;
 
     AirModuleScreen(ModuleMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -36,29 +32,13 @@ final class AirModuleScreen extends TankTransferScreen {
         limit = Options.pressure(moduleItemStack);
     }
 
-    private static ItemStack icon(String name) {
+    static ItemStack icon(String name) {
         return BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("pneumaticcraft", name))
                 .map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 
     @Override public void init() {
-        boolean active = question != null && question.isToggled();
-        // The parent stores filter-specific help privately. Supply our own regions to MR's foreground renderer.
-        help = new MouseOverHelp(this);
         super.init();
-        for (var child : children()) {
-            if (child instanceof MouseOverHelp.Button button) {
-                question = button;
-                button.setToggled(active);
-            } else if (child instanceof TexturedToggleButton toggle) {
-                int x = toggle.getX() - leftPos, y = toggle.getY() - topPos;
-                // Five stock filter toggles. Leave the termination button at (45,93) usable.
-                if ((y == 75 && x <= 45) || (y == 93 && x <= 25)) {
-                    toggle.setToggled(false);
-                    toggle.active = toggle.visible = false;
-                }
-            }
-        }
         pressure = addRenderableWidget(new TextFieldWidgetMR(font, leftPos + 137, topPos + 74, 49, 14) {
             @Override public boolean mouseScrolled(double x, double y, double sx, double sy) {
                 if (!visible || !isMouseOver(x, y) || sy == 0) return false;
@@ -74,7 +54,6 @@ final class AirModuleScreen extends TankTransferScreen {
         pressure.setValue(Options.bar(limit));
         pressure.setTooltip(Tooltip.create(Component.translatable(KEY + "pressure_help")));
         setupButtonVisibility();
-        help.setActive(active);
         timing.initInline(font, leftPos, topPos, help, this::addRenderableWidget);
         boolean ranged = moduleItemStack.getItem() instanceof IRangedModule;
         help.addHelpRegion(leftPos + 7, topPos + 16, leftPos + 61, topPos + 70,
@@ -118,19 +97,9 @@ final class AirModuleScreen extends TankTransferScreen {
         help.addHelpRegion(leftPos + x, topPos + y, leftPos + endX, topPos + endY, KEY + key);
     }
 
-    @Override public MouseOverHelp getMouseOverHelp() {
-        return help == null ? super.getMouseOverHelp() : help;
-    }
-
     @Override protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
         super.renderBg(g, partial, mx, my);
-        if (timing.visible()) {
-            timing.render(g, font);
-        } else {
-            // Use the same crossed-out texture as MR's unused direction panel.
-            g.blit(GUI_TEXTURE, leftPos + 8, topPos + 17, 204, 0, 52, 52);
-        }
-        RouterPanel.centered(g, font, Component.translatable(KEY + "filters_off"), leftPos + 34, topPos + 78, 56, 0xff606060);
+        if (timing.visible()) timing.render(g, font);
         Component range = moduleItemStack.getItem() instanceof IRangedModule ranged
                 ? Component.translatable(KEY + "range", ranged.getCurrentRange(moduleItemStack))
                 : Component.translatable(KEY + "cross");
@@ -146,7 +115,6 @@ final class AirModuleScreen extends TankTransferScreen {
 
     @Override public void containerTick() {
         super.containerTick();
-        help.setActive(question != null && question.isToggled());
         timing.tick();
     }
 

@@ -53,6 +53,7 @@ public final class Feeding {
             NEXT_MEAL.put(p, now + 100);
             return false;
         }
+        TransferPulse.sent(router, null, false);
         return true;
     }
 }

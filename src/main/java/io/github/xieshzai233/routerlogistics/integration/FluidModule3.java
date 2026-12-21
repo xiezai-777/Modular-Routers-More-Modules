@@ -159,6 +159,7 @@ public final class FluidModule3 extends ModuleItem implements ITargetedModule, I
                 if (moved == 0) return false;
                 if (!SettingsStore.quarantine(state, null).blocked(now)) SettingsStore.storeQuarantine(state, null, Quarantine.CLEAR);
                 if (useTiming) SettingsStore.timingSuccess(state, now);
+                TransferPulse.sent(router, target, direction == TransferDirection.TO_ROUTER);
                 return true;
             } finally {
                 if (!before.equals(state)) { SettingsStore.saveState(moduleStack, state); router.setChanged(); }

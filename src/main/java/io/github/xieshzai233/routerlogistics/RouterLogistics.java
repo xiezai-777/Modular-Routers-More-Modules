@@ -66,7 +66,7 @@ public final class RouterLogistics {
     private static MenuType<ModuleMenu> airMenuType() { return AIR_MENU.get(); }
 
     public static final Supplier<MenuType<ModuleMenu>> SOURCE_MENU = MENUS.register("source_module",
-            () -> IMenuTypeExtension.create((id, inv, buf) -> new ModuleMenu(sourceMenuType(), id, inv, buf)));
+            () -> IMenuTypeExtension.create((id, inv, buf) -> AirSlots.disableFilters(new ModuleMenu(sourceMenuType(), id, inv, buf))));
     public static final Supplier<MenuType<ComponentFilterMenu>> COMPONENT_FILTER_MENU = MENUS.register("component_filter",
             () -> IMenuTypeExtension.create(ComponentFilterMenu::new));
 
