@@ -18,6 +18,31 @@ class TransferSettlementTest {
                 drain, deliver, refund, (stack, amount) -> new Batch(stack.kind(), amount));
     }
 
+    @Test void swappedTankBeforeDebitDoesNotStartTransfer() {
+        var result = move(s -> TransferSettlement.guardedWrite(() -> false, () -> fail("detached tank"),
+                new Batch("resource", 0)), s -> fail("unexpected credit"), s -> fail("unexpected refund"));
+        assertNull(result.pending());
+        assertEquals(0, result.extracted());
+    }
+
+    @Test void swappedEquipmentBeforeChargingReturnsAllEnergy() {
+        var result = PlayerPowerTransfer.settle(75, n -> n,
+                n -> TransferSettlement.guardedWrite(() -> false, () -> fail("detached equipment"), 0), n -> n);
+        assertNull(result.pending());
+        assertEquals(75, result.refunded());
+        assertEquals(0, PlayerPowerTransfer.used(75, result));
+    }
+
+    @Test void swappedSlotDuringDeliveryIsNeverAutomaticallyRefunded() {
+        var active = new java.util.concurrent.atomic.AtomicBoolean(true);
+        var result = move(s -> s, s -> TransferSettlement.guardedWrite(active::get, () -> {
+            active.set(false);
+            return s.amount();
+        }, 0L), s -> fail("unverified credit refunded"));
+        assertEquals(TransferSettlement.Stage.DELIVERY_UNKNOWN, result.pending().stage());
+        assertEquals(250, result.quotaCharge());
+    }
+
     @Test void shortDrainOnlyDeliversActualAmount() {
         var result = move(s -> new Batch(s.kind(), 100), Batch::amount, s -> fail("unexpected refund"));
         assertEquals(100, result.extracted());

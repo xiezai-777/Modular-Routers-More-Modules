@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "OSQ",
+    "RUR"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:clock"
+    },
+    "O": {
+      "item": "minecraft:observer"
+    },
+    "S": {
+      "item": "modularrouters:speed_upgrade"
+    },
+    "Q": {
+      "item": "minecraft:comparator"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "U": {
+      "item": "modularrouters:blank_upgrade"
+    }
+  },
+  "result": {
+    "id": "mr_more_modules:adaptive_upgrade",
+    "count": 1
+  }
+}

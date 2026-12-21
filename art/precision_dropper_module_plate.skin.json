@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "layout": "item",
+  "name": "precision_dropper_module_plate",
+  "size": [
+    16,
+    16
+  ],
+  "legend": {
+    "A": "#8a747c",
+    "B": "#b26411",
+    "C": "#c0a3ac",
+    "D": "#dc9613",
+    "E": "#e9b115",
+    "F": "#ead5d6",
+    "G": "#fad64a"
+  },
+  "layers": [
+    {
+      "id": "sprite",
+      "op": "pixels",
+      "target": "item",
+      "rows": [
+        "................",
+        ".....FFFFFF.....",
+        "...FFCCCCCCFF...",
+        "..FCCCCCCCCCCA..",
+        "..FCCCCCCCCCCA..",
+        ".FCCCCCCCCCCCCA.",
+        ".FCCCCCCCCCCCCA.",
+        ".FCCCCCCCCCCCCA.",
+        ".FCCCCCCCCCCCCA.",
+        ".FCCCCCCCCCCCCA.",
+        ".FCCCCCCCCCCCCA.",
+        ".FCCCCCCCCCCCCA.",
+        ".FCCCCCCCCCCCCA.",
+        ".GCCCCCCCCCCCCD.",
+        ".EDAAAAAAAAAADB.",
+        "................"
+      ]
+    }
+  ]
+}

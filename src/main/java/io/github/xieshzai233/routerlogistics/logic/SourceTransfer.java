@@ -1,6 +1,6 @@
 package io.github.xieshzai233.routerlogistics.logic;
 
-/** A bounded, debit-first move between two known Source jars on the server thread. */
+/** A bounded, debit-first move between two integer stores on the server thread. */
 public final class SourceTransfer {
     private SourceTransfer() {}
 
@@ -22,18 +22,28 @@ public final class SourceTransfer {
     public enum Result { NO_MOVE, MOVED, UNCERTAIN }
 
     public static Result execute(Port sender, int senderBefore, Port receiver, int receiverBefore, Move move) {
-        if (move == null || !sender.at(senderBefore) || !receiver.at(receiverBefore)) return Result.NO_MOVE;
+        if (move == null) return Result.NO_MOVE;
+        try {
+            // The receiver probe may run callbacks which replace the sender's buffer.
+            if (!sender.at(senderBefore) || !receiver.at(receiverBefore) || !sender.at(senderBefore))
+                return Result.NO_MOVE;
+        } catch (RuntimeException unavailable) {
+            return Result.NO_MOVE;
+        }
         try {
             sender.set(move.senderAfter());
             if (!sender.at(move.senderAfter())) return Result.UNCERTAIN;
-            if (!receiver.at(receiverBefore)) {
-                // No credit was attempted. Only undo the debit on the still-identifiable original jar.
+            boolean canCredit = receiver.at(receiverBefore);
+            if (!sender.at(move.senderAfter())) return Result.UNCERTAIN;
+            if (!canCredit) {
+                // No credit was attempted. Only undo the debit on the still-identifiable original store.
                 sender.set(senderBefore);
                 return sender.at(senderBefore) ? Result.NO_MOVE : Result.UNCERTAIN;
             }
             receiver.set(move.receiverAfter());
             // The callbacks might have moved or spent the credit. Never refund an ambiguous write.
-            return receiver.at(move.receiverAfter()) ? Result.MOVED : Result.UNCERTAIN;
+            return receiver.at(move.receiverAfter()) && sender.at(move.senderAfter())
+                    ? Result.MOVED : Result.UNCERTAIN;
         } catch (RuntimeException failed) {
             return Result.UNCERTAIN;
         }

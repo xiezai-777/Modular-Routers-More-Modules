@@ -24,7 +24,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
-public final class PlayerPowerModule extends ModuleItem implements IPlayerOwned {
+public final class PlayerPowerModule extends ModuleItem implements IPlayerOwned, TransferModule {
     private static final String BIND_ON_CRAFT = "routerlogistics_bind_player_power";
     private static final TintColor GUI_TINT = new TintColor(255, 208, 144);
     private final boolean crossDimension;

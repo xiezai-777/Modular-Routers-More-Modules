@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "layout": "item",
+  "name": "precision_dropper_module",
+  "size": [
+    16,
+    16
+  ],
+  "legend": {
+    "A": "#101010",
+    "B": "#1e4835",
+    "C": "#212121",
+    "D": "#3c3b3b",
+    "E": "#504e4e",
+    "F": "#5d5b5b",
+    "G": "#686868",
+    "H": "#71ac49",
+    "I": "#777777",
+    "J": "#7f7f7f",
+    "K": "#858585",
+    "L": "#919191",
+    "M": "#9d9d9d",
+    "N": "#a8a8a8",
+    "O": "#b0b0b0",
+    "P": "#b5e45a",
+    "Q": "#c5c5c5",
+    "R": "#c62625",
+    "S": "#cbfcdd",
+    "T": "#ff5944"
+  },
+  "layers": [
+    {
+      "id": "sprite",
+      "op": "pixels",
+      "target": "item",
+      "rows": [
+        "................",
+        "................",
+        "................",
+        "...TRREEDDRRT...",
+        "...RFNKFFKNFR...",
+        "...RKQONKOQKR...",
+        "...EOLEQNELOE...",
+        "...DNMKOOKMND...",
+        "...DMNOONONME...",
+        "...ENOCAACQNE...",
+        "...RNOMCCQOBB...",
+        "...RIIGIJIBSPB..",
+        "...TRREEDDBPHB..",
+        "...........BB...",
+        "................",
+        "................"
+      ]
+    }
+  ]
+}

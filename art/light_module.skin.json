@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "layout": "item",
+  "name": "light_module",
+  "size": [
+    16,
+    16
+  ],
+  "legend": {
+    "A": "#353940",
+    "B": "#4e535a",
+    "C": "#61666d",
+    "D": "#797e84",
+    "E": "#a5a7ac",
+    "F": "#ac631d",
+    "G": "#c1c3c7",
+    "H": "#ef9a28",
+    "I": "#f4ff80",
+    "J": "#ffcf40",
+    "K": "#ffe359",
+    "L": "#fff373",
+    "M": "#ffffe8"
+  },
+  "layers": [
+    {
+      "id": "sprite",
+      "op": "pixels",
+      "target": "item",
+      "rows": [
+        "................",
+        "................",
+        "................",
+        "...FJGGGGEEJF...",
+        "...KCCCCCCCCK...",
+        "...GCKLLILJBD...",
+        "...ECLMMIIKBD...",
+        "...GCLMIIIJBA...",
+        "...ECIIIILKBA...",
+        "...DBLIILKHBA...",
+        "...DBJKKJHHAA...",
+        "...KAAAAAAAAK...",
+        "...FJDDDDDDJF...",
+        "................",
+        "................",
+        "................"
+      ]
+    }
+  ]
+}

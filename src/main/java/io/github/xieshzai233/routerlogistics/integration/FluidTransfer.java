@@ -1,6 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
-import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -12,37 +12,64 @@ import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 
 final class FluidTransfer {
     private FluidTransfer() {}
 
-    /** Each buffer mutation must sync the resulting container, even when a handler throws. */
-    static IFluidHandler buffer(ModularRouterBlockEntity router, IFluidHandlerItem item) {
+    /** Capture the slot before capability lookup, which may itself invoke another mod. */
+    static IFluidHandler buffer(ModularRouterBlockEntity router) {
+        var original = router.getBufferItemStack();
+        var item = router.getFluidHandler();
+        if (item == null || original.isEmpty() || router.isRemoved() || original != router.getBufferItemStack()) return null;
+        var slot = new BufferSlot<>(original, () -> router.isRemoved() ? null : router.getBufferItemStack(),
+                item::getContainer, router::setBufferItemStack);
         return new IFluidHandler() {
-            public int getTanks() { return item.getTanks(); }
+            public int getTanks() { return slot.current() ? item.getTanks() : 0; }
             public FluidStack getFluidInTank(int slot) { return item.getFluidInTank(slot); }
             public int getTankCapacity(int slot) { return item.getTankCapacity(slot); }
             public boolean isFluidValid(int slot, FluidStack stack) { return item.isFluidValid(slot, stack); }
             public int fill(FluidStack stack, FluidAction action) {
-                return invoke(action, () -> item.fill(stack, action));
+                return slot.invoke(action.execute(), () -> item.fill(stack, action), 0);
             }
             public FluidStack drain(FluidStack stack, FluidAction action) {
-                return invoke(action, () -> item.drain(stack, action));
+                return slot.invoke(action.execute(), () -> item.drain(stack, action), FluidStack.EMPTY);
             }
             public FluidStack drain(int max, FluidAction action) {
-                return invoke(action, () -> item.drain(max, action));
-            }
-            private <T> T invoke(FluidAction action, Supplier<T> call) {
-                if (!action.execute()) return call.get();
-                try {
-                    return call.get();
-                } finally {
-                    router.setChanged();
-                    router.setBufferItemStack(Objects.requireNonNull(item.getContainer(), "Null fluid container"));
-                }
+                return slot.invoke(action.execute(), () -> item.drain(max, action), FluidStack.EMPTY);
             }
         };
+    }
+
+    /** A stale slot rejects before any write. A change during a write is an uncertain settlement. */
+    static final class BufferSlot<S> {
+        private S expected;
+        private final Supplier<S> live, container;
+        private final Consumer<S> replace;
+
+        BufferSlot(S expected, Supplier<S> live, Supplier<S> container, Consumer<S> replace) {
+            this.expected = expected;
+            this.live = live;
+            this.container = container;
+            this.replace = replace;
+        }
+
+        boolean current() { return expected == live.get(); }
+
+        <T> T invoke(boolean execute, Supplier<T> call, T rejected) {
+            if (!current()) return rejected;
+            if (!execute) return call.get();
+            try {
+                return call.get();
+            } finally {
+                // A handler may replace its own container (e.g. a bucket), even on failure.
+                // Never publish that result over a different item installed by a callback.
+                S updated = java.util.Objects.requireNonNull(container.get(), "Null fluid container");
+                if (!current()) throw new IllegalStateException("Router buffer changed during fluid transfer");
+                expected = updated;
+                replace.accept(updated);
+                if (!current()) throw new IllegalStateException("Router buffer changed during container update");
+            }
+        }
     }
 
     static FluidStack sample(IFluidHandler source, int max, Predicate<FluidStack> filter,
@@ -71,7 +98,7 @@ final class FluidTransfer {
     static int execute(ModularRouterBlockEntity router, CompoundTag state, String target, String pauseKey,
                        TransferDirection direction, IFluidHandler source, IFluidHandler destination,
                        FluidStack request, boolean world, net.minecraft.world.item.ItemStack module) {
-        if (request.isEmpty() || !FluidRemainder.canRun(module.getCount())) return 0;
+        if (!FluidRemainder.canStart(state) || request.isEmpty() || !FluidRemainder.canRun(module.getCount())) return 0;
         var lookup = router.nonNullLevel().registryAccess();
         var template = TransferProbe.read(TransferProbe.Op.RETURN_BALANCE_ENCODING, () -> request.saveOptional(lookup) instanceof CompoundTag tag
                 && !tag.isEmpty() ? tag : null, null);

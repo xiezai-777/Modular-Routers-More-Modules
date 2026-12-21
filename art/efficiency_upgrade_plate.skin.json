@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "layout": "item",
+  "name": "efficiency_upgrade_plate",
+  "size": [
+    16,
+    16
+  ],
+  "legend": {
+    "A": "#3e6b63",
+    "B": "#619684",
+    "C": "#b26411",
+    "D": "#bbdfb1",
+    "E": "#dc9613",
+    "F": "#e9b115",
+    "G": "#fad64a",
+    "H": "#fdf55f"
+  },
+  "layers": [
+    {
+      "id": "sprite",
+      "op": "pixels",
+      "target": "item",
+      "rows": [
+        "................",
+        ".HGDDDDDDDDDDGF.",
+        ".GBBBBBBBBBBBBE.",
+        ".DBBBBBBBBBBBBA.",
+        ".DBBBBBBBBBBBBA.",
+        ".DBBBBBBBBBBBBA.",
+        ".DBBBBBBBBBBBBA.",
+        ".GBBBBBBBBBBBBA.",
+        "..DBBBBBBBBBBBA.",
+        "...DBBBBBBBBBBA.",
+        "....DBBBBBBBBBA.",
+        ".....DBBBBBBBBA.",
+        "......DBBBBBBBA.",
+        ".......DBBBBBBE.",
+        "........EAAAAEC.",
+        "................"
+      ]
+    }
+  ]
+}

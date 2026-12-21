@@ -5,6 +5,7 @@ import io.github.xieshzai233.routerlogistics.logic.PlayerPowerTransfer;
 import io.github.xieshzai233.routerlogistics.logic.TransferProbe;
 import io.github.xieshzai233.routerlogistics.logic.TransferSettlement;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.WeakHashMap;
 import me.desht.modularrouters.ModularRouters;
@@ -35,17 +36,24 @@ final class PlayerPowerLogic extends CompiledModule {
     }
 
     // Settings hidden by the new GUI must not silently affect old installed modules.
+    @Override public void onCompiled(ModularRouterBlockEntity router) {
+        // This settings-only module must never register an old hidden pulse setting.
+    }
     @Override public boolean checkRedstone(boolean powered, boolean pulsed) { return true; }
     @Override public me.desht.modularrouters.logic.settings.ModuleTermination termination() {
         return me.desht.modularrouters.logic.settings.ModuleTermination.NONE;
     }
 
     @Override public boolean shouldExecute() {
-        return PlayerPowerSettings.read(moduleStack) != 0 && powerModule.getOwnerProfile(moduleStack).isPresent();
+        return !TransferPause.POWER.active(SettingsStore.state(moduleStack))
+                && PlayerPowerSettings.active(moduleStack) != 0 && powerModule.getOwnerProfile(moduleStack).isPresent();
     }
 
     @Override public boolean execute(ModularRouterBlockEntity router) {
-        if (!(router.getLevel() instanceof ServerLevel level) || router.getUpgradeCount(ModItems.ENERGY_UPGRADE.get()) <= 0) return false;
+        if (router.isRemoved() || moduleStack.getCount() != 1 || !(router.getLevel() instanceof ServerLevel level)
+                || router.getUpgradeCount(ModItems.ENERGY_UPGRADE.get()) <= 0) return false;
+        var state = SettingsStore.state(moduleStack);
+        if (TransferPause.POWER.active(state)) return false;
         var owner = powerModule.getOwnerProfile(moduleStack).orElse(null);
         if (owner == null || owner.getId() == null) return false;
         ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner.getId());
@@ -62,18 +70,19 @@ final class PlayerPowerLogic extends CompiledModule {
         var budget = BUDGETS.computeIfAbsent(router, unused -> new PlayerPowerTransfer.Budget());
         if (budget.available(now, limit) <= 0 || source.extractEnergy(base, true) <= 0) return false;
         var inventory = player.getInventory();
-        int mask = PlayerPowerSettings.read(moduleStack);
-        IItemHandler curios = (mask & PlayerPowerSettings.CURIOS) != 0 && PlayerPowerSettings.hasCurios()
+        int mask = PlayerPowerSettings.active(moduleStack);
+        IItemHandler curios = (mask & PlayerPowerSettings.CURIOS) != 0
                 ? TransferProbe.read(TransferProbe.Op.PLAYER_POWER_CURIOS, () -> PlayerPowerCurios.equipped(player), null) : null;
-        int total = inventory.items.size() + inventory.armor.size() + inventory.offhand.size()
-                + (curios == null ? 0 : curios.getSlots());
+        int equipped = curios == null ? 0 : TransferProbe.read(TransferProbe.Op.PLAYER_POWER_CURIOS, curios::getSlots, 0);
+        int total = inventory.getContainerSize();
+        if (equipped > 0 && equipped <= Integer.MAX_VALUE - total) total += equipped;
         if (total == 0) return false;
         int start = Math.floorMod(cursor, total);
         boolean charged = false;
         for (int offset = 0; offset < total; offset++) {
             int remaining = budget.available(now, limit);
             if (remaining <= 0 || source.getEnergyStored() <= 0) break;
-            int slot = (start + offset) % total;
+            int slot = (int) (((long) start + offset) % total);
             cursor = (slot + 1) % total;
             var candidate = TransferProbe.read(TransferProbe.Op.PLAYER_POWER_ITEM,
                     () -> candidate(inventory, curios, slot, mask, remaining), null);
@@ -84,17 +93,21 @@ final class PlayerPowerLogic extends CompiledModule {
             try {
                 result = PlayerPowerTransfer.settle(reserved,
                         n -> PlayerPowerTransfer.inBufferBatches(n, base, amount -> source.extractEnergy(amount, false)),
-                        n -> candidate.receiver().receiveEnergy(n, false),
+                        n -> TransferSettlement.guardedWrite(candidate.current(),
+                                () -> candidate.receiver().receiveEnergy(n, false), 0),
                         n -> PlayerPowerTransfer.inBufferBatches(n, base, amount -> source.receiveEnergy(amount, false)));
             } catch (RuntimeException fault) {
                 // A misbehaving item must not abort the router's whole module pass.
-                logFault(router, new TransferSettlement.Result<>(0, 0, 0,
-                        new TransferSettlement.Pending<>(TransferSettlement.Stage.DELIVERY_UNKNOWN, reserved, reserved), fault));
+                var pending = new TransferSettlement.Result<>(0, 0, 0,
+                        new TransferSettlement.Pending<>(TransferSettlement.Stage.DELIVERY_UNKNOWN, reserved, reserved), fault);
+                markUncertain(router, state, pending);
+                logFault(router, pending);
                 break;
             }
             budget.release(reserved - PlayerPowerTransfer.used(reserved, result));
             if (result.delivered() > 0) charged = true;
             if (result.pending() != null) {
+                markUncertain(router, state, result);
                 logFault(router, result);
                 break; // Do not continue this pass after an untrusted write.
             }
@@ -103,27 +116,32 @@ final class PlayerPowerLogic extends CompiledModule {
         return charged;
     }
 
+    private void markUncertain(ModularRouterBlockEntity router, net.minecraft.nbt.CompoundTag state,
+                               TransferSettlement.Result<Integer> result) {
+        var pending = result.pending();
+        if (pending == null) return;
+        TransferPause.power(state, pending, router.nonNullLevel().getGameTime());
+        SettingsStore.saveState(moduleStack, state);
+        router.setChanged();
+    }
+
     private Candidate candidate(Inventory inventory, IItemHandler curios, int slot, int mask, int allowance) {
-        ItemStack item;
-        int section;
-        if (slot < inventory.items.size()) {
-            section = slot < Inventory.getSelectionSize() ? PlayerPowerSettings.HOTBAR : PlayerPowerSettings.BACKPACK;
-            item = inventory.items.get(slot);
-        } else if ((slot -= inventory.items.size()) < inventory.armor.size()) {
-            section = PlayerPowerSettings.EQUIPMENT;
-            item = inventory.armor.get(slot);
-        } else if ((slot -= inventory.armor.size()) < inventory.offhand.size()) {
-            section = PlayerPowerSettings.EQUIPMENT;
-            item = inventory.offhand.get(slot);
-        } else {
-            section = PlayerPowerSettings.CURIOS;
-            item = curios == null ? ItemStack.EMPTY : curios.getStackInSlot(slot - inventory.offhand.size());
-        }
-        if ((mask & section) == 0 || item.isEmpty() || item.is(ModularRoutersTags.Items.PLAYER_MODULE_BLACKLIST)) return null;
+        int vanillaSlots = inventory.getContainerSize();
+        int section = slot < Inventory.getSelectionSize() ? PlayerPowerSettings.HOTBAR
+                : slot < inventory.items.size() ? PlayerPowerSettings.BACKPACK
+                : slot < vanillaSlots ? PlayerPowerSettings.EQUIPMENT : PlayerPowerSettings.CURIOS;
+        if ((mask & section) == 0) return null;
+        java.util.function.Supplier<ItemStack> currentItem = slot < vanillaSlots
+                ? () -> inventory.getItem(slot) : () -> curios.getStackInSlot(slot - vanillaSlots);
+        var item = currentItem.get();
+        int count = item.getCount();
+        BooleanSupplier current = () -> TransferProbe.read(TransferProbe.Op.PLAYER_POWER_ITEM,
+                () -> currentItem.get() == item && item.getCount() == count, false);
+        if (item.isEmpty() || item.is(ModularRoutersTags.Items.PLAYER_MODULE_BLACKLIST)) return null;
         IEnergyStorage receiver = item.getCapability(Capabilities.EnergyStorage.ITEM);
         if (receiver == null || !receiver.canReceive()) return null;
         int requested = (int) TransferSettlement.checked(receiver.receiveEnergy(allowance, true), allowance);
-        return requested == 0 ? null : new Candidate(receiver, requested);
+        return requested == 0 || !current.getAsBoolean() ? null : new Candidate(receiver, requested, current);
     }
 
     private static void logFault(ModularRouterBlockEntity router, TransferSettlement.Result<Integer> result) {
@@ -135,5 +153,5 @@ final class PlayerPowerLogic extends CompiledModule {
         RouterLogistics.LOGGER.warn("Player power at {}: {} ({} FE)", router.getBlockPos(), pending.stage(), pending.amount(), result.fault());
     }
 
-    private record Candidate(IEnergyStorage receiver, int request) {}
+    private record Candidate(IEnergyStorage receiver, int request, BooleanSupplier current) {}
 }

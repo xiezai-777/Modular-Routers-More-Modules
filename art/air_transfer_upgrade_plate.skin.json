@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "layout": "item",
+  "size": [
+    32,
+    32
+  ],
+  "name": "空气传输升级底板",
+  "description": "保留升级斜切边与金色触点，使用蓝绿色金属底板。",
+  "asset": "mr_more_modules:item/base/air_transfer_upgrade_plate",
+  "legend": {
+    "A": "#315661",
+    "B": "#497e8e",
+    "C": "#b26411",
+    "D": "#6eafba",
+    "E": "#dc9613",
+    "F": "#e9b115",
+    "G": "#fad64a",
+    "H": "#fdf55f"
+  },
+  "layers": [
+    {
+      "id": "tinted-plate",
+      "op": "pixels",
+      "target": "item",
+      "rows": [
+        "................................",
+        "................................",
+        "..HHGGDDDDDDDDDDDDDDDDDDDDGGFF..",
+        "..HHGGDDDDDDDDDDDDDDDDDDDDGGFF..",
+        "..GGBBBBBBBBBBBBBBBBBBBBBBBBEE..",
+        "..GGBBBBBBBBBBBBBBBBBBBBBBBBEE..",
+        "..DDBBBBBBBBBBBBBBBBBBBBBBBBAA..",
+        "..DDBBBBBBBBBBBBBBBBBBBBBBBBAA..",
+        "..DDBBBBBBBBBBBBBBBBBBBBBBBBAA..",
+        "..DDBBBBBBBBBBBBBBBBBBBBBBBBAA..",
+        "..DDBBBBBBBBBBBBBBBBBBBBBBBBAA..",
+        "..DDBBBBBBBBBBBBBBBBBBBBBBBBAA..",
+        "..DDBBBBBBBBBBBBBBBBBBBBBBBBAA..",
+        "..DDBBBBBBBBBBBBBBBBBBBBBBBBAA..",
+        "..GGBBBBBBBBBBBBBBBBBBBBBBBBAA..",
+        "..GGBBBBBBBBBBBBBBBBBBBBBBBBAA..",
+        "....DDBBBBBBBBBBBBBBBBBBBBBBAA..",
+        "....DDBBBBBBBBBBBBBBBBBBBBBBAA..",
+        "......DDBBBBBBBBBBBBBBBBBBBBAA..",
+        "......DDBBBBBBBBBBBBBBBBBBBBAA..",
+        "........DDBBBBBBBBBBBBBBBBBBAA..",
+        "........DDBBBBBBBBBBBBBBBBBBAA..",
+        "..........DDBBBBBBBBBBBBBBBBAA..",
+        "..........DDBBBBBBBBBBBBBBBBAA..",
+        "............DDBBBBBBBBBBBBBBAA..",
+        "............DDBBBBBBBBBBBBBBAA..",
+        "..............DDBBBBBBBBBBBBEE..",
+        "..............DDBBBBBBBBBBBBEE..",
+        "................EEAAAAAAAAEECC..",
+        "................EEAAAAAAAAEECC..",
+        "................................",
+        "................................"
+      ]
+    }
+  ]
+}

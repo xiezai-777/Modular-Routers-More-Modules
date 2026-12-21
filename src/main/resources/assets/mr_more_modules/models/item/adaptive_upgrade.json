@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mr_more_modules:item/base/adaptive_upgrade_plate",
+    "layer1": "mr_more_modules:item/adaptive_upgrade"
+  }
+}

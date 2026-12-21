@@ -27,7 +27,7 @@ import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** Cross-dimensional variant of the stock fluid module, supporting tanks and bucket-style world interactions. */
-public final class FluidModule3 extends ModuleItem implements ITargetedModule, IPositionProvider {
+public final class FluidModule3 extends ModuleItem implements ITargetedModule, IPositionProvider, TransferModule {
     public FluidModule3() { super(ModItems.moduleProps(), Compiled::new); }
     @Override public boolean isRangeLimited() { return false; }
     @Override public TintColor getItemTint() { return TintColor.WHITE; }
@@ -117,20 +117,37 @@ public final class FluidModule3 extends ModuleItem implements ITargetedModule, I
                 if (blacklist.test(origin.dimension().location()) || blacklist.test(target.gPos.dimension().location())) return false;
                 var remote = origin.getServer().getLevel(target.gPos.dimension());
                 if (remote == null || !remote.isLoaded(target.gPos.pos())
-                        || remote == origin && target.gPos.pos().equals(router.getBlockPos())) return false;
-                var item = TransferProbe.read(TransferProbe.Op.FLUID_MK3_BUFFER, router::getFluidHandler, null);
-                if (item == null) return false;
+                        || remote == origin && target.gPos.pos().equals(router.getBlockPos())) {
+                    RouterActivity.record(router, moduleStack, RouterActivity.Outcome.TARGET, 0);
+                    return false;
+                }
+                var buffer = TransferProbe.read(TransferProbe.Op.FLUID_MK3_BUFFER, () -> FluidTransfer.buffer(router), null);
+                if (buffer == null) {
+                    RouterActivity.record(router, moduleStack, RouterActivity.Outcome.CONTAINER, 0);
+                    return false;
+                }
                 var direction = getFluidDirection();
                 int limit = Math.min(getMaxTransfer(), router.getCurrentFluidTransferAllowance(direction));
-                if (limit <= 0) return false;
-                var buffer = FluidTransfer.buffer(router, item);
+                if (limit <= 0) {
+                    RouterActivity.record(router, moduleStack, RouterActivity.Outcome.LIMIT, 0);
+                    return false;
+                }
                 // An errored capability lookup is not proof that the target is a world-fluid port.
                 var capability = TransferProbe.read(TransferProbe.Op.FLUID_MK3_TARGET, target::getFluidHandler, null);
-                if (capability == null) return false;
+                if (capability == null) {
+                    RouterActivity.record(router, moduleStack, RouterActivity.Outcome.UNAVAILABLE, 0);
+                    return false;
+                }
                 int moved;
                 if (capability.isPresent()) {
                     var handler = capability.get();
-                    if (!TransferProbe.read(TransferProbe.Op.FLUID_MK3_REGULATION, () -> regulationAllows(handler, direction), false)) return false;
+                    Boolean allowed = TransferProbe.read(TransferProbe.Op.FLUID_MK3_REGULATION,
+                            () -> regulationAllows(handler, direction), null);
+                    if (!Boolean.TRUE.equals(allowed)) {
+                        RouterActivity.record(router, moduleStack, allowed == null
+                                ? RouterActivity.Outcome.UNAVAILABLE : RouterActivity.Outcome.REGULATED, 0);
+                        return false;
+                    }
                     boolean pull = direction == TransferDirection.TO_ROUTER;
                     moved = FluidTransfer.move(router, state, LogisticsModule.targetKey(target), null, direction,
                             pull ? handler : buffer, pull ? buffer : handler, limit, this::allows, moduleStack);
@@ -138,6 +155,7 @@ public final class FluidModule3 extends ModuleItem implements ITargetedModule, I
                     moved = WorldFluidTransfer.move(router, remote, target, state, moduleStack, buffer, direction,
                             isForceEmpty(), limit, this::allows);
                 }
+                RouterActivity.transferred(router, moduleStack, moved);
                 if (moved == 0) return false;
                 if (!SettingsStore.quarantine(state, null).blocked(now)) SettingsStore.storeQuarantine(state, null, Quarantine.CLEAR);
                 if (useTiming) SettingsStore.timingSuccess(state, now);

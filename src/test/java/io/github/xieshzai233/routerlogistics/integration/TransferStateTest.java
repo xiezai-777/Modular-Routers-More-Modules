@@ -57,6 +57,26 @@ class TransferStateTest {
         assertEquals(50, entry.getLong("refunded"));
     }
 
+    @Test void pendingJournalIsBoundedAndCanBeArchived() {
+        var state = new CompoundTag();
+        for (int i = 0; i < 40; i++) {
+            var entry = new CompoundTag();
+            entry.putInt("sequence", i);
+            TransferJournal.appendPending(state, entry);
+        }
+
+        var pending = state.getList(TransferJournal.KEY, Tag.TAG_COMPOUND);
+        assertEquals(32, pending.size());
+        assertEquals(8, pending.getCompound(0).getInt("sequence"));
+        assertEquals(39, pending.getCompound(31).getInt("sequence"));
+
+        assertTrue(TransferJournal.archive(state, 0));
+        assertEquals(31, state.getList(TransferJournal.KEY, Tag.TAG_COMPOUND).size());
+        assertEquals(1, state.getList(TransferJournal.ARCHIVE, Tag.TAG_COMPOUND).size());
+        assertEquals(8, state.getList(TransferJournal.ARCHIVE, Tag.TAG_COMPOUND).getCompound(0).getInt("sequence"));
+        assertFalse(TransferJournal.archive(state, 99));
+    }
+
     private record TestBatch(String kind, long amount) {}
 
     @Test void initialDelayRunsOnceAndOnlySuccessStartsCooldown() {

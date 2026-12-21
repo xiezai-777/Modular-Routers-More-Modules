@@ -15,6 +15,7 @@
     },
     {
       "type": "crafting",
+      "text": "Craft with one pristine Chemical Module Mk1. Configured modules and modules with augments or transfer records are rejected.",
       "recipe": "mr_more_modules:chemical_transfer_augment"
     }
   ]

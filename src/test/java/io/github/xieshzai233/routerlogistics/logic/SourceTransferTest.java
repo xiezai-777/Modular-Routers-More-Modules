@@ -45,6 +45,38 @@ class SourceTransferTest {
         assertEquals(1_100, buffer.amount);
     }
 
+    @Test void receiverProbeCannotOverwriteAReplacedSender() {
+        var from = new Jar(2000);
+        var to = new Jar(100);
+        to.onRead = () -> from.amount = 42;
+        assertEquals(SourceTransfer.Result.NO_MOVE, move(from, to));
+        assertEquals(42, from.amount);
+        assertEquals(100, to.amount);
+    }
+
+    @Test void senderChangedDuringRecheckPreventsBothCreditAndRefund() {
+        for (boolean present : new boolean[]{true, false}) {
+            var from = new Jar(2000);
+            var to = new Jar(100);
+            from.onWrite = () -> to.onRead = () -> {
+                from.amount = 42;
+                to.present = present;
+            };
+            assertEquals(SourceTransfer.Result.UNCERTAIN, move(from, to));
+            assertEquals(42, from.amount);
+            assertEquals(100, to.amount);
+        }
+    }
+
+    @Test void changedDebitAfterCreditRequiresReviewWithoutReplay() {
+        var from = new Jar(2000);
+        var to = new Jar(100);
+        to.onWrite = () -> from.present = false;
+        assertEquals(SourceTransfer.Result.UNCERTAIN, move(from, to));
+        assertEquals(1000, from.amount);
+        assertEquals(1100, to.amount);
+    }
+
     private static SourceTransfer.Result move(Jar from, Jar to) {
         return SourceTransfer.execute(from, from.amount, to, to.amount,
                 SourceTransfer.plan(from.amount, CAPACITY, to.amount, CAPACITY, 1_000));
@@ -54,8 +86,9 @@ class SourceTransferTest {
         int amount;
         boolean present = true;
         Runnable onWrite = () -> {};
+        Runnable onRead = () -> {};
         Jar(int amount) { this.amount = amount; }
-        @Override public boolean at(int expected) { return present && expected == amount; }
+        @Override public boolean at(int expected) { onRead.run(); return present && expected == amount; }
         @Override public void set(int amount) { this.amount = amount; onWrite.run(); }
     }
 }

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "layout": "item",
+  "name": "router_copier",
+  "size": [
+    16,
+    16
+  ],
+  "legend": {
+    "A": "#07f799",
+    "B": "#084554",
+    "C": "#1ea05d",
+    "D": "#387585",
+    "E": "#3da5b7",
+    "F": "#404346",
+    "G": "#525959",
+    "H": "#5d6264",
+    "I": "#740906",
+    "J": "#868a8d",
+    "K": "#989fa2",
+    "L": "#999da0",
+    "M": "#a6aaad",
+    "N": "#c3c3c3",
+    "O": "#d8d8d8",
+    "P": "#df9e1f",
+    "Q": "#e0e2e4",
+    "R": "#eeeeee",
+    "S": "#ff0000",
+    "T": "#fff24e"
+  },
+  "layers": [
+    {
+      "id": "sprite",
+      "op": "pixels",
+      "target": "item",
+      "rows": [
+        "................",
+        "................",
+        "................",
+        ".NNNNNMNNMMNMMH.",
+        ".NFFFFFFFFRRRRH.",
+        ".NFQQISQQFRERRH.",
+        ".NFQQNNNQFREDOH.",
+        ".MFSNJJNIFREEBH.",
+        ".NFINJMLSFRDBOH.",
+        ".MFQLNLLLFRBOOH.",
+        ".MFLLISLLFOOOOH.",
+        ".MFFFFFFFFGGGKH.",
+        ".HHTPTPTPHCAACH.",
+        "................",
+        "................",
+        "................"
+      ]
+    }
+  ]
+}

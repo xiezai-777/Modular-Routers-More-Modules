@@ -14,6 +14,9 @@ import org.junit.jupiter.api.Test;
 /** Every shipped item needs a model, a recipe, both language keys and a book entry in the MR manual. */
 class ResourceCoverageTest {
     private static final Map<String, String> ITEMS = Map.ofEntries(
+            Map.entry("air_transfer_upgrade", "upgrades"),
+            Map.entry("air_module_mk2", "modules"),
+            Map.entry("air_module_mk3", "modules"),
             Map.entry("fluid_distribution_module", "modules"),
             Map.entry("fluid_module_mk3", "modules"),
             Map.entry("chemical_module_mk1", "modules"),
@@ -52,6 +55,58 @@ class ResourceCoverageTest {
         }
     }
 
+    @Test void consumingRecipesRequireTheRouterAndModuleInputsToBeEmpty() throws Exception {
+        var expected = Map.of("router_copier", List.of("modular_router"),
+                "fluid_distribution_module", List.of("fluid_module_2"),
+                "player_power_module_mk1", List.of("energy_output_module", "player_module"));
+        for (var entry : expected.entrySet()) {
+            var recipe = com.google.gson.JsonParser.parseString(
+                    text("data/mr_more_modules/recipe/" + entry.getKey() + ".json")).getAsJsonObject();
+            var ingredients = recipe.has("key") ? recipe.getAsJsonObject("key").asMap().values()
+                    : recipe.getAsJsonArray("ingredients").asList();
+            var guarded = new java.util.HashSet<String>();
+            for (var ingredient : ingredients) {
+                var input = ingredient.getAsJsonObject();
+                if (input.has("type") && input.get("type").getAsString().equals("mr_more_modules:empty_equipment"))
+                    guarded.add(input.get("item").getAsString());
+            }
+            assertEquals(entry.getValue().stream().map(id -> "modularrouters:" + id).collect(java.util.stream.Collectors.toSet()),
+                    guarded, entry.getKey());
+        }
+    }
+
+    @Test void higherTiersConsumeOneModuleOfThePreviousTier() throws Exception {
+        var previous = Map.of(
+                "fluid_module_mk3", "modularrouters:fluid_module_2",
+                "chemical_module_mk2", "mr_more_modules:chemical_module_mk1",
+                "chemical_module_mk3", "mr_more_modules:chemical_module_mk2",
+                "air_module_mk3", "mr_more_modules:air_module_mk2",
+                "player_power_module_mk2", "mr_more_modules:player_power_module_mk1");
+        for (var entry : previous.entrySet()) {
+            String id = entry.getKey();
+            var recipe = com.google.gson.JsonParser.parseString(text("data/mr_more_modules/recipe/" + id + ".json")).getAsJsonObject();
+            var inputs = new java.util.ArrayList<String>();
+            if (recipe.has("pattern")) {
+                var key = recipe.getAsJsonObject("key");
+                for (var row : recipe.getAsJsonArray("pattern")) {
+                    for (char c : row.getAsString().toCharArray()) {
+                        if (c != ' ') inputs.add(key.getAsJsonObject(String.valueOf(c)).get("item").getAsString());
+                    }
+                }
+            } else {
+                for (var item : recipe.getAsJsonArray("ingredients")) inputs.add(item.getAsJsonObject().get("item").getAsString());
+            }
+            assertEquals(1, java.util.Collections.frequency(inputs, entry.getValue()), id);
+            if (id.equals("player_power_module_mk2") || id.equals("air_module_mk3") || id.equals("fluid_module_mk3")) {
+                assertEquals("mr_more_modules:module_tier", recipe.get("type").getAsString(), id);
+            }
+            if (id.equals("player_power_module_mk2")) {
+                assertTrue(recipe.getAsJsonObject("result").getAsJsonObject("components")
+                        .getAsJsonObject("minecraft:custom_data").get("routerlogistics_bind_player_power").getAsBoolean());
+            }
+        }
+    }
+
     @Test void everyManualEntryMatchesAnItemAndItsRecipe() throws Exception {
         for (var entry : ITEMS.entrySet()) {
             String id = entry.getKey();
@@ -73,6 +128,63 @@ class ResourceCoverageTest {
             for (String lang : List.of("en_us", "zh_cn")) {
                 String path = "assets/modularrouters/patchouli_books/book/" + lang + "/entries/" + folder + "/mr_more_modules/" + id + ".json";
                 assertTrue(text(path).contains("\"flag\": \"mod:mekanism\""), path);
+            }
+        }
+    }
+
+    @Test void airModulesAreOptionalAndUseMatchingTierRails() throws Exception {
+        assertTrue(text("META-INF/neoforge.mods.toml").contains("modId=\"pneumaticcraft\"\ntype=\"optional\""));
+        assertTrue(getClass().getResource("/data/mr_more_modules/recipe/air_module_mk1.json") == null);
+        for (int tier : List.of(2, 3)) {
+            String id = "air_module_mk" + tier;
+            String recipe = text("data/mr_more_modules/recipe/" + id + ".json");
+            assertTrue(recipe.contains("neoforge:mod_loaded") && recipe.contains("\"modid\": \"pneumaticcraft\""));
+            for (String lang : List.of("en_us", "zh_cn")) {
+                assertTrue(text("assets/modularrouters/patchouli_books/book/" + lang
+                        + "/entries/modules/mr_more_modules/" + id + ".json").contains("mod:pneumaticcraft"));
+            }
+            try (var in = stream("assets/mr_more_modules/textures/item/" + id + ".png")) {
+                var image = ImageIO.read(in);
+                assertEquals(32, image.getWidth());
+                assertEquals(32, image.getHeight());
+                assertEquals(0xffaa0f01, image.getRGB(2, 15));
+                assertEquals(0xffaa0f01, image.getRGB(28, 15));
+                assertEquals(tier == 3 ? 0xffaa0f01 : 0, image.getRGB(15, 2));
+                assertEquals(0, image.getRGB(15, 4));
+            }
+        }
+    }
+
+    @Test void airUpgradeNeedsPneumaticCraftAndUsesNative32PixelLayers() throws Exception {
+        String id = "air_transfer_upgrade";
+        String recipe = text("data/mr_more_modules/recipe/" + id + ".json");
+        assertTrue(recipe.contains("neoforge:mod_loaded") && recipe.contains("\"modid\": \"pneumaticcraft\""));
+        for (String lang : List.of("en_us", "zh_cn")) {
+            assertTrue(text("assets/modularrouters/patchouli_books/book/" + lang
+                    + "/entries/upgrades/mr_more_modules/" + id + ".json").contains("mod:pneumaticcraft"));
+        }
+        String textures = "assets/mr_more_modules/textures/item/";
+        try (var back = stream(textures + "base/" + id + "_plate.png"); var front = stream(textures + id + ".png")) {
+            var plate = ImageIO.read(back);
+            var tanks = ImageIO.read(front);
+            for (var layer : List.of(plate, tanks)) {
+                assertEquals(32, layer.getWidth());
+                assertEquals(32, layer.getHeight());
+            }
+            for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) {
+                if ((tanks.getRGB(x, y) >>> 24) != 0) assertEquals(255, plate.getRGB(x, y) >>> 24);
+            }
+        }
+    }
+
+    @Test void airScreenHelpCoversBothTiersInBothLanguages() throws Exception {
+        for (String lang : List.of("en_us", "zh_cn")) {
+            var strings = com.google.gson.JsonParser.parseString(
+                    text("assets/mr_more_modules/lang/" + lang + ".json")).getAsJsonObject();
+            for (String key : List.of("filters_off", "range", "cross", "filters_help", "buffer_help",
+                    "range_help", "cross_help", "augments_mk2", "augments_mk3", "termination_help",
+                    "redstone_help", "input", "output", "hint")) {
+                assertTrue(!strings.get("gui.mr_more_modules.air." + key).getAsString().isBlank(), lang + key);
             }
         }
     }

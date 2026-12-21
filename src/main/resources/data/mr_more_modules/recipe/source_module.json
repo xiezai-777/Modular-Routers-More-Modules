@@ -5,19 +5,27 @@
       "modid": "ars_nouveau"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    {
-      "item": "modularrouters:blank_module"
+  "pattern": [
+    " A ",
+    "SMS",
+    " G "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:amethyst_shard"
     },
-    {
+    "S": {
       "item": "ars_nouveau:source_gem"
     },
-    {
-      "item": "minecraft:amethyst_shard"
+    "M": {
+      "item": "modularrouters:blank_module"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
     }
-  ],
+  },
   "result": {
     "id": "mr_more_modules:source_module",
     "count": 1

@@ -15,7 +15,11 @@ public final class SafeModuleResetRecipe extends ResetModuleRecipe {
     @Override public boolean matches(CraftingInput input, Level level) {
         for (int slot = 0; slot < input.size(); slot++) {
             ItemStack stack = input.getItem(slot);
-            if (stack.getItem() instanceof PlayerPowerModule && !PlayerPowerModule.canUnbind(stack)) return false;
+            if (stack.getItem() instanceof PlayerPowerModule) {
+                // Unbinding copies the stack, including unresolved evidence and the execution guard.
+                if (!PlayerPowerModule.canUnbind(stack)) return false;
+                continue;
+            }
             if (!stack.isEmpty() && !ModuleDataPolicy.resetAllowed(stack)) return false;
         }
         return super.matches(input, level);

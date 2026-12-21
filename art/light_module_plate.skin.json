@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "layout": "item",
+  "name": "light_module_plate",
+  "size": [
+    16,
+    16
+  ],
+  "legend": {
+    "A": "#a07347",
+    "B": "#b26411",
+    "C": "#dc9613",
+    "D": "#e9b115",
+    "E": "#efbd75",
+    "F": "#fad64a",
+    "G": "#ffeaba"
+  },
+  "layers": [
+    {
+      "id": "sprite",
+      "op": "pixels",
+      "target": "item",
+      "rows": [
+        "................",
+        ".....GGGGGG.....",
+        "...GGEEEEEEGG...",
+        "..GEEEEEEEEEEA..",
+        "..GEEEEEEEEEEA..",
+        ".GEEEEEEEEEEEEA.",
+        ".GEEEEEEEEEEEEA.",
+        ".GEEEEEEEEEEEEA.",
+        ".GEEEEEEEEEEEEA.",
+        ".GEEEEEEEEEEEEA.",
+        ".GEEEEEEEEEEEEA.",
+        ".GEEEEEEEEEEEEA.",
+        ".GEEEEEEEEEEEEA.",
+        ".FEEEEEEEEEEEEC.",
+        ".DCAAAAAAAAAACB.",
+        "................"
+      ]
+    }
+  ]
+}

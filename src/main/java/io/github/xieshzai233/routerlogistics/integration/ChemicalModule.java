@@ -128,13 +128,17 @@ public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions 
         }
 
         @Override public boolean execute(ModularRouterBlockEntity router) {
-            if (!(router.getLevel() instanceof ServerLevel level) || executing) return false;
+            if (executing || moduleStack.getCount() != 1 || router.isRemoved()
+                    || !(router.getLevel() instanceof ServerLevel level)) return false;
             long now = level.getGameTime();
             var state = SettingsStore.state(moduleStack);
             var before = state.copy();
             if (SettingsStore.quarantine(state, null).blocked(now)) return false;
             var tank = ChemicalTankSlot.installed(router);
-            if (tank == null) return false;
+            if (tank == null) {
+                RouterActivity.record(router, moduleStack, RouterActivity.Outcome.CONTAINER, 0);
+                return false;
+            }
             var settings = StockRouting.settings(moduleStack);
             boolean useTiming = getAugmentCount(RouterLogistics.TIMING_AUGMENT::get) > 0;
             var samples = filterSamples();
@@ -156,7 +160,10 @@ public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions 
             int upgrades = router.getUpgradeCount(RouterLogistics.CHEMICAL_TRANSFER_UPGRADE.get());
             var pass = new ChemicalBudget.Pass(router, base, upgrades);
             int limit = pass.allowance();
-            if (limit <= 0) return false;
+            if (limit <= 0) {
+                RouterActivity.record(router, moduleStack, RouterActivity.Outcome.LIMIT, 0);
+                return false;
+            }
             boolean pull = settings.direction() == TransferDirection.TO_ROUTER;
             executing = true;
             try {
@@ -170,9 +177,13 @@ public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions 
                     String key = LogisticsModule.targetKey(bound);
                     if (SettingsStore.quarantine(state, key).blocked(now)) return false;
                     var remote = ChemicalTargets.resolve(router, bound, variant == Variant.CROSS_DIMENSION);
-                    if (remote == null) return false;
+                    if (remote == null) {
+                        RouterActivity.record(router, moduleStack, RouterActivity.Outcome.TARGET, 0);
+                        return false;
+                    }
                     moved = gatherOrSend(router, state, pass, tank, remote, key, limit, filter, pull);
                 }
+                RouterActivity.transferred(router, moduleStack, moved);
                 if (moved == 0) return false;
                 if (useTiming) SettingsStore.timingSuccess(state, now);
                 return true;

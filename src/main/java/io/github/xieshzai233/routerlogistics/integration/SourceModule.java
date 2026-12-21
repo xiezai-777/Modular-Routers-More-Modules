@@ -28,10 +28,10 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 /** Source moves between a single ordinary jar item and an ordinary jar block, not through fluid or FE. */
-public final class SourceModule extends ModuleItem implements IRangedModule, ITargetedModule, IPositionProvider {
+public final class SourceModule extends ModuleItem implements IRangedModule, ITargetedModule, IPositionProvider, TransferModule {
     public SourceModule() { super(ModItems.moduleProps(), Logic::new); }
-    @Override public int getBaseRange() { return SourceRouting.BASE_RANGE; }
-    @Override public int getHardMaxRange() { return SourceRouting.MAX_RANGE; }
+    @Override public int getBaseRange() { return TankRouting.BASE_RANGE; }
+    @Override public int getHardMaxRange() { return TankRouting.MAX_RANGE; }
     @Override public TintColor getItemTint() { return TintColor.WHITE; }
     @Override public int getEnergyCost(ItemStack stack) { return 0; }
     @Override public int getRenderColor(int index) { return 0x80ab73df; }
@@ -41,8 +41,8 @@ public final class SourceModule extends ModuleItem implements IRangedModule, ITa
 
     @Override protected void addSettingsInformation(ItemStack stack, List<Component> lines) {
         lines.add(Component.translatable("gui.mr_more_modules.source." +
-                (SourceRouting.direction(stack) == TransferDirection.TO_ROUTER ? "input" : "output")));
-        lines.add(Component.translatable("gui.mr_more_modules.source.rate", SourceRouting.PER_RUN));
+                (TankRouting.direction(stack) == TransferDirection.TO_ROUTER ? "input" : "output")));
+        lines.add(Component.translatable("gui.mr_more_modules.source.rate", TankRouting.PER_RUN));
     }
 
     private static SourceJarTile jar(Level level, BlockPos pos) {
@@ -65,28 +65,39 @@ public final class SourceModule extends ModuleItem implements IRangedModule, ITa
         private Logic(ModularRouterBlockEntity router, ItemStack stack) {
             super(router, stack);
             moduleStack = stack;
-            inbound = SourceRouting.direction(stack) == TransferDirection.TO_ROUTER;
+            inbound = TankRouting.direction(stack) == TransferDirection.TO_ROUTER;
         }
 
         @Override public boolean execute(ModularRouterBlockEntity router) {
             if (moduleStack.getCount() != 1 || executing || uncertain
                     || !(router.getLevel() instanceof ServerLevel level) || router.isRemoved()
                     || ModularRouters.getDimensionBlacklist().test(level.dimension().location())) return false;
+            var state = SettingsStore.state(moduleStack);
+            if (TransferPause.SOURCE.active(state)) return false;
             var target = getTarget();
             if (target == null || !target.isSameWorld(level)) return false;
             BlockPos pos = target.gPos.pos();
             var tile = jar(level, pos);
             if (tile == null || !level.getWorldBorder().isWithinBounds(pos)
-                    || !level.mayInteract(router.getFakePlayer(), pos)) return false;
+                    || !level.mayInteract(router.getFakePlayer(), pos)) {
+                RouterActivity.record(router, moduleStack, RouterActivity.Outcome.TARGET, 0);
+                return false;
+            }
             var original = router.getBufferItemStack();
-            if (!ordinaryItem(original)) return false;
+            if (!ordinaryItem(original)) {
+                RouterActivity.record(router, moduleStack, RouterActivity.Outcome.CONTAINER, 0);
+                return false;
+            }
             int buffered = BlockFillContents.get(original), stored = tile.getSource(), capacity = tile.getMaxSource();
             // Both ends are the same ordinary jar type; its default capacity is 10,000 in the pinned Ars version.
             int itemCapacity = 10_000;
             int senderBefore = inbound ? stored : buffered, receiverBefore = inbound ? buffered : stored;
             var move = SourceTransfer.plan(senderBefore, inbound ? capacity : itemCapacity,
-                    receiverBefore, inbound ? itemCapacity : capacity, SourceRouting.PER_RUN);
-            if (move == null) return false;
+                    receiverBefore, inbound ? itemCapacity : capacity, TankRouting.PER_RUN);
+            if (move == null) {
+                RouterActivity.record(router, moduleStack, RouterActivity.Outcome.IDLE, 0);
+                return false;
+            }
             int newBufferAmount = inbound ? move.receiverAfter() : move.senderAfter();
             var updated = original.copy();
             if (newBufferAmount == 0) updated.remove(DataComponentRegistry.BLOCK_FILL_CONTENTS);
@@ -111,10 +122,15 @@ public final class SourceModule extends ModuleItem implements IRangedModule, ITa
                 var result = SourceTransfer.execute(inbound ? world : buffer, senderBefore, inbound ? buffer : world, receiverBefore, move);
                 if (result == SourceTransfer.Result.UNCERTAIN) {
                     uncertain = true;
+                    TransferPause.source(state, move.amount(), level.getGameTime(),
+                            level.dimension().location().toString(), pos.asLong());
+                    SettingsStore.saveState(moduleStack, state);
+                    router.setChanged();
                     RouterLogistics.LOGGER.warn("Source transfer amount {} could not be verified at {} (jar {}) in {}; "
-                                    + "not replaying or refunding it; this module is paused until recompiled",
+                                    + "not replaying or refunding it; this module is paused until its state is cleared",
                             move.amount(), router.getBlockPos(), pos, level.dimension().location());
                 }
+                RouterActivity.transferred(router, moduleStack, result == SourceTransfer.Result.MOVED ? move.amount() : 0);
                 return result == SourceTransfer.Result.MOVED;
             } finally {
                 executing = false;

@@ -2,7 +2,9 @@ package io.github.xieshzai233.routerlogistics.logic;
 
 import java.util.Objects;
 import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.function.ToLongFunction;
 
 /** Settles a non-transactional transfer. An untrusted write is never retried or refunded blindly. */
@@ -62,6 +64,14 @@ public final class TransferSettlement {
                     new IllegalStateException("Source refused the transfer remainder"), request, extracted);
         }
         return new Result<>(taken, delivered, refunded, null, null);
+    }
+
+    /** A stale slot before a write rejects the offer. A swap during a write needs reconciliation. */
+    public static <T> T guardedWrite(BooleanSupplier current, Supplier<T> write, T rejected) {
+        if (!current.getAsBoolean()) return rejected;
+        T reported = write.get();
+        if (!current.getAsBoolean()) throw new IllegalStateException("Transfer slot changed during write");
+        return reported;
     }
 
     public static long checked(long reported, long offered) {

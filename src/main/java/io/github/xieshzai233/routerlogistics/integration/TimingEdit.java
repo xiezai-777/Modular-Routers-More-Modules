@@ -42,19 +42,16 @@ public record TimingEdit(int menuId, int fieldMask, TimingSettings expected, Tim
 
     private void apply(IPayloadContext context) {
         var player = context.player();
-        if (!(player.containerMenu instanceof ModuleMenu menu) || menu.containerId != menuId || !menu.stillValid(player)) return;
+        if (!(player.containerMenu instanceof ModuleMenu menu) || menu.containerId != menuId) return;
         var type = menu.getType();
         if (type != RouterLogistics.LOGISTICS_MENU.get() && type != RouterLogistics.DISTRIBUTION_MENU.get()
-                && type != RouterLogistics.FLUID_MENU.get()) return;
+                && type != RouterLogistics.FLUID_MENU.get() && type != RouterLogistics.AIR_MENU.get()
+                && type != RouterLogistics.PRECISION_MENU.get()) return;
         var router = menu.getRouter();
-        if (router == null && menu.getLocator().hand() == null) return;
-        if (router != null && (router.getLevel() != player.level() || !router.isPermitted(player)
-                || player.distanceToSqr(router.getBlockPos().getX() + 0.5, router.getBlockPos().getY() + 0.5,
-                router.getBlockPos().getZ() + 0.5) > 64)) return;
-        var stack = menu.getLocator().getModuleStack(player);
+        var stack = ModuleEditTarget.resolve(menu, player);
         if (!(stack.getItem() instanceof me.desht.modularrouters.item.module.ModuleItem module)
                 || RouterLogistics.TIMING_AUGMENT.get().getMaxAugments(module) == 0
-                || new AugmentCounter(stack).getAugmentCount(RouterLogistics.TIMING_AUGMENT.get()) <= 0) return;
+                || new AugmentCounter(stack.copy()).getAugmentCount(RouterLogistics.TIMING_AUGMENT.get()) <= 0) return;
         var current = TimingSettings.read(stack);
         var merged = merge(current, fieldMask, expected, update);
         if (!merged.values().equals(current)) {

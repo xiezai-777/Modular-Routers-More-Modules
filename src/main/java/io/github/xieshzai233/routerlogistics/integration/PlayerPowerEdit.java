@@ -27,18 +27,9 @@ public record PlayerPowerEdit(int menuId, int section, boolean enabled) implemen
         if (!validSection(section, PlayerPowerSettings.hasCurios())) return;
         var player = context.player();
         if (!(player.containerMenu instanceof ModuleMenu menu) || menu.containerId != menuId
-                || menu.getType() != RouterLogistics.PLAYER_POWER_MENU.get() || !menu.stillValid(player)) return;
-        var locator = menu.getLocator();
+                || menu.getType() != RouterLogistics.PLAYER_POWER_MENU.get()) return;
         var router = menu.getRouter();
-        if (router == null) {
-            if (locator.hand() == null) return;
-        } else {
-            var pos = router.getBlockPos();
-            if (router.getLevel() != player.level() || !player.level().isLoaded(pos)
-                    || locator.getRouter(player.level()).orElse(null) != router || !router.isPermitted(player)
-                    || player.distanceToSqr(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5) > 64) return;
-        }
-        var stack = locator.getModuleStack(player);
+        var stack = ModuleEditTarget.resolve(menu, player);
         if (!(stack.getItem() instanceof PlayerPowerModule)) return;
         PlayerPowerSettings.set(stack, section, enabled);
         if (router != null) router.setChanged();

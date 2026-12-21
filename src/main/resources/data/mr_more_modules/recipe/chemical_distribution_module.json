@@ -16,6 +16,9 @@
     },
     {
       "item": "mekanism:basic_chemical_tank"
+    },
+    {
+      "item": "mekanism:advanced_control_circuit"
     }
   ],
   "result": {

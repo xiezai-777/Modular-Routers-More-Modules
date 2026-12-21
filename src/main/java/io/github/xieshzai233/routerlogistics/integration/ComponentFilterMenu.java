@@ -105,7 +105,8 @@ public final class ComponentFilterMenu extends AbstractInvSmartFilterMenu {
             }
             var sample = inventorySlot < 0 ? ItemStack.EMPTY : player.getInventory().getItem(inventorySlot);
             if (inventorySlot >= 0 && sample.isEmpty()) return ComponentFilterEdit.Result.SAMPLE;
-            if (!ComponentSampleMatch.acceptableSample(sample)) return ComponentFilterEdit.Result.SAMPLE;
+            // Sampling the module being edited would recursively embed the previous filter on every save.
+            if (sample == holder || !ComponentSampleMatch.acceptableSample(sample)) return ComponentFilterEdit.Result.SAMPLE;
             ComponentSampleMatch.storeSample(current, sample);
         } else if (!ComponentSampleMatch.hasSample(current)) {
             return ComponentFilterEdit.Result.SAMPLE;

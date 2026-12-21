@@ -1,0 +1,25 @@
+{
+  "name": "Air Module Mk2",
+  "category": "modularrouters:modules",
+  "icon": "mr_more_modules:air_module_mk2",
+  "sortnum": 122,
+  "flag": "mod:pneumaticcraft",
+  "pages": [
+    {
+      "type": "text",
+      "text": "Move compressed air wirelessly in the same dimension. Range augments extend the base 24 blocks up to 64. Sneak-use on a pneumatic machine or pressure tube face to bind it. Place one Air Canister or Reinforced Air Canister in the buffer. The target chunk must be loaded."
+    },
+    {
+      "type": "text",
+      "text": "Import from the target or export to it. Each run moves up to 1,000 mL by default or 6,250 mL with 35 Air Transfer Upgrades, respecting safe pressure. If paused, hold the module and run /mrmm status."
+    },
+    {
+      "type": "text",
+      "text": "The buffer canister holds the air and keeps it when removed. Item filtering is disabled. Click the question mark and hover over a control for help.$(p)Accepts Redstone, Timing, Range Up and Range Down augments. Timing sets the initial delay and cooldown after a successful transfer."
+    },
+    {
+      "type": "crafting",
+      "recipe": "mr_more_modules:air_module_mk2"
+    }
+  ]
+}

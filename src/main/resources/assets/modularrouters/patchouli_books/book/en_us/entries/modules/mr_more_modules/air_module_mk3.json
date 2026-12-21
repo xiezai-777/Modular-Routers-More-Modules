@@ -1,0 +1,26 @@
+{
+  "name": "Air Module Mk3",
+  "category": "modularrouters:modules",
+  "icon": "mr_more_modules:air_module_mk3",
+  "sortnum": 123,
+  "flag": "mod:pneumaticcraft",
+  "pages": [
+    {
+      "type": "text",
+      "text": "Move compressed air across dimensions, respecting the Modular Routers dimension blacklist. Sneak-use on a pneumatic machine or pressure tube face to bind it. Place one Air Canister or Reinforced Air Canister in the buffer. The target chunk must be loaded."
+    },
+    {
+      "type": "text",
+      "text": "Import from the target or export to it. Each run moves up to 1,000 mL by default or 6,250 mL with 35 Air Transfer Upgrades, respecting safe pressure. If paused, hold the module and run /mrmm status."
+    },
+    {
+      "type": "text",
+      "text": "The buffer canister holds the air and keeps it when removed. Item filtering is disabled. Click the question mark and hover over a control for help.$(p)Accepts Redstone and Timing augments. Mk3 has unlimited range. Timing controls appear at the top left."
+    },
+    {
+      "type": "crafting",
+      "text": "Upgrade an Air Module Mk2. Remove Range Up and Range Down augments first. The target, pressure settings and compatible augments carry over.",
+      "recipe": "mr_more_modules:air_module_mk3"
+    }
+  ]
+}

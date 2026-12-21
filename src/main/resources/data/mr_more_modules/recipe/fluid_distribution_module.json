@@ -1,17 +1,26 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    {
-      "item": "modularrouters:fluid_module_2"
-    },
-    {
+  "pattern": [
+    " H ",
+    "CMC",
+    "B B"
+  ],
+  "key": {
+    "H": {
       "item": "minecraft:hopper"
     },
-    {
+    "C": {
       "item": "minecraft:copper_ingot"
+    },
+    "M": {
+      "type": "mr_more_modules:empty_equipment",
+      "item": "modularrouters:fluid_module_2"
+    },
+    "B": {
+      "item": "minecraft:bucket"
     }
-  ],
+  },
   "result": {
     "id": "mr_more_modules:fluid_distribution_module",
     "count": 1

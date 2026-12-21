@@ -1,11 +1,17 @@
 package io.github.xieshzai233.routerlogistics;
 
+import io.github.xieshzai233.routerlogistics.integration.PositionModules;
+import io.github.xieshzai233.routerlogistics.integration.ManagedLight;
+import io.github.xieshzai233.routerlogistics.integration.Options;
+import io.github.xieshzai233.routerlogistics.integration.RouterCopier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
 import com.mojang.logging.LogUtils;
+import io.github.xieshzai233.routerlogistics.integration.AirSlots;
 import io.github.xieshzai233.routerlogistics.integration.ArsNouveauIntegration;
+import io.github.xieshzai233.routerlogistics.integration.PneumaticIntegration;
 import io.github.xieshzai233.routerlogistics.integration.ChemicalFilterEdit;
 import io.github.xieshzai233.routerlogistics.integration.ComponentFilter;
 import io.github.xieshzai233.routerlogistics.integration.ComponentFilterEdit;
@@ -55,6 +61,10 @@ public final class RouterLogistics {
     public static final Supplier<MenuType<ModuleMenu>> PLAYER_POWER_MENU = MENUS.register("player_power",
             () -> IMenuTypeExtension.create((id, inv, buf) -> new ModuleMenu(playerPowerMenuType(), id, inv, buf)));
 
+    public static final Supplier<MenuType<ModuleMenu>> AIR_MENU = MENUS.register("air_module",
+            () -> IMenuTypeExtension.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(airMenuType(), id, inv, buf))));
+    private static MenuType<ModuleMenu> airMenuType() { return AIR_MENU.get(); }
+
     public static final Supplier<MenuType<ModuleMenu>> SOURCE_MENU = MENUS.register("source_module",
             () -> IMenuTypeExtension.create((id, inv, buf) -> new ModuleMenu(sourceMenuType(), id, inv, buf)));
     public static final Supplier<MenuType<ComponentFilterMenu>> COMPONENT_FILTER_MENU = MENUS.register("component_filter",
@@ -66,6 +76,19 @@ public final class RouterLogistics {
     private static MenuType<ModuleMenu> singleMenuType() { return LOGISTICS_MENU.get(); }
     private static MenuType<ModuleMenu> distributionMenuType() { return DISTRIBUTION_MENU.get(); }
 
+    public static final Supplier<MenuType<ModuleMenu>> PRECISION_MENU = MENUS.register("precision",
+            () -> IMenuTypeExtension.create((id, inv, buf) -> new ModuleMenu(precisionMenu(), id, inv, buf)));
+    public static final Supplier<MenuType<ModuleMenu>> LIGHT_MENU = MENUS.register("light",
+            () -> IMenuTypeExtension.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(lightMenu(), id, inv, buf))));
+    private static MenuType<ModuleMenu> precisionMenu() { return PRECISION_MENU.get(); }
+    private static MenuType<ModuleMenu> lightMenu() { return LIGHT_MENU.get(); }
+
+    public static final Supplier<PositionModules.Precision> PRECISION = ITEMS.register("precision_dropper_module", PositionModules.Precision::new);
+    public static final Supplier<PositionModules.Light> LIGHT = ITEMS.register("light_module", PositionModules.Light::new);
+    public static final Supplier<LogisticsUpgrades.Efficiency> EFFICIENCY = ITEMS.register("efficiency_upgrade", LogisticsUpgrades.Efficiency::new);
+    public static final Supplier<LogisticsUpgrades.Adaptive> ADAPTIVE = ITEMS.register("adaptive_upgrade", LogisticsUpgrades.Adaptive::new);
+    public static final Supplier<RouterCopier> COPIER = ITEMS.register("router_copier", RouterCopier::new);
+
     private static final Supplier<FluidModule3> FLUID_MK3 = ITEMS.register("fluid_module_mk3", FluidModule3::new);
     public static final Supplier<LogisticsAugments.Timing> TIMING_AUGMENT = ITEMS.register("timing_augment", LogisticsAugments.Timing::new);
     public static final Supplier<LogisticsAugments.ChemicalTransfer> CHEMICAL_TRANSFER_AUGMENT = ITEMS.register("chemical_transfer_augment", LogisticsAugments.ChemicalTransfer::new);
@@ -74,7 +97,7 @@ public final class RouterLogistics {
             ITEMS.register("fluid_distribution_module", LogisticsModule::new), FLUID_MK3, TIMING_AUGMENT,
             ITEMS.register("player_power_module_mk1", () -> new PlayerPowerModule(false)),
             ITEMS.register("player_power_module_mk2", () -> new PlayerPowerModule(true)),
-            ITEMS.register("component_filter", ComponentFilter::new));
+            ITEMS.register("component_filter", ComponentFilter::new), PRECISION, LIGHT, EFFICIENCY, ADAPTIVE, COPIER);
 
     public RouterLogistics(IEventBus modBus) {
         // Chemical-only items stay out of the creative tab when Mekanism is absent.
@@ -84,6 +107,8 @@ public final class RouterLogistics {
             chemicalItems.add(CHEMICAL_TRANSFER_AUGMENT);
             chemicalItems.add(CHEMICAL_TRANSFER_UPGRADE);
         }
+        List<Supplier<? extends Item>> airItems = ModList.get().isLoaded("pneumaticcraft")
+                ? PneumaticIntegration.register(ITEMS) : List.of();
         Supplier<? extends Item> sourceModule = ModList.get().isLoaded("ars_nouveau")
                 ? ArsNouveauIntegration.register(ITEMS) : null;
         TABS.register("logistics", () -> CreativeModeTab.builder()
@@ -92,8 +117,11 @@ public final class RouterLogistics {
                 .displayItems((parameters, output) -> {
                     BASE_ITEMS.forEach(item -> output.accept(item.get()));
                     chemicalItems.forEach(item -> output.accept(item.get()));
+                    airItems.forEach(item -> output.accept(item.get()));
                     if (sourceModule != null) output.accept(sourceModule.get());
                 }).build());
+        ManagedLight.register(modBus);
+        modBus.addListener(Options.Edit::register);
         registerWithLegacyAliases(ITEMS, modBus);
         registerWithLegacyAliases(TABS, modBus);
         registerWithLegacyAliases(MENUS, modBus);

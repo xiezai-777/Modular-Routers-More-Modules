@@ -30,7 +30,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /** Same-dimension fluid distributor, using stock direction and target selection. */
-public final class LogisticsModule extends SenderModule2 {
+public final class LogisticsModule extends SenderModule2 implements TransferModule {
     public LogisticsModule() { super(ModItems.moduleProps(), Logic::new); }
     @Override public IItemMatcher getFilterItemMatcher(ItemStack stack) { return new FluidMatcher(stack); }
     @Override public TintColor getItemTint() { return TintColor.WHITE; }
@@ -105,10 +105,15 @@ public final class LogisticsModule extends SenderModule2 {
             var settings = StockRouting.settings(stack);
             var direction = settings.direction();
             int limit = router.getCurrentFluidTransferAllowance(direction);
-            if (limit <= 0) return false;
-            var item = TransferProbe.read(TransferProbe.Op.DISTRIBUTOR_BUFFER, router::getFluidHandler, null);
-            if (item == null) return false;
-            var buffer = FluidTransfer.buffer(router, item);
+            if (limit <= 0) {
+                RouterActivity.record(router, stack, RouterActivity.Outcome.LIMIT, 0);
+                return false;
+            }
+            var buffer = TransferProbe.read(TransferProbe.Op.DISTRIBUTOR_BUFFER, () -> FluidTransfer.buffer(router), null);
+            if (buffer == null) {
+                RouterActivity.record(router, stack, RouterActivity.Outcome.CONTAINER, 0);
+                return false;
+            }
             var targets = orderedTargets(getTargets());
             long now = level.getGameTime();
             for (var target : StockRouting.candidates(router, targets, settings.strategy(), state.getInt("cursor"))) {
@@ -120,12 +125,14 @@ public final class LogisticsModule extends SenderModule2 {
                 boolean pull = direction == TransferDirection.TO_ROUTER;
                 int moved = FluidTransfer.move(router, state, key, key, direction, pull ? remote : buffer,
                         pull ? buffer : remote, limit, this::allows, stack);
-                if (moved > 0 || SettingsStore.quarantine(state, key).blocked(now)) {
+                if (moved > 0 || !FluidRemainder.canStart(state) || SettingsStore.quarantine(state, key).blocked(now)) {
                     state.putInt("cursor", StockRouting.after(targets, target));
                     if (!SettingsStore.quarantine(state, key).blocked(now)) SettingsStore.storeQuarantine(state, key, Quarantine.CLEAR);
+                    RouterActivity.transferred(router, stack, moved);
                     return moved > 0;
                 }
             }
+            RouterActivity.transferred(router, stack, 0);
             return false;
         }
 

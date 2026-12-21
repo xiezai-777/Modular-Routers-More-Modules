@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mr_more_modules:item/base/precision_dropper_module_plate",
+    "layer1": "mr_more_modules:item/precision_dropper_module"
+  }
+}

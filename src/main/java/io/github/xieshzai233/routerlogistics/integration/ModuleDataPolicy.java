@@ -10,10 +10,10 @@ final class ModuleDataPolicy {
     private ModuleDataPolicy() {}
 
     static boolean resetAllowed(ItemStack stack) {
-        if (!(stack.getItem() instanceof LogisticsModule || stack.getItem() instanceof FluidModule3
-                || stack.getItem() instanceof ChemicalModuleOptions)) return true;
+        if (!(stack.getItem() instanceof TransferModule)) return true;
         var root = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         for (String key : new String[]{SettingsStore.STATE, "routerlogistics_chemical_state"}) {
+            if (root.contains(key) && !root.contains(key, net.minecraft.nbt.Tag.TAG_COMPOUND)) return false;
             var state = root.getCompound(key);
             if (hasProtectedState(state)) return false;
         }
@@ -28,14 +28,11 @@ final class ModuleDataPolicy {
     }
 
     static boolean hasProtectedState(CompoundTag state) {
-        var pending = state.getList(TransferJournal.KEY, net.minecraft.nbt.Tag.TAG_COMPOUND);
-        var archived = state.getList(TransferJournal.ARCHIVE, net.minecraft.nbt.Tag.TAG_COMPOUND);
-        if (!pending.isEmpty() || !archived.isEmpty()) return true;
+        if (!TransferJournal.validLists(state) || TransferJournal.hasRecords(state)) return true;
         if (state.contains(FluidRemainder.RETURN_ONLY) || state.contains(FluidRemainder.LEGACY)) return true;
         // Disposable runtime keys. Several are no longer written since 0.5.0 (fair_cursor, fairness_signature,
         // allocation_fairness, timing_cooldown*, revision, pending, remaining_ticks) but stay listed so stacks
-        // saved by older versions can still be reset. Journals are likewise only written by pre-0.5.0 builds
-        // and remain protected. Any other key fails closed.
+        // saved by older versions can still be reset. Pause markers and any other unknown keys fail closed.
         for (String key : state.getAllKeys()) {
             if (!key.equals(TransferJournal.KEY) && !key.equals(TransferJournal.ARCHIVE)
                     && !key.equals("cursor") && !key.equals("fair_cursor") && !key.equals("chemical_slot_cursor")

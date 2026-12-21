@@ -15,7 +15,6 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
-import mekanism.api.chemical.ChemicalStack;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -38,11 +37,7 @@ public final class ChemicalFilterJei implements IModPlugin {
     private static final class Ghosts<S extends ModuleScreen> implements IGhostIngredientHandler<S> {
         @Override public <I> List<Target<I>> getTargetsTyped(S screen, ITypedIngredient<I> ingredient, boolean doStart) {
             var menu = screen.getMenu();
-            ResourceLocation id = switch (ingredient.getIngredient()) {
-                case ChemicalStack stack -> ChemicalFilterSamples.sampleId(stack);
-                case ItemStack stack -> ChemicalFilterSamples.idFromContainer(stack);
-                default -> null;
-            };
+            ResourceLocation id = chemicalId(ingredient.getIngredient());
             if (id == null) return List.of();
             List<Target<I>> targets = new ArrayList<>();
             for (int i = 0; i < Filter.FILTER_SIZE; i++) {
@@ -57,6 +52,19 @@ public final class ChemicalFilterJei implements IModPlugin {
                 });
             }
             return targets;
+        }
+
+        private static ResourceLocation chemicalId(Object ingredient) {
+            if (!ModList.get().isLoaded("mekanism")) return null;
+            if (ingredient instanceof ItemStack stack) return ChemicalFilterSamples.idFromContainer(stack);
+            if (ingredient == null || !ingredient.getClass().getName().equals("mekanism.api.chemical.ChemicalStack")) return null;
+            try {
+                if ((boolean) ingredient.getClass().getMethod("isRadioactive").invoke(ingredient)) return null;
+                Object id = ingredient.getClass().getMethod("getTypeRegistryName").invoke(ingredient);
+                return id instanceof ResourceLocation location ? location : null;
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+                return null;
+            }
         }
 
         @Override public void onComplete() {}

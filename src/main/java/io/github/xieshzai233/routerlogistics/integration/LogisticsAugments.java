@@ -30,7 +30,8 @@ public final class LogisticsAugments {
     }
 
     private static boolean supports(ModuleItem module) {
-        return module instanceof FluidModule3
+        return module instanceof AirSlots.Host || module instanceof PositionModules.Precision
+                || module instanceof FluidModule3
                 || module instanceof ChemicalModuleOptions
                 || module instanceof LogisticsModule;
     }

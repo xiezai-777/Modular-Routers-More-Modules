@@ -5,19 +5,27 @@
       "modid": "mekanism"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    {
-      "item": "modularrouters:blank_module"
-    },
-    {
+  "pattern": [
+    " T ",
+    "CMC",
+    " B "
+  ],
+  "key": {
+    "T": {
       "item": "mekanism:basic_chemical_tank"
     },
-    {
+    "C": {
       "item": "minecraft:copper_ingot"
+    },
+    "M": {
+      "item": "modularrouters:blank_module"
+    },
+    "B": {
+      "item": "mekanism:basic_control_circuit"
     }
-  ],
+  },
   "result": {
     "id": "mr_more_modules:chemical_module_mk1",
     "count": 1

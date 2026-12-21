@@ -2,21 +2,26 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " R ",
-    "EPR",
-    " G "
+    " L ",
+    "RPR",
+    "CEC"
   ],
   "key": {
+    "L": {
+      "item": "minecraft:lightning_rod"
+    },
     "R": {
       "item": "minecraft:redstone"
     },
-    "P": {
-      "item": "modularrouters:player_module"
-    },
     "E": {
+      "type": "mr_more_modules:empty_equipment",
       "item": "modularrouters:energy_output_module"
     },
-    "G": {
+    "P": {
+      "type": "mr_more_modules:empty_equipment",
+      "item": "modularrouters:player_module"
+    },
+    "C": {
       "item": "minecraft:copper_ingot"
     }
   },

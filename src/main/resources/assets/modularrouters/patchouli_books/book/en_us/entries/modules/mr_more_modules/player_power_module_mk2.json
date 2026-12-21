@@ -14,6 +14,7 @@
     },
     {
       "type": "crafting",
+      "text": "Upgrade a Player Power Module Mk1. Charging sections carry over. Manual crafting binds Mk2 to the crafter.",
       "recipe": "mr_more_modules:player_power_module_mk2"
     }
   ]

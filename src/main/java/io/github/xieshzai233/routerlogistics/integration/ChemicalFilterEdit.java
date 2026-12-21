@@ -35,21 +35,12 @@ public record ChemicalFilterEdit(int menuId, int slot, Optional<ResourceLocation
 
     private void apply(IPayloadContext context) {
         var player = context.player();
-        if (!(player.containerMenu instanceof ModuleMenu menu) || menu.containerId != menuId || !menu.stillValid(player)
+        if (!(player.containerMenu instanceof ModuleMenu menu) || menu.containerId != menuId
                 || slot < 0 || slot >= Filter.FILTER_SIZE || slot >= menu.slots.size()
                 || !(menu.getSlot(slot) instanceof FilterSlot filterSlot)
                 || !(filterSlot.getItemHandler() instanceof ModuleFilterHandler handler)) return;
         var router = menu.getRouter();
-        var locator = menu.getLocator();
-        if (router == null) {
-            if (locator.hand() == null) return;
-        } else {
-            var pos = router.getBlockPos();
-            if (router.getLevel() != player.level() || !player.level().isLoaded(pos) || !router.isPermitted(player)
-                    || locator.getRouter(player.level()).orElse(null) != router
-                    || player.distanceToSqr(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5) > 64) return;
-        }
-        var module = locator.getModuleStack(player);
+        var module = ModuleEditTarget.resolve(menu, player);
         if (!(module.getItem() instanceof ChemicalModuleOptions) || module != handler.getHolderStack()) return;
         ItemStack cursor = menu.getCarried();
         ItemStack sample = ItemStack.EMPTY;

@@ -14,6 +14,7 @@
     },
     {
       "type": "crafting",
+      "text": "用玩家供电模块 Mk1 升阶，保留充能范围设置。手动合成时 Mk2 绑定合成者。",
       "recipe": "mr_more_modules:player_power_module_mk2"
     }
   ]

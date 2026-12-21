@@ -8,7 +8,7 @@ import me.desht.modularrouters.client.gui.MouseOverHelp;
 import me.desht.modularrouters.client.gui.widgets.textfield.IntegerTextField;
 import me.desht.modularrouters.client.util.ClientUtil;
 import me.desht.modularrouters.container.ModuleMenu;
-import me.desht.modularrouters.item.augment.AugmentItem.AugmentCounter;
+import me.desht.modularrouters.item.augment.AugmentItem;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
@@ -22,7 +22,6 @@ import org.lwjgl.glfw.GLFW;
 final class TimingControls {
     static final int SIDE_WIDTH = 104, SIDE_HEIGHT = 60, BOTTOM_HEIGHT = 35, GAP = 4;
     private final ModuleMenu menu;
-    private final ItemStack stack;
     private TimingSettings values;
     private TimingSettings expected;
     private IntegerTextField delay, cooldown;
@@ -35,7 +34,6 @@ final class TimingControls {
 
     TimingControls(ModuleMenu menu, ItemStack stack) {
         this.menu = menu;
-        this.stack = stack;
         this.values = TimingSettings.read(stack);
         this.expected = values;
     }
@@ -52,6 +50,24 @@ final class TimingControls {
         cooldownLeft = side ? delayLeft : x + width / 2 + 4;
         delayTop = y + 8;
         cooldownTop = side ? y + 34 : delayTop;
+        addFields(font, help, add);
+    }
+
+    // The unused filter and facing areas of the stock air module screen form one 115 x 54 panel.
+    void initInline(Font font, int left, int top, MouseOverHelp help, java.util.function.Consumer<IntegerTextField> add) {
+        x = left + 7;
+        y = top + 16;
+        width = 115;
+        height = 54;
+        delayLeft = cooldownLeft = x + 12;
+        delayTop = y + 2;
+        cooldownTop = y + 28;
+        addFields(font, help, add);
+    }
+
+    boolean visible() { return visible; }
+
+    private void addFields(Font font, MouseOverHelp help, java.util.function.Consumer<IntegerTextField> add) {
         delay = field(font, delayLeft, delayTop + 11, "delay", values.delay());
         cooldown = field(font, cooldownLeft, cooldownTop + 11, "cooldown", values.cooldown());
         delay.setResponder(text -> edit(TimingEdit.DELAY, delay.getIntValue()));
@@ -79,7 +95,14 @@ final class TimingControls {
 
     void refreshVisibility() {
         if (delay == null) return;
-        visible = new AugmentCounter(stack).getAugmentCount(RouterLogistics.TIMING_AUGMENT.get()) > 0;
+        // Menu slots receive the live server sync. The stack used to open this screen can be stale.
+        visible = false;
+        for (int i = 0; i < AugmentItem.SLOTS; i++) {
+            if (menu.getSlot(ModuleMenu.AUGMENT_START + i).getItem().is(RouterLogistics.TIMING_AUGMENT.get())) {
+                visible = true;
+                break;
+            }
+        }
         delay.setVisible(visible);
         cooldown.setVisible(visible);
         if (!visible) { delay.setFocused(false); cooldown.setFocused(false); }

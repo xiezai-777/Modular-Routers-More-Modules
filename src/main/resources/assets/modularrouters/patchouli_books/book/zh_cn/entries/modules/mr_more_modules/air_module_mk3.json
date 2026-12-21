@@ -1,0 +1,26 @@
+{
+  "name": "空气模块 Mk3",
+  "category": "modularrouters:modules",
+  "icon": "mr_more_modules:air_module_mk3",
+  "sortnum": 123,
+  "flag": "mod:pneumaticcraft",
+  "pages": [
+    {
+      "type": "text",
+      "text": "跨维度无线传输压缩空气，遵守模块化路由器的维度黑名单。潜行右击气动机器或压力管道的接口面绑定。路由器缓存槽放一个普通或强化空气罐。目标区块必须已加载。"
+    },
+    {
+      "type": "text",
+      "text": "输入从目标抽气，输出向目标送气。单次基础上限 1,000 mL，空气传输升级可提高至 6,250 mL，送气不超过机器的安全压力。若传输结果不明，取下模块并主手持有，执行 /mrmm status。"
+    },
+    {
+      "type": "text",
+      "text": "空气保存在缓存槽的罐内，取罐时一起带走。无需黑白名单。点击右上角问号，再悬停查看各区说明。$(p)支持红石和计时拓展。Mk3 不限距离，无需距离拓展。计时设置会出现在左上方。"
+    },
+    {
+      "type": "crafting",
+      "text": "用空气模块 Mk2 升阶，保留绑定目标、气压设置和兼容拓展。请先取出距离增加和距离减少拓展。",
+      "recipe": "mr_more_modules:air_module_mk3"
+    }
+  ]
+}

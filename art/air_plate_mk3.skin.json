@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "layout": "item",
+  "name": "空气模块 Mk3 底板",
+  "description": "Modular Routers module_layer1 × #889fef",
+  "asset": "mr_more_modules:item/base/air_plate_mk3",
+  "legend": {
+    "s": "#455079",
+    "m": "#59689d",
+    "h": "#7387ca"
+  },
+  "layers": [
+    {
+      "id": "tinted-plate",
+      "op": "pixels",
+      "target": "item",
+      "rows": [
+        "................",
+        ".....hhhhhh.....",
+        "...hhmmmmmmhh...",
+        "..hmmmmmmmmmms..",
+        "..hmmmmmmmmmms..",
+        ".hmmmmmmmmmmmms.",
+        ".hmmmmmmmmmmmms.",
+        ".hmmmmmmmmmmmms.",
+        ".hmmmmmmmmmmmms.",
+        ".hmmmmmmmmmmmms.",
+        ".hmmmmmmmmmmmms.",
+        ".hmmmmmmmmmmmms.",
+        ".hmmmmmmmmmmmms.",
+        "..mmmmmmmmmmmm..",
+        "...ssssssssss...",
+        "................"
+      ]
+    }
+  ],
+  "size": [
+    16,
+    16
+  ]
+}

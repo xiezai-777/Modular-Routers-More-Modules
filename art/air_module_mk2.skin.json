@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "layout": "item",
+  "size": [
+    16,
+    16
+  ],
+  "layers": [
+    {
+      "id": "canister",
+      "op": "pixels",
+      "target": "item",
+      "x": 5,
+      "y": 3,
+      "legend": {
+        "k": "#332e30",
+        "d": "#504b49",
+        "s": "#716c69",
+        "m": "#919090",
+        "l": "#bcbdbd",
+        "h": "#f5f7f4",
+        "a": "#e67d5a",
+        "r": "#aa3936",
+        "T": "#1a676b",
+        "t": "#31958a",
+        "g": "#47bfaa",
+        "G": "#86e8c6"
+      },
+      "rows": [
+        "..ar..",
+        ".dssk.",
+        ".lhhl.",
+        ".dlmk.",
+        "dlhlmk",
+        "dlmmsk",
+        "TGggtT",
+        "TGggtT",
+        "dgtttk",
+        "dsmmsk",
+        ".kkkk."
+      ]
+    },
+    {
+      "id": "tier-rail-left",
+      "op": "pixels",
+      "target": "item",
+      "x": 1,
+      "y": 5,
+      "legend": {
+        "G": "#fad64a",
+        "g": "#e9b115",
+        "d": "#720000",
+        "r": "#aa0f01"
+      },
+      "rows": [
+        "G",
+        "d",
+        "r",
+        "r",
+        "d",
+        "g"
+      ]
+    },
+    {
+      "id": "tier-rail-right",
+      "op": "pixels",
+      "target": "item",
+      "x": 14,
+      "y": 5,
+      "legend": {
+        "g": "#e9b115",
+        "A": "#dc9613",
+        "d": "#720000",
+        "r": "#aa0f01"
+      },
+      "rows": [
+        "g",
+        "d",
+        "r",
+        "r",
+        "d",
+        "A"
+      ]
+    }
+  ],
+  "name": "空气模块 Mk2 前景",
+  "description": "16px 像素网格，空气罐与黄端红线。"
+}

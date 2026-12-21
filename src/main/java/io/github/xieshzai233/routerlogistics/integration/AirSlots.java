@@ -1,0 +1,66 @@
+package io.github.xieshzai233.routerlogistics.integration;
+
+import io.github.xieshzai233.routerlogistics.RouterLogistics;
+import me.desht.modularrouters.container.FilterSlot;
+import me.desht.modularrouters.container.ModuleMenu;
+import me.desht.modularrouters.container.handler.AugmentHandler;
+import me.desht.modularrouters.core.ModItems;
+import me.desht.modularrouters.item.augment.AugmentItem;
+import me.desht.modularrouters.item.module.IRangedModule;
+import me.desht.modularrouters.item.module.ModuleItem;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.neoforged.neoforge.items.SlotItemHandler;
+
+/** MR creates its own ModuleMenu on the server. Keep its handlers, slot numbers and shift-click routing. */
+@EventBusSubscriber(modid = RouterLogistics.ID)
+public final class AirSlots {
+    private AirSlots() {}
+
+    public interface Host {}
+
+    @SubscribeEvent
+    public static void opened(PlayerContainerEvent.Open event) {
+        if (event.getContainer() instanceof ModuleMenu menu && (menu.getType() == RouterLogistics.AIR_MENU.get() || menu.getType() == RouterLogistics.LIGHT_MENU.get())) {
+            configure(menu);
+        }
+    }
+
+    public static ModuleMenu configure(ModuleMenu menu) {
+        for (int i = 0; i < ModuleMenu.AUGMENT_START + AugmentItem.SLOTS; i++) {
+            Slot old = menu.getSlot(i);
+            Slot replacement;
+            if (old instanceof FilterSlot filter) {
+                replacement = new FilterSlot(filter.getItemHandler(), i, old.x, old.y) {
+                    @Override public boolean isActive() { return false; }
+                    @Override public boolean mayPlace(ItemStack stack) { return false; }
+                };
+            } else if (old instanceof SlotItemHandler slot && slot.getItemHandler() instanceof AugmentHandler handler) {
+                var module = (ModuleItem) handler.getHolderStack().getItem();
+                replacement = new SlotItemHandler(handler, i - ModuleMenu.AUGMENT_START, old.x, old.y) {
+                    @Override public boolean mayPlace(ItemStack stack) {
+                        return allowed(module, stack) && super.mayPlace(stack);
+                    }
+
+                    @Override public int getMaxStackSize(ItemStack stack) {
+                        return allowed(module, stack) && stack.getItem() instanceof AugmentItem augment
+                                ? augment.getMaxAugments(module) : 0;
+                    }
+                };
+            } else continue;
+            replacement.index = old.index;
+            menu.slots.set(i, replacement);
+        }
+        return menu;
+    }
+
+    static boolean allowed(ModuleItem module, ItemStack stack) {
+        return stack.is(ModItems.REDSTONE_AUGMENT.get())
+                || module instanceof Host && (stack.is(RouterLogistics.TIMING_AUGMENT.get()) || stack.is(ModItems.REGULATOR_AUGMENT.get()))
+                || module instanceof IRangedModule && (stack.is(ModItems.RANGE_UP_AUGMENT.get())
+                || stack.is(ModItems.RANGE_DOWN_AUGMENT.get()));
+    }
+}

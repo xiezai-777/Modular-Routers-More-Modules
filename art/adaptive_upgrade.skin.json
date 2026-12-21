@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "layout": "item",
+  "name": "adaptive_upgrade",
+  "size": [
+    16,
+    16
+  ],
+  "legend": {
+    "A": "#242239",
+    "B": "#44a6d4",
+    "C": "#6ccde5",
+    "D": "#824522",
+    "E": "#b76b19",
+    "F": "#bcfaff",
+    "G": "#dc9613",
+    "H": "#e9b115",
+    "I": "#fad64a",
+    "J": "#ffef8f",
+    "K": "#fffce1"
+  },
+  "layers": [
+    {
+      "id": "sprite",
+      "op": "pixels",
+      "target": "item",
+      "rows": [
+        "................",
+        "................",
+        "................",
+        ".......JJJII....",
+        "......JIFFCIH...",
+        "..JJIIJKKAFFIG..",
+        ".....HKFFAFFCH..",
+        "...JIICFFAAACG..",
+        ".....HCFCCBBBG..",
+        "....JIGHCCBBGD..",
+        "......DGHHHGD...",
+        ".......DEEED....",
+        "................",
+        "................",
+        "................",
+        "................"
+      ]
+    }
+  ]
+}

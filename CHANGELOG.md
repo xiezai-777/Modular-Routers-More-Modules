@@ -1,5 +1,57 @@
 # Changelog / 更新日志
 
+## [0.7.0](https://github.com/xiezai-777/Modular-Routers-More-Modules/releases/tag/v0.7.0)
+
+### 中文
+
+#### 新增功能
+
+- **气动工艺联动**。空气模块 Mk2 支持同维度无线传输，基础范围 24 格，最高 64 格。Mk3 支持跨维度。潜行右键绑定机器或管道接口，在路由器缓存槽放入单个普通或强化空气罐即可双向传输。取出罐子时空气随罐带走。
+- **气压与速率**。原版调节拓展支持输出限压和抽气保压，默认 4.50 bar。输出同时受机器危险压力限制。基础传输量为每次 1,000 mL，每件空气传输升级增加 150 mL，最多 35 件，单次上限 6,250 mL。两级均支持红石和计时拓展，Mk2 还支持距离拓展。空气模块禁用物品过滤。
+- **精确投掷模块**。从缓存槽投出物品，落点可按 1/16 格微调，也可使用点击位置。物品初速度为零，生成后遵循正常重力和拾取规则。
+- **光源模块**。单个模块可绑定 16 个位置，共用 0～15 级亮度。安装能量升级后，每个点亮的位置消耗 5 FE/t。重叠光源取最高亮度，断电、停用或移除后释放光源。
+- **坐标绑定**。手持精确投掷或光源模块，潜行右键方块表面绑定相邻空间。支持目标选框、编辑 XYZ 和清除绑定。两种模块均限同维度，基础范围 24 格，最高 64 格，不强制加载区块。
+- **自动喂食**。原版玩家模块新增三档饥饿阈值，分别在缺少任意、半份或整份食物的营养值时触发。每次消耗一份缓存食物，保留食用效果并返还容器。同一玩家至少间隔 10 刻。喂食时忽略过滤器，切回物品传输时保留原配置。
+- **节能与自适应升级**。安装 1～4 件节能升级分别降低 15%、25%、32%、37% 的模块运行费用，向上取整。光源维持费用和实际传输的 FE 不变。自适应升级限 1 件，空闲时逐级延长运行间隔，缓存、红石、充电或配置变化时唤醒，并兼容同步升级。
+- **路由器配置复制器**。潜行右键复制，右键粘贴，对空右键预览材料，连续两次潜行对空右键清空。复制模块、拓展、升级、目标和路由器设置。优先复用目标已有部件，再从背包取料。缺料时提示缺少的物品并仅应用可完成的部分，退料空间不足时取消。缓存物品、FE、绑定身份、授权名单及传输记录不复制。
+- **玉（Jade）联动**。双端安装后，准星对准路由器即可查看运行间隔、红石状态和异常槽位数。潜行展开方向、近期单次传输量、光源数量和等待原因。服务端按路由器权限提供摘要，可在 Jade 设置中关闭。
+- 新增模组图标、物品贴图、中英文界面帮助及 Patchouli 条目。补充 LaserIO 和 Actually Additions 素材署名与许可。
+
+#### 合成与升级
+
+- 新增或调整 21 件物品的配方。跨维度模块使用末影之眼和黑曜石，两种拓展使用拓展核心。光源模块使用萤石块，空气传输升级使用强化压力管道，配置复制器由空路由器和纸无序合成。请更新自动合成样板。
+- 空气 Mk3、流体 Mk3 和玩家供电 Mk2 分别从上一级合成，精确投掷从原版投掷模块升级。保留兼容设置和拓展，升阶前请取下不兼容的拓展。玩家供电模块按合成者重新绑定。
+- 化学品升阶和化学品传输拓展要求单件未配置的对应模块。配置复制器、流体分配模块和玩家供电 Mk1 的合成会拦截仍装有部件的材料，避免消耗内部物品。
+
+#### 修复与存档保护
+
+- 空气、魔源和玩家供电在无法确认写入结果时暂停，并随模块保存状态。主手持单件模块执行 `/mrmm status` 查看记录。权限等级 2 及以上的管理员可用 `/mrmm confirm <id>` 确认、`/mrmm abandon <id>` 放弃追查，或用 `/mrmm archive <id>` 归档流体和化学品记录。操作不会重放交易或自动补发资源。
+- 修复流体余量返还及传输中更换容器、装备导致的错误写入或退款。加强模块重置、解绑、升阶和配置粘贴时对未结算资源及历史记录的保护。
+- 修复多人编辑时旧菜单覆盖拓展、组件过滤器递归采样、计时控件显示滞后及精确投掷计时面板误丢物品的问题。粘贴前重新核对权限、槽位与背包内容。
+- 修复光源过期计数、多目标重试提示、调节阈值误报和旧传输状态残留。改善 JEI、Mekanism、新生魔艺与 Curios 的可选加载，未安装 Curios 时关闭所有可见供电栏位即可停用供电。
+
+### English
+
+#### New features
+
+- **PneumaticCraft** adds wireless Air Mk2 (24 blocks, up to 64) and cross-dimensional Air Mk3. Sneak-use a machine or tube face and put one standard or reinforced air canister in the router buffer. Air stays with the canister. Both tiers support bidirectional transfer, Redstone, Timing and the stock Regulator. Mk2 also accepts range augments. Item filters are disabled.
+- **Pressure and throughput.** The Regulator limits filling and preserves a pressure reserve on extraction, defaulting to 4.50 bar. Filling also respects the machine's danger pressure. Each Air Transfer Upgrade adds 150 mL to the base 1,000 mL per operation, up to 6,250 mL with 35 upgrades.
+- **Precision Dropper and Light.** Sneak-use a block face to bind adjacent space, preview targets, edit XYZ or clear bindings. Both operate in loaded chunks within 24 blocks in the same dimension, expandable to 64. The dropper uses hit positions or 1/16-block offsets with zero initial velocity. Light supports 16 points with shared brightness 0–15. Each lit point costs 5 FE/t with an Energy Upgrade. Overlaps use the highest brightness. Inactive sources release their lights.
+- **Player feeding.** The stock Player Module feeds its owner from the buffer when missing any hunger, half a serving or a full serving. It preserves food effects, returns containers and waits at least 10 ticks between meals per player. Feeding ignores saved item filters.
+- **Efficiency and Adaptive.** One to four Efficiency Upgrades reduce operation costs by 15%, 25%, 32% and 37%, rounded up. Continuous lighting and transferred FE retain their full cost. One Adaptive Upgrade slows idle routers, wakes on local changes and respects synchronization.
+- **Router Copier.** Sneak-use to copy, use to paste, use in air to preview and sneak-use twice in air to clear. Reuses installed parts before consuming inventory items. Reports missing materials, applies complete modules and cancels if returns will not fit. Buffer items, FE, ownership, trust lists and journals stay local.
+- **Jade.** Install on both sides to see intervals, redstone status and alerts. Sneak for slot details, directions, recent batch sizes, lit points and wait reasons. The server checks permissions. The overlay is configurable.
+- Added a mod icon, item textures, bilingual help, Patchouli entries and asset credits for LaserIO and Actually Additions.
+
+#### Crafting and fixes
+
+- Added or revised 21 recipes. Update autocrafting patterns. Cross-dimensional tiers use an Eye of Ender and obsidian. Both augments use an Augment Core. Light uses glowstone, the air upgrade uses reinforced pressure tubing, and the copier uses a shapeless empty router and paper recipe.
+- Upgrade Air Mk2, Fluid Mk2 and Player Power Mk1 to the next tier, or a stock Dropper to Precision Dropper. Compatible settings and augments carry over. Remove incompatible augments first. Player Power binds to the crafter. Chemical conversions require one pristine module. Copier, Fluid Distributor and Player Power Mk1 recipes reject inputs with installed parts.
+- Unconfirmed air, Source and player charging operations pause across restarts. Hold one module and use `/mrmm status`. Operators with permission level 2+ can use `/mrmm confirm <id>`, `/mrmm abandon <id>` or `/mrmm archive <id>` to reconcile or archive records without replaying transfers or issuing refunds.
+- Fixed fluid returns, stale tank and equipment writes, and unsafe refunds. Protected balances and records during resets, unbinding, tier changes and pasting.
+- Fixed stale multiplayer menu edits, recursive filter samples, timing panel visibility and accidental item drops. Pasting rechecks access, slots and inventory before applying changes.
+- Fixed expired light counts, multi-target retries, regulation alerts and stale transfer readings. Improved optional JEI, Mekanism, Ars Nouveau and Curios loading. Disabling all visible charging sections now stops the charger when Curios is absent.
+
 ## [0.6.5](https://github.com/xieshzai233/Modular-Routers-More-Modules/releases/tag/v0.6.5)
 
 - 修复精确样本过滤中相同耐久会误触发组件“任一”匹配的问题。

@@ -3,7 +3,9 @@ package io.github.xieshzai233.routerlogistics.client;
 import com.hollingsworth.arsnouveau.common.items.data.BlockFillContents;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
-import io.github.xieshzai233.routerlogistics.integration.SourceRouting;
+import io.github.xieshzai233.routerlogistics.RouterLogistics;
+import io.github.xieshzai233.routerlogistics.logic.AirTransfer;
+import io.github.xieshzai233.routerlogistics.integration.TankRouting;
 import me.desht.modularrouters.client.gui.module.ModuleScreen;
 import me.desht.modularrouters.client.gui.widgets.button.TexturedToggleButton;
 import me.desht.modularrouters.client.util.XYPoint;
@@ -16,21 +18,26 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-/** Preserve the native target/augment and inventory layout, adding the Source direction control. */
-final class SourceModuleScreen extends ModuleScreen {
+/** Preserve the native target/augment and inventory layout, adding the Source or air direction control. */
+class TankTransferScreen extends ModuleScreen {
     private TransferDirection direction;
-    private final ItemStack jarPreview;
+    private final ItemStack preview;
+    private final String prefix;
+    private final int rate;
 
-    SourceModuleScreen(ModuleMenu menu, Inventory inventory, Component title) {
+    TankTransferScreen(ModuleMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        direction = SourceRouting.direction(moduleItemStack);
-        jarPreview = SourceJarPreview.create();
+        direction = TankRouting.direction(moduleItemStack);
+        boolean air = menu.getType() == RouterLogistics.AIR_MENU.get();
+        prefix = air ? "gui.mr_more_modules.air." : "gui.mr_more_modules.source.";
+        rate = air ? AirTransfer.PER_RUN : TankRouting.PER_RUN;
+        preview = air ? moduleItemStack.copy() : SourceJarPreview.create();
     }
 
     @Override public void init() {
         super.init();
         TransferDirectionIcons.addHelp(this, false,
-                Component.translatable("gui.mr_more_modules.source.hint", SourceRouting.PER_RUN));
+                Component.translatable(prefix + "hint", rate));
         addRenderableWidget(new TexturedToggleButton(leftPos + TransferDirectionIcons.BUTTON_X,
                 topPos + TransferDirectionIcons.BUTTON_Y, 16, 16, direction == TransferDirection.TO_ROUTER, this::sendToServer) {
             {
@@ -42,20 +49,20 @@ final class SourceModuleScreen extends ModuleScreen {
             @Override public void toggle() {
                 super.toggle();
                 direction = isToggled() ? TransferDirection.TO_ROUTER : TransferDirection.FROM_ROUTER;
-                moduleItemStack.set(ModDataComponents.FLUID_SETTINGS.get(), SourceRouting.settings(direction));
+                moduleItemStack.set(ModDataComponents.FLUID_SETTINGS.get(), TankRouting.settings(direction));
             }
         });
     }
 
-    private static Component directionTooltip(String mode) {
-        return Component.translatable("gui.mr_more_modules.source." + mode).append("\n")
-                .append(Component.translatable("gui.mr_more_modules.source.hint", SourceRouting.PER_RUN));
+    private Component directionTooltip(String mode) {
+        return Component.translatable(prefix + mode).append("\n")
+                .append(Component.translatable(prefix + "hint", rate));
     }
 
     @Override protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
         super.renderBg(graphics, partialTicks, mouseX, mouseY);
         TransferDirectionIcons.renderRouter(graphics, leftPos, topPos);
-        TransferDirectionIcons.renderTarget(graphics, leftPos, topPos, jarPreview);
+        TransferDirectionIcons.renderTarget(graphics, leftPos, topPos, preview);
     }
 
     /** Link Ars types only when an Ars module screen is actually opened. */
@@ -70,6 +77,6 @@ final class SourceModuleScreen extends ModuleScreen {
 
     @Override protected void buildComponentPatch(DataComponentPatch.Builder builder) {
         super.buildComponentPatch(builder);
-        builder.set(ModDataComponents.FLUID_SETTINGS.get(), SourceRouting.settings(direction));
+        builder.set(ModDataComponents.FLUID_SETTINGS.get(), TankRouting.settings(direction));
     }
 }

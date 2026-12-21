@@ -14,21 +14,37 @@ final class FluidRemainder {
         return count == 1;
     }
 
+    // A module owns a single return balance. Never debit another target while it is occupied.
+    static boolean canStart(CompoundTag state) {
+        return !state.contains(RETURN_ONLY);
+    }
+
     static boolean canReturn(int count, int maxStackSize, CompoundTag state) {
         return canRun(count) && maxStackSize == 1 && state.contains(RETURN_ONLY);
     }
 
-    /** The balance is a full FluidStack codec payload; the amount is set on its own "Amount" key. */
+    /** NeoForge 1.21.1 reads lowercase "amount". Never retain the original request alongside the balance. */
     static void storeAmount(CompoundTag state, CompoundTag template, int amount) {
         if (amount <= 0) { state.remove(RETURN_ONLY); return; }
         var balance = template.copy();
-        balance.putLong("Amount", amount);
+        balance.remove("Amount");
+        balance.putInt("amount", amount);
         state.put(RETURN_ONLY, balance);
     }
 
-    /** Tolerates balances written by pre-0.6.2 builds, which stored the amount as a lowercase "amount" int. */
+    /** In older saves the uppercase override is the balance, while lowercase can still be the full request. */
     static long storedAmount(CompoundTag balance) {
-        return balance.contains("Amount", Tag.TAG_ANY_NUMERIC) ? balance.getLong("Amount") : balance.getInt("amount");
+        return balance.contains("Amount", Tag.TAG_ANY_NUMERIC) ? balance.getLong("Amount") : balance.getLong("amount");
+    }
+
+    static CompoundTag forDecoding(CompoundTag sample) {
+        if (sample.contains("Amount") && !sample.contains("Amount", Tag.TAG_ANY_NUMERIC)) return null;
+        long amount = storedAmount(sample);
+        if (amount <= 0 || amount > Integer.MAX_VALUE) return null;
+        var normalized = sample.copy();
+        normalized.remove("Amount");
+        normalized.putInt("amount", (int) amount);
+        return normalized;
     }
 
     static void addNotes(net.minecraft.world.item.ItemStack stack, java.util.List<net.minecraft.network.chat.Component> lines) {
@@ -46,16 +62,13 @@ final class FluidRemainder {
         if (!canReturn(stack.getCount(), stack.getMaxStackSize(), state)) return;
         var sample = state.getCompound(RETURN_ONLY);
         var balance = io.github.xieshzai233.routerlogistics.logic.TransferProbe.read(io.github.xieshzai233.routerlogistics.logic.TransferProbe.Op.FLUID_REMAINDER_DECODING, () -> {
-            // One-time migration: an old lowercase "amount" beside an absent codec "Amount" is repaired in place.
-            if (sample.contains("amount", Tag.TAG_ANY_NUMERIC) && !sample.contains("Amount", Tag.TAG_ANY_NUMERIC)) {
-                sample.putLong("Amount", sample.getInt("amount"));
-            }
-            return net.neoforged.neoforge.fluids.FluidStack.parseOptional(level.registryAccess(), sample);
+            var normalized = forDecoding(sample);
+            return normalized == null ? net.neoforged.neoforge.fluids.FluidStack.EMPTY
+                    : net.neoforged.neoforge.fluids.FluidStack.parseOptional(level.registryAccess(), normalized);
         }, net.neoforged.neoforge.fluids.FluidStack.EMPTY);
         if (balance.isEmpty()) return;
-        var item = io.github.xieshzai233.routerlogistics.logic.TransferProbe.read(io.github.xieshzai233.routerlogistics.logic.TransferProbe.Op.REFUND_BUFFER, router::getFluidHandler, null);
-        if (item == null) return;
-        var buffer = FluidTransfer.buffer(router, item);
+        var buffer = io.github.xieshzai233.routerlogistics.logic.TransferProbe.read(io.github.xieshzai233.routerlogistics.logic.TransferProbe.Op.REFUND_BUFFER, () -> FluidTransfer.buffer(router), null);
+        if (buffer == null) return;
         var result = io.github.xieshzai233.routerlogistics.logic.FluidPass.refund(balance.getAmount(),
                 amount -> buffer.fill(balance.copyWithAmount(amount), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE),
                 amount -> buffer.fill(balance.copyWithAmount(amount), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE));

@@ -16,6 +16,7 @@ import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.logic.settings.TransferDirection;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 
@@ -23,7 +24,10 @@ import net.minecraft.nbt.Tag;
 final class TransferJournal {
     static final String KEY = "pending_transfers";
     static final String ARCHIVE = "archived_transfers";
+    static final String UNREADABLE = "unreadable_pending_transfers";
     private static final int MAX_SAMPLE_BYTES = 2 * 1024;
+    private static final int MAX_PENDING_ENTRIES = 32;
+    private static final int MAX_ARCHIVED_ENTRIES = 64;
     private TransferJournal() {}
 
     static CompoundTag describe(String remote, TransferDirection direction, String kind,
@@ -94,8 +98,76 @@ final class TransferJournal {
             catch (RuntimeException evidenceFailure) { entry.putString("origin_error", evidenceFailure.getClass().getSimpleName()); }
         }
         SettingsStore.markFault(state, pauseKey, now, Quarantine.Reason.WRITE_THREW);
-        entry.putString("failure", fault.getClass().getSimpleName());
+        entry.putString("failure", fault == null ? "unknown" : fault.getClass().getSimpleName());
+        appendPending(state, entry);
         RouterLogistics.LOGGER.warn("Router Logistics transfer fault (not replayed): {}", entry);
+    }
+
+    /** Persist a bounded diagnostic record so an unknown transfer survives a restart. */
+    static void appendPending(CompoundTag state, CompoundTag entry) {
+        if (!validList(state, KEY)) {
+            // getList would silently substitute an empty list. Keep the raw tag for recovery.
+            if (state.contains(UNREADABLE)) return; // never overwrite an earlier recovery copy
+            state.put(UNREADABLE, state.get(KEY));
+        }
+        ListTag pending = state.getList(KEY, Tag.TAG_COMPOUND);
+        var record = entry.copy();
+        if (!record.hasUUID("id")) record.putUUID("id", UUID.randomUUID());
+        pending.add(record);
+        identify(pending);
+        while (pending.size() > MAX_PENDING_ENTRIES) pending.remove(0);
+        state.put(KEY, pending);
+    }
+
+    /** Project stable IDs for read-only status. Persist them before removing or evicting a sibling. */
+    static ListTag identifiedPending(CompoundTag state) {
+        var pending = state.getList(KEY, Tag.TAG_COMPOUND).copy();
+        identify(pending);
+        return pending;
+    }
+
+    private static void identify(ListTag pending) {
+        var used = new java.util.HashSet<UUID>();
+        for (int i = 0; i < pending.size(); i++) {
+            var entry = pending.getCompound(i);
+            var original = TransferPause.id(entry);
+            var id = original;
+            int suffix = 0;
+            while (!used.add(id)) {
+                id = UUID.nameUUIDFromBytes((original + "/" + ++suffix).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            if (!entry.hasUUID("id") || !original.equals(id)) entry.putUUID("id", id);
+        }
+    }
+
+    /** Move one pending record to the bounded archive after explicit acknowledgement. */
+    static boolean archive(CompoundTag state, int index) {
+        ListTag pending = state.getList(KEY, Tag.TAG_COMPOUND);
+        if (!validLists(state) || index < 0 || index >= pending.size()) return false;
+        identify(pending);
+        archiveEntry(state, (CompoundTag) pending.remove(index));
+        state.put(KEY, pending);
+        return true;
+    }
+
+    static boolean validLists(CompoundTag state) {
+        return validList(state, KEY) && validList(state, ARCHIVE);
+    }
+
+    private static boolean validList(CompoundTag state, String key) {
+        return !state.contains(key) || state.get(key) instanceof ListTag list
+                && (list.isEmpty() || list.getElementType() == Tag.TAG_COMPOUND);
+    }
+
+    static boolean hasRecords(CompoundTag state) {
+        return !state.getList(KEY, Tag.TAG_COMPOUND).isEmpty() || !state.getList(ARCHIVE, Tag.TAG_COMPOUND).isEmpty();
+    }
+
+    static void archiveEntry(CompoundTag state, CompoundTag entry) {
+        ListTag archived = state.getList(ARCHIVE, Tag.TAG_COMPOUND);
+        while (archived.size() >= MAX_ARCHIVED_ENTRIES) archived.remove(0);
+        archived.add(entry);
+        state.put(ARCHIVE, archived);
     }
 
     static <S> void account(CompoundTag entry, TransferSettlement.Result<S> result, Function<S, Tag> encode) {

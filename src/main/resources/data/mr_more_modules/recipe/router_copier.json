@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "mr_more_modules:empty_equipment",
+      "item": "modularrouters:modular_router"
+    },
+    {
+      "item": "minecraft:paper"
+    }
+  ],
+  "result": {
+    "id": "mr_more_modules:router_copier",
+    "count": 1
+  }
+}

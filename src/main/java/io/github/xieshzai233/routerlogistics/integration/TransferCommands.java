@@ -1,0 +1,105 @@
+package io.github.xieshzai233.routerlogistics.integration;
+
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.github.xieshzai233.routerlogistics.RouterLogistics;
+import io.github.xieshzai233.routerlogistics.integration.TransferPause.Decision;
+import java.util.Locale;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.UuidArgument;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+
+@EventBusSubscriber(modid = RouterLogistics.ID)
+public final class TransferCommands {
+    private static final String PREFIX = "transfer.mr_more_modules.";
+
+    private TransferCommands() {}
+
+    @SubscribeEvent
+    public static void tooltip(ItemTooltipEvent event) {
+        var stack = event.getItemStack();
+        if (!(stack.getItem() instanceof TransferModule)) return;
+        var state = SettingsStore.state(stack);
+        for (var pause : TransferPause.values()) {
+            if (pause.active(state)) {
+                var entry = pause.describe(state);
+                event.getToolTip().add(Component.translatable(PREFIX + "paused", entry.getLong("amount"),
+                        entry.getString("resource")).withStyle(ChatFormatting.RED));
+            }
+        }
+        if (TransferJournal.hasRecords(state)) {
+            event.getToolTip().add(summary(state).copy().withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    private static Component summary(CompoundTag state) {
+        return Component.translatable(PREFIX + "counts", state.getList(TransferJournal.KEY, Tag.TAG_COMPOUND).size(),
+                state.getList(TransferJournal.ARCHIVE, Tag.TAG_COMPOUND).size());
+    }
+
+    @SubscribeEvent
+    public static void register(RegisterCommandsEvent event) {
+        var root = literal("mrmm").then(literal("status").executes(ctx -> run(ctx.getSource(), null, null)));
+        for (var decision : Decision.values()) {
+            root.then(literal(decision.name().toLowerCase(Locale.ROOT)).requires(source -> source.hasPermission(2))
+                    .then(argument("id", UuidArgument.uuid()).executes(ctx ->
+                            run(ctx.getSource(), decision, UuidArgument.getUuid(ctx, "id")))));
+        }
+        event.getDispatcher().register(root);
+    }
+
+    private static int run(CommandSourceStack source, Decision decision, UUID id) throws CommandSyntaxException {
+        var player = source.getPlayerOrException();
+        var stack = player.getMainHandItem();
+        if (stack.getCount() != 1 || !(stack.getItem() instanceof TransferModule)) {
+            source.sendFailure(Component.translatable(PREFIX + "hold"));
+            return 0;
+        }
+        var state = SettingsStore.state(stack);
+        if (decision == null) {
+            source.sendSystemMessage(summary(state));
+            if (!TransferJournal.validLists(state) || state.contains(TransferJournal.UNREADABLE)) {
+                source.sendSystemMessage(Component.translatable(PREFIX + "unreadable").withStyle(ChatFormatting.YELLOW));
+            }
+            for (var pause : TransferPause.values()) {
+                if (pause.active(state)) show(source, "review", pause.describe(state));
+            }
+            for (var entry : TransferJournal.identifiedPending(state)) {
+                show(source, "pending", (CompoundTag) entry);
+            }
+            var history = state.getList(TransferJournal.ARCHIVE, Tag.TAG_COMPOUND);
+            if (!history.isEmpty()) show(source, "latest", history.getCompound(history.size() - 1));
+            return 1;
+        }
+        if (!TransferPause.resolve(state, id, decision, player.getUUID(), player.level().getGameTime())) {
+            source.sendFailure(Component.translatable(PREFIX + "stale"));
+            return 0;
+        }
+        SettingsStore.saveState(stack, state);
+        player.getInventory().setChanged();
+        player.containerMenu.broadcastChanges();
+        source.sendSuccess(() -> Component.translatable(PREFIX + "done", decision.name(), id.toString()), true);
+        return 1;
+    }
+
+    private static void show(CommandSourceStack source, String key, CompoundTag entry) {
+        String id = TransferPause.id(entry).toString();
+        var handle = Component.literal(id).withStyle(style -> style.withUnderlined(true)
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(entry.toString())))
+                .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, id)));
+        source.sendSystemMessage(Component.translatable(PREFIX + key, handle, entry.getLong("amount"),
+                entry.getString("resource"), entry.getString("stage"), entry.getLong("tick"), entry.getString("decision")));
+    }
+}

@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "pneumaticcraft"
+    }
+  ],
+  "type": "mr_more_modules:module_tier",
+  "category": "misc",
+  "pattern": [
+    " E ",
+    "OMO",
+    "TGD"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "M": {
+      "item": "mr_more_modules:air_module_mk2"
+    },
+    "T": {
+      "item": "pneumaticcraft:advanced_pressure_tube"
+    },
+    "G": {
+      "item": "pneumaticcraft:pressure_gauge"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "id": "mr_more_modules:air_module_mk3",
+    "count": 1
+  }
+}

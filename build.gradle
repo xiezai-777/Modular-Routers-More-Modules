@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'io.github.xieshzai233.routerlogistics'
-version = '0.6.5'
+version = '0.7.0'
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -33,6 +33,10 @@ repositories {
 dependencies {
     implementation 'net.neoforged:neoforge:21.1.248'
     implementation 'maven.modrinth:modular-routers:6qMDJ0mn'
+    def jade = 'maven.modrinth:jade:j3kLnyzH' // Jade 15.11.0 for NeoForge 1.21.1
+    compileOnly jade
+    testImplementation jade
+    compileOnly 'maven.modrinth:pneumaticcraft-repressurized:C6xCLJPt' // PneumaticCraft 8.2.24
     compileOnly 'maven.modrinth:ars-nouveau:xIV96Oiu' // Ars Nouveau 1.21.1-5.10.3
     compileOnly 'mekanism:Mekanism:1.21.1-10.7.19.85'
     compileOnly 'mezz.jei:jei-1.21.1-common-api:19.27.0.340'

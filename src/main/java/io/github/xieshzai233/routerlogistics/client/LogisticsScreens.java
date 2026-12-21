@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
@@ -25,6 +26,7 @@ public final class LogisticsScreens {
         event.enqueueWork(() -> {
             ComponentFilterEdit.setClientReceiver(ComponentFilterScreen::receive);
             TimingEdit.setClientReceiver(TimingControls::receive);
+            io.github.xieshzai233.routerlogistics.integration.Options.previewReceiver(CopierScreen::open);
             var property = ResourceLocation.fromNamespaceAndPath(RouterLogistics.ID, "distribution_input");
             for (String id : java.util.List.of("chemical_distribution_module", "fluid_distribution_module")) {
                 // The chemical distributor is not registered if Mekanism is absent.
@@ -37,10 +39,19 @@ public final class LogisticsScreens {
 
     @SubscribeEvent
     public static void register(RegisterMenuScreensEvent event) {
-        event.register(RouterLogistics.LOGISTICS_MENU.get(), ChemicalDirectionScreen::new);
+        if (ModList.get().isLoaded("mekanism")) {
+            event.register(RouterLogistics.LOGISTICS_MENU.get(), ChemicalDirectionScreen::new);
+        }
         event.register(RouterLogistics.FLUID_MENU.get(), StockFluidScreen::new);
+        event.register(RouterLogistics.PRECISION_MENU.get(), PointScreen::new);
+        event.register(RouterLogistics.LIGHT_MENU.get(), PointScreen::new);
         event.register(RouterLogistics.PLAYER_POWER_MENU.get(), PlayerPowerScreen::new);
-        event.register(RouterLogistics.SOURCE_MENU.get(), SourceModuleScreen::new);
+        if (ModList.get().isLoaded("pneumaticcraft")) {
+            event.register(RouterLogistics.AIR_MENU.get(), AirModuleScreen::new);
+        }
+        if (ModList.get().isLoaded("ars_nouveau")) {
+            event.register(RouterLogistics.SOURCE_MENU.get(), TankTransferScreen::new);
+        }
         event.register(RouterLogistics.COMPONENT_FILTER_MENU.get(), ComponentFilterScreen::new);
         event.<me.desht.modularrouters.container.ModuleMenu, StockDistributorScreen>register(
                 RouterLogistics.DISTRIBUTION_MENU.get(), (menu, inventory, title) -> {

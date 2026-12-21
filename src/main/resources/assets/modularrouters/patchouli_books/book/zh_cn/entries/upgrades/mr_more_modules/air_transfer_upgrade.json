@@ -1,0 +1,21 @@
+{
+  "name": "空气传输升级",
+  "category": "modularrouters:upgrades",
+  "icon": "mr_more_modules:air_transfer_upgrade",
+  "sortnum": 124,
+  "flag": "mod:pneumaticcraft",
+  "pages": [
+    {
+      "type": "text",
+      "text": "放入路由器升级槽。每件使该路由器上每个空气模块的单次传输上限增加 150 mL。Mk2 和 Mk3 的输入、输出均生效，每台最多安装 35 件。"
+    },
+    {
+      "type": "text",
+      "text": "基础上限为 1,000 mL，安装一件后为 1,150 mL，满配为 6,250 mL。升级不扩容，实际传输量仍受可用气量、罐内空间和机器安全压力限制。"
+    },
+    {
+      "type": "crafting",
+      "recipe": "mr_more_modules:air_transfer_upgrade"
+    }
+  ]
+}

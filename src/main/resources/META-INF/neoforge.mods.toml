@@ -6,7 +6,8 @@ license="MIT"
 modId="mr_more_modules"
 version="${file.jarVersion}"
 displayName="Modular Routers: More Modules"
-description='''Adds logistics controls, item filters, and optional Mekanism chemical and Ars Nouveau Source routing to Modular Routers.'''
+logoFile="mr_more_modules.png"
+description='''Adds precision drops, powered lights, automatic feeding, router configuration copying, upgrades and optional PneumaticCraft, Mekanism and Ars Nouveau routing to Modular Routers.'''
 
 [[dependencies.mr_more_modules]]
 modId="minecraft"
@@ -49,3 +50,13 @@ type="optional"
 versionRange="[5.10.3,6)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.mr_more_modules]]
+modId="pneumaticcraft"
+type="optional"
+versionRange="[8.2.24,9)"
+ordering="AFTER"
+side="BOTH"
+
+[[mixins]]
+config="mr_more_modules.mixins.json"

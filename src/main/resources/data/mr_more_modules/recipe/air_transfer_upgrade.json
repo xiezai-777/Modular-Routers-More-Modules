@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "pneumaticcraft"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "TUT",
+    " A "
+  ],
+  "key": {
+    "B": {
+      "item": "pneumaticcraft:turbine_blade"
+    },
+    "T": {
+      "item": "pneumaticcraft:pressure_tube"
+    },
+    "U": {
+      "item": "modularrouters:blank_upgrade"
+    },
+    "A": {
+      "item": "pneumaticcraft:reinforced_pressure_tube"
+    }
+  },
+  "result": {
+    "id": "mr_more_modules:air_transfer_upgrade",
+    "count": 1
+  }
+}

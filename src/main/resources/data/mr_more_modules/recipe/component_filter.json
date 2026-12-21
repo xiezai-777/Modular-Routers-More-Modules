@@ -2,19 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " R ",
+    " S ",
     "CQC",
-    " R "
+    "R R"
   ],
   "key": {
-    "R": {
-      "item": "minecraft:redstone"
+    "S": {
+      "item": "minecraft:spyglass"
     },
     "C": {
       "item": "minecraft:copper_ingot"
     },
     "Q": {
       "item": "minecraft:comparator"
+    },
+    "R": {
+      "item": "minecraft:redstone"
     }
   },
   "result": {

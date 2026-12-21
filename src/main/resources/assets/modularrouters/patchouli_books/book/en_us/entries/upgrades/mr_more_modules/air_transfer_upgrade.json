@@ -1,0 +1,21 @@
+{
+  "name": "Air Transfer Upgrade",
+  "category": "modularrouters:upgrades",
+  "icon": "mr_more_modules:air_transfer_upgrade",
+  "sortnum": 124,
+  "flag": "mod:pneumaticcraft",
+  "pages": [
+    {
+      "type": "text",
+      "text": "Place these in a router upgrade slot. Each adds 150 mL to every Mk2 and Mk3 air module transfer in either direction. Install up to 35 per router."
+    },
+    {
+      "type": "text",
+      "text": "Base limit 1,000 mL, one upgrade 1,150 mL, full stack 6,250 mL. The canister capacity, available air and safe pressure still apply."
+    },
+    {
+      "type": "crafting",
+      "recipe": "mr_more_modules:air_transfer_upgrade"
+    }
+  ]
+}
