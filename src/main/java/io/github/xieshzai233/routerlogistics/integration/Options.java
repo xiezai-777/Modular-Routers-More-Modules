@@ -57,6 +57,8 @@ public final class Options {
             }
             case FOOD -> {
                 if (!(item instanceof PlayerModule) || value < 0 || value > 3) return false;
+                // MR 12 resolves the Player Module owner only after its native settings tag exists.
+                me.desht.modularrouters.util.ModuleHelper.validateNBTForWriting(stack);
                 options.putInt("food", value);
             }
             case BRIGHTNESS -> {
@@ -101,18 +103,16 @@ public final class Options {
     /** No client-supplied stack, dimension or router locator is accepted. */
     public record Edit(int menu, int action, int value, BlockPos pos) {
         void apply(net.minecraft.server.level.ServerPlayer player) {
-                Edit edit = this;
-                if (!(player.containerMenu instanceof ModuleMenu m) || m.containerId != edit.menu) return;
-                var stack = ModuleEditTarget.resolve(m, player);
-                if (stack.getCount() != 1 || !update(stack, player.level(), edit.action, edit.value, edit.pos)) return;
-                if (edit.action == FOOD) AirSlots.playerFilters(m, edit.value != 0);
-                var router = m.getRouter();
-                if (router != null) {
-                    router.recompileNeeded(1);
-                    router.setChanged();
-                } else player.getInventory().setChanged();
-                m.broadcastChanges();
-
+            if (!(player.containerMenu instanceof ModuleMenu m) || m.containerId != menu) return;
+            var stack = ModuleEditTarget.resolve(m, player);
+            if (stack.getCount() != 1 || !update(stack, player.level(), action, value, pos)) return;
+            if (action == FOOD) AirSlots.playerFilters(m, value != 0);
+            var router = m.getRouter();
+            if (router != null) {
+                router.recompileNeeded(1);
+                router.setChanged();
+            } else player.getInventory().setChanged();
+            m.broadcastChanges();
         }
     }
 }

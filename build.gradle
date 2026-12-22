@@ -23,6 +23,7 @@ dependencies {
     compileOnly fg.deobf('maven.modrinth:curios:IPQlZkz1')
     testImplementation fg.deobf('maven.modrinth:jade:Fsg63VLw')
     compileOnly fg.deobf('maven.modrinth:jade:Fsg63VLw')
+    testImplementation 'org.mockito:mockito-core:4.11.0'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
 }

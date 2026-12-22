@@ -22,7 +22,7 @@ public final class SafeModuleResetRecipe extends ResetModuleRecipe {
                 if (!PlayerPowerModule.canUnbind(stack)) return false;
                 continue;
             }
-            if (!stack.isEmpty() && !ModuleDataPolicy.resetAllowed(stack)) return false;
+            if (!stack.isEmpty() && (!ModuleDataPolicy.resetAllowed(stack) || !RouterCopier.augments(stack).isEmpty())) return false;
         }
         return super.matches(input, level);
     }

@@ -37,6 +37,7 @@ public final class SourceModule extends TargetedItem implements IRangedModule, I
     @Override public boolean isItemValidForFilter(ItemStack stack) { return stack.isEmpty(); }
 
     @Override protected void addSettingsInformation(ItemStack stack, List<Component> lines) {
+        for (var target : Targets.read(stack)) lines.add(target.getTextComponent());
         lines.add(Component.translatable("gui.mr_more_modules.source." +
                 (TankRouting.direction(stack) == FluidDirection.IN ? "input" : "output")));
         lines.add(Component.translatable("gui.mr_more_modules.source.rate", TankRouting.PER_RUN));

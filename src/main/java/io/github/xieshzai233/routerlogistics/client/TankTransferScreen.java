@@ -39,6 +39,7 @@ class TankTransferScreen extends AbstractModuleScreen {
     }
 
     @Override public void init() {
+        getOrCreateTextFieldManager().clear();
         boolean active = question != null && question.isToggled();
         help = new MouseOverHelp(this);
         super.init();
@@ -115,5 +116,9 @@ class TankTransferScreen extends AbstractModuleScreen {
         var tag = super.buildMessageData();
         tag.putByte("FluidDir", (byte) direction.ordinal());
         return tag;
+    }
+    @Override public void removed() {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this);
+        super.removed();
     }
 }

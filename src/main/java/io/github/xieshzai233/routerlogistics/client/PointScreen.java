@@ -34,7 +34,7 @@ final class PointScreen extends AbstractModuleScreen {
         super(menu, inventory, title);
         moduleItemStack = menu.getLocator().getModuleStack(inventory.player);
         light = moduleItemStack.getItem() instanceof PositionModules.Light;
-        timing = light ? null : new TimingControls(menu, moduleItemStack);
+        timing = light ? null : new TimingControls(this, moduleItemStack);
         Options.points(moduleItemStack).forEach(t -> points.add(t.gPos.pos()));
         level = Options.brightness(moduleItemStack);
         offset = Options.offset(moduleItemStack);
@@ -46,6 +46,7 @@ final class PointScreen extends AbstractModuleScreen {
     }
     @Override public MouseOverHelp getMouseOverHelp() { return help == null ? super.getMouseOverHelp() : help; }
     @Override public void init() {
+        getOrCreateTextFieldManager().clear();
         boolean active = question != null && question.isToggled();
         help = new MouseOverHelp(this);
         int w = width, h = height;
@@ -163,7 +164,7 @@ final class PointScreen extends AbstractModuleScreen {
         help.setActive(question != null && question.isToggled());
         if (!light) timing.tick();
     }
-    @Override public void removed() { if (!light) timing.flush(); super.removed(); }
+    @Override public void removed() { if (!light) timing.flush(); net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this); super.removed(); }
     @Override public void onClose() { if (!light) timing.flush(); super.onClose(); }
     @Override protected boolean hasClickedOutside(double x, double y, int left, int top, int button) {
         return (light || !timing.contains(x, y)) && super.hasClickedOutside(x, y, left, top, button);

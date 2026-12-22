@@ -71,6 +71,7 @@ class AirModule extends TargetedItem implements IPositionProvider, TransferModul
     }
 
     @Override protected void addSettingsInformation(ItemStack stack, List<Component> lines) {
+        for (var target : Targets.read(stack)) lines.add(target.getTextComponent());
         lines.add(Component.translatable("gui.mr_more_modules.air." +
                 (TankRouting.direction(stack) == FluidDirection.IN ? "input" : "output")));
         lines.add(Component.translatable("gui.mr_more_modules.air.hint", AirTransfer.PER_RUN));

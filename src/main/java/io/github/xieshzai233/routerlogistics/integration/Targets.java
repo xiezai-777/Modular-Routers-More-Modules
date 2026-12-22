@@ -27,7 +27,7 @@ final class Targets {
         tag.remove("Target");
         tag.remove("MultiTarget");
         if (targets.isEmpty()) return;
-        if (stack.getItem() instanceof PositionModules.Precision) tag.put("Target", targets.get(0).toNBT());
+        if (stack.getItem() instanceof PositionModules.Precision || stack.getItem() instanceof TargetedItem item && item.getMaxTargets() == 1) tag.put("Target", targets.get(0).toNBT());
         else {
             var list = new ListTag();
             targets.forEach(t -> list.add(t.toNBT()));

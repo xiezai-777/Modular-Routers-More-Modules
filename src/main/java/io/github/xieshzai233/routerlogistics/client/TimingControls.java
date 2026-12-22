@@ -32,8 +32,11 @@ final class TimingControls {
     /** Controls open on this container id, so the server's conflict reply can find its editor. */
     private static final java.util.Map<Integer, TimingControls> OPEN = new java.util.HashMap<>();
 
-    TimingControls(ModuleMenu menu, ItemStack stack) {
-        this.menu = menu;
+    private final me.desht.modularrouters.client.gui.module.AbstractModuleScreen owner;
+
+    TimingControls(me.desht.modularrouters.client.gui.module.AbstractModuleScreen owner, ItemStack stack) {
+        this.owner = owner;
+        this.menu = owner.getMenu();
         this.values = TimingSettings.read(stack);
         this.expected = values;
     }
@@ -84,8 +87,8 @@ final class TimingControls {
         refreshVisibility();
     }
 
-    private static IntegerTextField field(Font font, int x, int y, String name, int value) {
-        var field = new IntegerTextField(((me.desht.modularrouters.client.gui.module.AbstractModuleScreen) net.minecraft.client.Minecraft.getInstance().screen).getOrCreateTextFieldManager(), font, x, y, 59, 13, Range.between(0, TimingSettings.MAX_TICKS));
+    private IntegerTextField field(Font font, int x, int y, String name, int value) {
+        var field = new IntegerTextField(owner.getOrCreateTextFieldManager(), font, x, y, 59, 13, Range.between(0, TimingSettings.MAX_TICKS));
         field.setValue(value);
         field.setIncr(1, 10);
         field.setMessage(text(name));

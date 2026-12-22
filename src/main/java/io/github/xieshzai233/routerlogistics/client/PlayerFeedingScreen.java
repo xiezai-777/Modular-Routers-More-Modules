@@ -60,10 +60,11 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
 
     @Override public void removed() {
         menu.removeSlotListener(this);
-        super.removed();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this); super.removed();
     }
 
     @Override public void init() {
+        getOrCreateTextFieldManager().clear();
         modeButton = null;
         feedingHelp = null;
         transfer.clear();

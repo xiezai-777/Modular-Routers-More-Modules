@@ -28,7 +28,7 @@ final class AirModuleScreen extends TankTransferScreen {
 
     AirModuleScreen(ModuleMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        timing = new TimingControls(menu, moduleItemStack);
+        timing = new TimingControls(this, moduleItemStack);
         limit = Options.pressure(moduleItemStack);
     }
 
@@ -40,13 +40,12 @@ final class AirModuleScreen extends TankTransferScreen {
     @Override public void init() {
         super.init();
         pressure = addWidget(new TextFieldWidgetMR(getOrCreateTextFieldManager(), font, leftPos + 137, topPos + 74, 49, 14) {
-            @Override public boolean mouseScrolled(double x, double y, double sy) {
-                if (!visible || !isMouseOver(x, y) || sy == 0) return false;
+            @Override public void onMouseWheel(int sy) {
+                if (!visible || sy == 0) return;
                 commitPressure();
                 int step = hasShiftDown() ? 100 : hasControlDown() ? 1 : 10;
                 setValue(Options.bar(net.minecraft.util.Mth.clamp(limit + (sy > 0 ? step : -step), 0, 10000)));
                 commitPressure();
-                return true;
             }
         });
         pressure.setMaxLength(6);

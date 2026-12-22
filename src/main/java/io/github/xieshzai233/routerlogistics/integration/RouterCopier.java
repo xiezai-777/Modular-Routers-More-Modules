@@ -166,7 +166,7 @@ public final class RouterCopier extends Item {
                 mr.remove(key);
                 if (local.contains(key)) mr.put(key, local.get(key).copy());
             }
-            if (mr.isEmpty()) dest.remove("modularrouters");
+            if (mr.isEmpty() && !(to.getItem() instanceof me.desht.modularrouters.item.module.PlayerModule)) dest.remove("modularrouters");
             else dest.put("modularrouters", mr);
             for (String key : List.of(Options.KEY, "routerlogistics_config", "mrmm_sections")) {
                 if (source.contains(key)) dest.put(key, source.get(key).copy());
@@ -276,7 +276,6 @@ public final class RouterCopier extends Item {
                     var parts = augments(original);
                     if (parts.isEmpty()) continue;
                     for (var part : parts) if (!part.isEmpty()) pool.add(part.copy());
-                    // A removed default component differs from an empty one during stacking and tier conversion.
                     setAugments(original, List.of());
                 }
             }
@@ -321,7 +320,7 @@ public final class RouterCopier extends Item {
             }
             for (int i = MODULES; i < SLOTS; i++) if (result[i].getItem() instanceof UpgradeItem a)
                 for (int j = MODULES; j < i; j++) if (result[j].getItem() instanceof UpgradeItem b
-                        && (a == b)) {
+                        && a == b) {
                     player.sendSystemMessage(tr("invalid")); return;
                 }
             for (int i = 0; i < pool.size(); i++) {

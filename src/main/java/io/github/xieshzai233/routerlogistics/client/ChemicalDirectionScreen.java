@@ -23,12 +23,13 @@ final class ChemicalDirectionScreen extends AbstractModuleScreen {
     ChemicalDirectionScreen(ModuleMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         moduleItemStack = menu.getLocator().getModuleStack(inv.player);
-        timing = new TimingControls(menu, moduleItemStack);
+        timing = new TimingControls(this, moduleItemStack);
         directionTarget = TransferDirectionIcons.ultimateChemicalTank();
         pull = StockRouting.settings(moduleItemStack).direction() == FluidDirection.IN;
     }
 
     @Override public void init() {
+        getOrCreateTextFieldManager().clear();
         boolean side = TimingControls.side(width, imageWidth);
         int screenWidth = width, screenHeight = height;
         if (side) width -= TimingControls.SIDE_WIDTH + TimingControls.GAP;
@@ -80,5 +81,5 @@ final class ChemicalDirectionScreen extends AbstractModuleScreen {
         return super.keyPressed(key, scan, modifiers);
     }
     @Override public void onClose() { timing.flush(); super.onClose(); }
-    @Override public void removed() { timing.flush(); super.removed(); }
+    @Override public void removed() { timing.flush(); net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this); super.removed(); }
 }

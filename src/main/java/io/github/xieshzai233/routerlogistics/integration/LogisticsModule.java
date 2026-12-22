@@ -30,7 +30,9 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.fluids.FluidStack;
 
 /** Same-dimension fluid distributor, using stock direction and target selection. */
-public final class LogisticsModule extends TargetedItem implements TransferModule {
+public final class LogisticsModule extends TargetedItem implements TransferModule, me.desht.modularrouters.item.module.IRangedModule {
+    @Override public int getBaseRange() { return ConfigHolder.common.module.sender2BaseRange.get(); }
+    @Override public int getHardMaxRange() { return ConfigHolder.common.module.sender2MaxRange.get(); }
     public LogisticsModule() { super(Logic::new); }
     @Override public IItemMatcher getFilterItemMatcher(ItemStack stack) { return new FluidMatcher(stack); }
     @Override public TintColor getItemTint() { return TintColor.WHITE; }

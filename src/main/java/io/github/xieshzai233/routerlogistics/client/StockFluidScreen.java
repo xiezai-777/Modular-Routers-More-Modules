@@ -14,10 +14,11 @@ final class StockFluidScreen extends FluidModuleScreen {
     StockFluidScreen(ModuleMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         moduleItemStack = menu.getLocator().getModuleStack(inventory.player);
-        timing = new TimingControls(menu, moduleItemStack);
+        timing = new TimingControls(this, moduleItemStack);
     }
 
     @Override public void init() {
+        getOrCreateTextFieldManager().clear();
         flush();
         boolean side = TimingControls.side(width, imageWidth);
         int screenWidth = width, screenHeight = height;
@@ -42,7 +43,7 @@ final class StockFluidScreen extends FluidModuleScreen {
         return super.keyPressed(key, scan, modifiers);
     }
     @Override public void onClose() { timing.flush(); flush(); super.onClose(); }
-    @Override public void removed() { timing.flush(); flush(); super.removed(); }
+    @Override public void removed() { timing.flush(); flush(); net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this); super.removed(); }
 
     private void flush() {
         if (!initialized) return;
