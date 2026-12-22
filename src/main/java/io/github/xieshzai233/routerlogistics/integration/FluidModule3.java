@@ -10,10 +10,10 @@ import me.desht.modularrouters.client.util.TintColor;
 import me.desht.modularrouters.config.ConfigHolder;
 import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.core.ModItems;
-import me.desht.modularrouters.item.module.ITargetedModule;
+
 import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.item.smartfilter.SmartFilterItem;
-import me.desht.modularrouters.logic.compiled.CompiledFluidModule;
+
 import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import me.desht.modularrouters.logic.filter.matchers.FluidMatcher;
 import me.desht.modularrouters.logic.filter.matchers.IItemMatcher;
@@ -27,8 +27,8 @@ import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
 /** Cross-dimensional variant of the stock fluid module, supporting tanks and bucket-style world interactions. */
-public final class FluidModule3 extends ModuleItem implements ITargetedModule, IPositionProvider, TransferModule {
-    public FluidModule3() { super(ModItems.defaultProps(), Compiled::new); }
+public final class FluidModule3 extends TargetedItem implements IPositionProvider, TransferModule {
+    public FluidModule3() { super(Compiled::new); }
     @Override public boolean isRangeLimited() { return false; }
     @Override public TintColor getItemTint() { return TintColor.WHITE; }
     @Override public boolean isFluidModule() { return true; }
@@ -73,22 +73,22 @@ public final class FluidModule3 extends ModuleItem implements ITargetedModule, I
                 && level.getBlockState(hit.getBlockPos()).getBlock() instanceof net.minecraft.world.level.block.BucketPickup ? hit : null;
     }
 
-    @Override public void appendHoverText(ItemStack stack, net.minecraft.world.item.net.minecraft.world.level.Level context,
+    @Override public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level context,
                                            java.util.List<net.minecraft.network.chat.Component> lines,
                                            net.minecraft.world.item.TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
         FluidRemainder.addNotes(stack, lines);
     }
 
-    private static final class Compiled extends CompiledFluidModule {
+    private static final class Compiled extends BaseLogic {
         private final ItemStack moduleStack;
         private boolean executing;
         Compiled(ModularRouterBlockEntity router, ItemStack stack) {
             super(router, stack);
             moduleStack = stack;
         }
-        @Override public boolean shouldExecute() {
-            return super.shouldExecute() || FluidRemainder.canReturn(moduleStack.getCount(), moduleStack.getMaxStackSize(),
+        @Override public boolean hasTarget() {
+            return super.hasTarget() || FluidRemainder.canReturn(moduleStack.getCount(), moduleStack.getMaxStackSize(),
                     SettingsStore.state(moduleStack));
         }
 
@@ -126,14 +126,14 @@ public final class FluidModule3 extends ModuleItem implements ITargetedModule, I
                     RouterActivity.record(router, moduleStack, RouterActivity.Outcome.CONTAINER, 0);
                     return false;
                 }
-                var direction = getFluidDirection();
+                var direction = TankRouting.direction(moduleStack);
                 int limit = Math.min(getMaxTransfer(), router.getCurrentFluidTransferAllowance(direction));
                 if (limit <= 0) {
                     RouterActivity.record(router, moduleStack, RouterActivity.Outcome.LIMIT, 0);
                     return false;
                 }
                 // An errored capability lookup is not proof that the target is a world-fluid port.
-                var capability = TransferProbe.read(TransferProbe.Op.FLUID_MK3_TARGET, target::getFluidHandler, null);
+                var capability = TransferProbe.read(TransferProbe.Op.FLUID_MK3_TARGET, () -> FluidUtil.getFluidHandler(remote, target.gPos.pos(), target.face).resolve(), null);
                 if (capability == null) {
                     RouterActivity.record(router, moduleStack, RouterActivity.Outcome.UNAVAILABLE, 0);
                     return false;
@@ -166,6 +166,16 @@ public final class FluidModule3 extends ModuleItem implements ITargetedModule, I
                 executing = false;
             }
         }
+
+        private net.minecraft.nbt.CompoundTag settings() {
+            return me.desht.modularrouters.util.ModuleHelper.validateNBT(moduleStack);
+        }
+        private int getMaxTransfer() {
+            int limit = settings().getInt("MaxTransfer");
+            return limit == 0 ? 1000 : limit;
+        }
+        private boolean isForceEmpty() { return settings().getBoolean("ForceEmpty"); }
+        private boolean isRegulateAbsolute() { return settings().getBoolean("RegulateAbsolute"); }
 
         private boolean allows(net.minecraftforge.fluids.FluidStack stack) {
             return getFilter().testFluid(stack.getFluid());

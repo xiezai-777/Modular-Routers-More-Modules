@@ -74,7 +74,7 @@ final class FluidRemainder {
                 amount -> buffer.fill(balance.copyWithAmount(amount), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE));
         storeAmount(state, sample, (int) Math.min(Integer.MAX_VALUE, result.remaining()));
         if (result.fault() != null) TransferJournal.fault(router, state, TransferJournal.origin(router), null, null,
-                me.desht.modularrouters.item.module.FluidModule1.FluidDirection.TO_ROUTER, "fluid",
+                me.desht.modularrouters.item.module.FluidModule1.FluidDirection.IN, "fluid",
                 io.github.xieshzai233.routerlogistics.logic.TransferSettlement.Stage.REFUND_UNKNOWN,
                 sample::copy, result.uncertainOffer(), result.fault());
     }

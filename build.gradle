@@ -11,10 +11,7 @@ minecraft {
 }
 repositories {
     mavenCentral()
-    exclusiveContent {
-        forRepository { maven { url = uri('https://api.modrinth.com/maven') } }
-        filter { includeGroup 'maven.modrinth' }
-    }
+    maven { url = uri("https://api.modrinth.com/maven"); content { includeGroup "maven.modrinth" } }
 }
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'

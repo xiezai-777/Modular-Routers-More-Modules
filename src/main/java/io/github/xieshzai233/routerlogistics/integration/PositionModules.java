@@ -11,7 +11,7 @@ import me.desht.modularrouters.core.ModSounds;
 import me.desht.modularrouters.item.augment.PickupDelayAugment;
 import me.desht.modularrouters.item.module.DropperModule;
 import me.desht.modularrouters.item.module.IRangedModule;
-import me.desht.modularrouters.item.module.ITargetedModule;
+
 import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.logic.ModuleTarget;
 import me.desht.modularrouters.logic.compiled.CompiledModule;
@@ -30,10 +30,10 @@ import java.util.List;
 public final class PositionModules {
     private PositionModules() {}
 
-    public interface Point extends IRangedModule, ITargetedModule, IPositionProvider, TransferModule {
+    public interface Point extends IRangedModule, IPositionProvider, TransferModule {
         @Override default int getBaseRange() { return 24; }
         @Override default int getHardMaxRange() { return 64; }
-        @Override default boolean isValidTarget(UseOnContext ctx) { return true; }
+        default int getMaxTargets() { return 1; }
         @Override default List<ModuleTarget> getStoredPositions(ItemStack stack) { return Options.points(stack); }
     }
 
@@ -48,7 +48,7 @@ public final class PositionModules {
             var pos = ctx.getClickedPos().relative(ctx.getClickedFace());
             int index = light ? Options.points(stack).size() : 0;
             if (stack.getCount() != 1 || !level.mayInteract(player, ctx.getClickedPos())
-                    || !ITargetedModule.canSelectTarget(ctx) || !Options.update(stack, level, Options.POSITION, index, pos)) {
+                    || !level.mayInteract(player, pos) || !Options.update(stack, level, Options.POSITION, index, pos)) {
                 player.displayClientMessage(Component.translatable("gui.mr_more_modules.point.invalid"), true);
                 return InteractionResult.FAIL;
             }
@@ -60,7 +60,7 @@ public final class PositionModules {
             }
             player.getInventory().setChanged();
             level.playSound(null, pos, ModSounds.SUCCESS.get(), SoundSource.BLOCKS,
-                    ConfigHolder.common.sound.bleepVolume.get().floatValue(), 1.3f);
+                    0.5f, 1.3f);
             player.displayClientMessage(Component.translatable("gui.mr_more_modules.point.bound",
                     pos.toShortString(), index + 1, light ? 16 : 1), true);
         }
@@ -68,7 +68,9 @@ public final class PositionModules {
     }
 
     public static final class Precision extends DropperModule implements Point {
-        public Precision() { super(ModItems.defaultProps().stacksTo(1), Drop::new); }
+        public Precision() { super(Drop::new); }
+        @Override public int getMaxStackSize(ItemStack stack) { return 1; }
+        @Override public boolean isDirectional() { return false; }
         @Override public TintColor getItemTint() { return TintColor.WHITE; }
         @Override public MenuType<? extends ModuleMenu> getMenuType() { return RouterLogistics.PRECISION_MENU.get(); }
         @Override public InteractionResult useOn(UseOnContext ctx) { return bind(ctx, false); }
@@ -78,6 +80,7 @@ public final class PositionModules {
         public Light() { super(ModItems.defaultProps().stacksTo(1), Illumination::new); }
         @Override public TintColor getItemTint() { return TintColor.WHITE; }
         @Override public MenuType<? extends ModuleMenu> getMenuType() { return RouterLogistics.LIGHT_MENU.get(); }
+        @Override public boolean isDirectional() { return false; }
         @Override public int getMaxTargets() { return 16; }
         @Override public boolean isItemValidForFilter(ItemStack stack) { return stack.isEmpty(); }
         @Override public int getEnergyCost(ItemStack stack) { return 0; }
@@ -87,15 +90,7 @@ public final class PositionModules {
         }
     }
 
-    // The stock inventory target resolver uses an unordered set. Keep the player's priority order.
-    private abstract static class Ordered extends CompiledModule {
-        Ordered(ModularRouterBlockEntity router, ItemStack stack) { super(router, stack); }
-        @Override protected List<ModuleTarget> setupTargets(ModularRouterBlockEntity router, ItemStack stack) {
-            return Options.points(stack).stream().limit(((Point) stack.getItem()).getMaxTargets()).toList();
-        }
-    }
-
-    private static final class Illumination extends Ordered {
+    private static final class Illumination extends BaseLogic {
         private final ItemStack stack;
         Illumination(ModularRouterBlockEntity router, ItemStack stack) { super(router, stack); this.stack = stack; }
         @Override public void onCompiled(ModularRouterBlockEntity router) {
@@ -104,12 +99,12 @@ public final class PositionModules {
         }
         @Override public void cleanup(ModularRouterBlockEntity router) { ManagedLight.detach(router, stack); }
         @Override public boolean execute(ModularRouterBlockEntity router) { return ManagedLight.select(router, stack); }
-        @Override public boolean checkRedstone(boolean powered, boolean pulsed) {
-            return getAugmentCount(ModItems.REDSTONE_AUGMENT) == 0 || super.checkRedstone(powered, pulsed);
+        @Override public boolean shouldRun(boolean powered, boolean pulsed) {
+            return getAugmentCount(ModItems.REDSTONE_AUGMENT) == 0 || super.shouldRun(powered, pulsed);
         }
     }
 
-    private static final class Drop extends Ordered {
+    private static final class Drop extends BaseLogic {
         private final ItemStack stack;
         private final boolean timed;
         private boolean executing;
@@ -122,11 +117,11 @@ public final class PositionModules {
             if (getAugmentCount(ModItems.REDSTONE_AUGMENT) > 0) super.onCompiled(router);
             SettingsStore.resetTimingIfRemoved(router, stack, timed);
         }
-        @Override public boolean checkRedstone(boolean powered, boolean pulsed) {
-            return getAugmentCount(ModItems.REDSTONE_AUGMENT) == 0 || super.checkRedstone(powered, pulsed);
+        @Override public boolean shouldRun(boolean powered, boolean pulsed) {
+            return getAugmentCount(ModItems.REDSTONE_AUGMENT) == 0 || super.shouldRun(powered, pulsed);
         }
-        @Override public boolean shouldExecute() {
-            return super.shouldExecute() || SettingsStore.state(stack).contains("drop_return");
+        @Override public boolean hasTarget() {
+            return super.hasTarget() || SettingsStore.state(stack).contains("drop_return");
         }
         @Override public boolean execute(ModularRouterBlockEntity router) {
             if (executing || !(router.getLevel() instanceof ServerLevel level)) return false;

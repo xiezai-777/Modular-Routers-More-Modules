@@ -17,11 +17,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.capabilities.Capabilities;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.items.IItemHandler;
 
-final class PlayerPowerLogic extends CompiledModule {
+final class PlayerPowerLogic extends BaseLogic {
     // Server-thread-only. Weak keys avoid retaining unloaded router block entities.
     private static final Map<ModularRouterBlockEntity, PlayerPowerTransfer.Budget> BUDGETS = new WeakHashMap<>();
     private static final Map<TransferSettlement.Stage, Long> LOGGED_AT = new ConcurrentHashMap<>();
@@ -39,14 +39,14 @@ final class PlayerPowerLogic extends CompiledModule {
     @Override public void onCompiled(ModularRouterBlockEntity router) {
         // This settings-only module must never register an old hidden pulse setting.
     }
-    @Override public boolean checkRedstone(boolean powered, boolean pulsed) { return true; }
-    @Override public me.desht.modularrouters.logic.settings.ModuleTermination termination() {
-        return me.desht.modularrouters.logic.settings.ModuleTermination.NONE;
+    @Override public boolean shouldRun(boolean powered, boolean pulsed) { return true; }
+    @Override public me.desht.modularrouters.item.module.ModuleItem.Termination termination() {
+        return me.desht.modularrouters.item.module.ModuleItem.Termination.NONE;
     }
 
-    @Override public boolean shouldExecute() {
+    @Override public boolean hasTarget() {
         return !TransferPause.POWER.active(SettingsStore.state(moduleStack))
-                && PlayerPowerSettings.active(moduleStack) != 0 && powerModule.getOwnerProfile(moduleStack).isPresent();
+                && PlayerPowerSettings.active(moduleStack) != 0 && powerModule.getOwnerID(moduleStack) != null;
     }
 
     @Override public boolean execute(ModularRouterBlockEntity router) {
@@ -54,9 +54,9 @@ final class PlayerPowerLogic extends CompiledModule {
                 || router.getUpgradeCount(ModItems.ENERGY_UPGRADE.get()) <= 0) return false;
         var state = SettingsStore.state(moduleStack);
         if (TransferPause.POWER.active(state)) return false;
-        var owner = powerModule.getOwnerProfile(moduleStack).orElse(null);
-        if (owner == null || owner.getId() == null) return false;
-        ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner.getId());
+        var owner = powerModule.getOwnerID(moduleStack);
+        if (owner == null) return false;
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
         if (player == null || !player.isAlive() || player.isSpectator() || player.isRemoved()) return false;
         var denied = ModularRouters.getDimensionBlacklist();
         if ((!powerModule.crossDimension() && player.level() != level) || denied.test(level.dimension().location())
@@ -141,7 +141,7 @@ final class PlayerPowerLogic extends CompiledModule {
         BooleanSupplier current = () -> TransferProbe.read(TransferProbe.Op.PLAYER_POWER_ITEM,
                 () -> currentItem.get() == item && item.getCount() == count, false);
         if (item.isEmpty() || item.is(ModularRoutersTags.Items.PLAYER_MODULE_BLACKLIST)) return null;
-        IEnergyStorage receiver = item.getCapability(Capabilities.EnergyStorage.ITEM);
+        IEnergyStorage receiver = item.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY).orElse(null);
         if (receiver == null || !receiver.canReceive()) return null;
         int requested = (int) TransferSettlement.checked(receiver.receiveEnergy(allowance, true), allowance);
         return requested == 0 || !current.getAsBoolean() ? null : new Candidate(receiver, requested, current);

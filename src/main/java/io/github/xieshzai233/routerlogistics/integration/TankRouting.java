@@ -1,6 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
-import me.desht.modularrouters.logic.compiled.CompiledFluidModule.FluidModuleSettings;
+
 import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.world.item.ItemStack;
 
@@ -10,11 +10,7 @@ public final class TankRouting {
     private TankRouting() {}
 
     public static FluidDirection direction(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.FLUID_SETTINGS.get(), FluidModuleSettings.DEFAULT).direction();
-    }
-
-    public static FluidModuleSettings settings(FluidDirection direction) {
-        // Reuse MR's synchronized direction field; no actual fluid settings apply here.
-        return new FluidModuleSettings(0, direction, false, false);
+        return me.desht.modularrouters.util.ModuleHelper.validateNBT(stack).getByte("FluidDir") == 0
+                ? FluidDirection.IN : FluidDirection.OUT;
     }
 }

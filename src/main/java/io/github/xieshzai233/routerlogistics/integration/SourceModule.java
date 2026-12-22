@@ -14,7 +14,7 @@ import me.desht.modularrouters.client.util.TintColor;
 import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.core.ModItems;
 import me.desht.modularrouters.item.module.IRangedModule;
-import me.desht.modularrouters.item.module.ITargetedModule;
+
 import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.logic.compiled.CompiledModule;
 import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
@@ -27,8 +27,8 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 /** Source moves between a single ordinary jar item and an ordinary jar block, not through fluid or FE. */
-public final class SourceModule extends ModuleItem implements IRangedModule, ITargetedModule, IPositionProvider, TransferModule {
-    public SourceModule() { super(ModItems.defaultProps(), Logic::new); }
+public final class SourceModule extends TargetedItem implements IRangedModule, IPositionProvider, TransferModule {
+    public SourceModule() { super(Logic::new); }
     @Override public int getBaseRange() { return TankRouting.BASE_RANGE; }
     @Override public int getHardMaxRange() { return TankRouting.MAX_RANGE; }
     @Override public TintColor getItemTint() { return TintColor.WHITE; }
@@ -56,7 +56,7 @@ public final class SourceModule extends ModuleItem implements IRangedModule, ITa
                 && !stack.has(DataComponents.BLOCK_ENTITY_DATA);
     }
 
-    private static final class Logic extends CompiledModule {
+    private static final class Logic extends BaseLogic {
         private final boolean inbound;
         private final ItemStack moduleStack;
         private boolean executing, uncertain;

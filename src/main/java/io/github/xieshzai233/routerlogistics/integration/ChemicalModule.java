@@ -14,7 +14,7 @@ import me.desht.modularrouters.client.render.area.IPositionProvider;
 import me.desht.modularrouters.client.util.TintColor;
 import me.desht.modularrouters.core.ModItems;
 import me.desht.modularrouters.item.module.IRangedModule;
-import me.desht.modularrouters.item.module.ITargetedModule;
+
 import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.logic.ModuleTarget;
 import me.desht.modularrouters.logic.compiled.CompiledModule;
@@ -30,13 +30,13 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 /** Chemical modules: direct handler-to-handler transfer through one compatible tank in the buffer. */
-public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions {
+public class ChemicalModule extends TargetedItem implements ChemicalModuleOptions {
     public enum Variant { ADJACENT, REMOTE, CROSS_DIMENSION, DISTRIBUTION }
     private static final int UNIT_RATE = 250;
     private final Variant variant;
 
     private ChemicalModule(Variant variant) {
-        super(ModItems.defaultProps(), (router, stack) -> new Logic(router, stack, variant));
+        super((router, stack) -> new Logic(router, stack, variant));
         this.variant = variant;
     }
 
@@ -80,7 +80,7 @@ public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions 
         }, null);
     }
 
-    public static class Bound extends ChemicalModule implements ITargetedModule, IPositionProvider {
+    public static class Bound extends ChemicalModule implements IPositionProvider {
         public Bound(Variant variant) {
             super(variant);
             if (variant == Variant.ADJACENT) throw new IllegalArgumentException("Adjacent module has no stored targets");
@@ -107,7 +107,7 @@ public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions 
         @Override public int getHardMaxRange() { return 64; }
     }
 
-    private static final class Logic extends CompiledModule {
+    private static final class Logic extends BaseLogic {
         private final ItemStack moduleStack;
         private final Variant variant;
         private boolean executing;
@@ -152,7 +152,7 @@ public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions 
                 return false;
             }
             if (SettingsStore.quarantine(state, null).active()) SettingsStore.storeQuarantine(state, null, Quarantine.CLEAR);
-            boolean whitelist = getFilter().isWhiteList();
+            boolean whitelist = !getFilter().isBlacklist();
             Predicate<ChemicalStack> filter = stack -> !stack.isRadioactive()
                     && SampleFilter.allows(samples, whitelist, sample -> ChemicalStack.isSameChemical(sample, stack));
             int batchMultiplier = 1 << Math.min(3, getAugmentCount(RouterLogistics.CHEMICAL_TRANSFER_AUGMENT::get));

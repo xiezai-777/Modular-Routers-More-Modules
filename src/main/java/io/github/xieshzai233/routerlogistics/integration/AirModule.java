@@ -13,7 +13,7 @@ import me.desht.modularrouters.config.ConfigHolder;
 import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.core.ModItems;
 import me.desht.modularrouters.item.module.IRangedModule;
-import me.desht.modularrouters.item.module.ITargetedModule;
+
 import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.logic.compiled.CompiledModule;
 import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
@@ -27,11 +27,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
-class AirModule extends ModuleItem implements ITargetedModule, IPositionProvider, TransferModule, AirSlots.Host {
+class AirModule extends TargetedItem implements IPositionProvider, TransferModule, AirSlots.Host {
     private final boolean crossDimension;
 
     AirModule(boolean crossDimension) {
-        super(ModItems.defaultProps().stacksTo(1), (router, stack) -> new Logic(router, stack, crossDimension));
+        super((router, stack) -> new Logic(router, stack, crossDimension));
         this.crossDimension = crossDimension;
     }
 
@@ -74,7 +74,7 @@ class AirModule extends ModuleItem implements ITargetedModule, IPositionProvider
             lines.add(Component.translatable("gui.mr_more_modules.pressure", Options.bar(Options.pressure(stack))));
     }
 
-    private static final class Logic extends CompiledModule {
+    private static final class Logic extends BaseLogic {
         private final ItemStack moduleStack;
         private final boolean inbound, crossDimension;
         private boolean executing;
@@ -92,8 +92,8 @@ class AirModule extends ModuleItem implements ITargetedModule, IPositionProvider
             SettingsStore.resetTimingIfRemoved(router, moduleStack, getAugmentCount(RouterLogistics.TIMING_AUGMENT::get) > 0);
         }
 
-        @Override public boolean checkRedstone(boolean powered, boolean pulsed) {
-            return getAugmentCount(ModItems.REDSTONE_AUGMENT) == 0 || super.checkRedstone(powered, pulsed);
+        @Override public boolean shouldRun(boolean powered, boolean pulsed) {
+            return getAugmentCount(ModItems.REDSTONE_AUGMENT) == 0 || super.shouldRun(powered, pulsed);
         }
 
         @Override public boolean execute(ModularRouterBlockEntity router) {
@@ -104,7 +104,7 @@ class AirModule extends ModuleItem implements ITargetedModule, IPositionProvider
             var id = BuiltInRegistries.ITEM.getKey(original.getItem());
             if (!AirTransfer.accepts(id.getNamespace(), id.getPath(), original.getCount())) return false;
             var target = getTarget();
-            if (target == null || !isTargetValid(router, target) || target.face == null
+            if (target == null || target.face == null
                     || (!crossDimension && !target.isSameWorld(origin))) return false;
             var dimension = target.gPos.dimension();
             var denied = ModularRouters.getDimensionBlacklist();

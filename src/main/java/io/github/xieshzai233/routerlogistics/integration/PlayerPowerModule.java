@@ -82,21 +82,20 @@ public final class PlayerPowerModule extends ModuleItem implements IPlayerOwned,
         if (!hasCraftMarker(stack)) return;
         var tag = SettingsStore.root(stack);
         tag.remove(BIND_ON_CRAFT);
-        if (tag.isEmpty()) stack.remove(DataComponents.CUSTOM_DATA);
-        else stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        stack.setTag(tag.isEmpty() ? null : tag);
     }
 
-    static boolean canUnbind(ItemStack stack) { return stack.getCount() == 1 && stack.has(ModDataComponents.OWNER.get()); }
+    static boolean canUnbind(ItemStack stack) { return stack.getCount() == 1 && stack.hasTag() && stack.getTag().contains("Owner"); }
 
     static ItemStack unbind(ItemStack source) {
         ItemStack result = source.copyWithCount(1);
-        result.remove(ModDataComponents.OWNER.get());
+        result.removeTagKey("Owner");
         removeCraftMarker(result);
         return result;
     }
 
     @Override public void addSettingsInformation(ItemStack stack, List<Component> lines) {
-        var owner = getOwnerProfile(stack).map(profile -> Component.literal(profile.getName()))
+        var owner = java.util.Optional.ofNullable(getOwnerName(stack)).map(Component::literal)
                 .orElseGet(() -> Component.translatable("gui.mr_more_modules.player_power.unbound"));
         lines.add(Component.translatable("gui.mr_more_modules.player_power.owner", owner).withStyle(ChatFormatting.YELLOW));
         lines.add(Component.translatable(crossDimension ? "gui.mr_more_modules.player_power.cross_dimension"

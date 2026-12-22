@@ -26,12 +26,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraftforge.capabilities.Capabilities;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.fluids.FluidStack;
 
 /** Same-dimension fluid distributor, using stock direction and target selection. */
-public final class LogisticsModule extends SenderModule2 implements TransferModule {
-    public LogisticsModule() { super(ModItems.defaultProps(), Logic::new); }
+public final class LogisticsModule extends TargetedItem implements TransferModule {
+    public LogisticsModule() { super(Logic::new); }
     @Override public IItemMatcher getFilterItemMatcher(ItemStack stack) { return new FluidMatcher(stack); }
     @Override public TintColor getItemTint() { return TintColor.WHITE; }
     @Override public int getMaxTargets() { return 8; }
@@ -63,14 +63,14 @@ public final class LogisticsModule extends SenderModule2 implements TransferModu
                 + (target.face == null ? "none" : target.face.getName());
     }
 
-    private static final class Logic extends CompiledModule {
+    private static final class Logic extends BaseLogic {
         private final ItemStack stack;
         private boolean executing;
 
         private Logic(ModularRouterBlockEntity router, ItemStack stack) { super(router, stack); this.stack = stack; }
 
-        @Override public boolean shouldExecute() {
-            return super.shouldExecute() || FluidRemainder.canReturn(stack.getCount(), stack.getMaxStackSize(), SettingsStore.state(stack));
+        @Override public boolean hasTarget() {
+            return super.hasTarget() || FluidRemainder.canReturn(stack.getCount(), stack.getMaxStackSize(), SettingsStore.state(stack));
         }
 
         @Override public void onCompiled(ModularRouterBlockEntity router) {
@@ -120,7 +120,7 @@ public final class LogisticsModule extends SenderModule2 implements TransferModu
                 String key = targetKey(target);
                 if (!target.isSameWorld(level) || router.getBlockPos().equals(target.gPos.pos())
                         || !level.isLoaded(target.gPos.pos()) || SettingsStore.quarantine(state, key).blocked(now)) continue;
-                var remote = TransferProbe.read(TransferProbe.Op.DISTRIBUTOR_TARGET, () -> target.getFluidHandler().orElse(null), null);
+                var remote = TransferProbe.read(TransferProbe.Op.DISTRIBUTOR_TARGET, () -> net.minecraftforge.fluids.FluidUtil.getFluidHandler(level, target.gPos.pos(), target.face).orElse(null), null);
                 if (remote == null) continue;
                 boolean pull = direction == FluidDirection.IN;
                 int moved = FluidTransfer.move(router, state, key, key, direction, pull ? remote : buffer,
