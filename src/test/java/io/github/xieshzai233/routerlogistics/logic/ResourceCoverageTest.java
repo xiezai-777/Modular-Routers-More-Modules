@@ -177,6 +177,15 @@ class ResourceCoverageTest {
         }
     }
 
+    @Test void sharedDirectionButtonsHaveSimplifiedChineseTooltips() throws Exception {
+        var strings = com.google.gson.JsonParser.parseString(
+                text("assets/mr_more_modules/lang/zh_cn.json")).getAsJsonObject();
+        var into = me.desht.modularrouters.logic.settings.TransferDirection.TO_ROUTER;
+        var out = me.desht.modularrouters.logic.settings.TransferDirection.FROM_ROUTER;
+        assertEquals("传入路由器", strings.get(into.getTranslationKey()).getAsString());
+        assertEquals("从路由器传出", strings.get(out.getTranslationKey()).getAsString());
+    }
+
     @Test void airScreenHelpCoversBothTiersInBothLanguages() throws Exception {
         for (String lang : List.of("en_us", "zh_cn")) {
             var strings = com.google.gson.JsonParser.parseString(

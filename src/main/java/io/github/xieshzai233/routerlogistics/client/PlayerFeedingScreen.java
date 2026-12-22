@@ -112,15 +112,26 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
         modeButton.setMessage(Component.translatable(KEY + mode));
     }
     @Override protected void renderBg(GuiGraphics g, float partial, int x, int y) {
-        super.renderBg(g, partial, x, y);
-        if (mode > 0) {
+        if (mode == 0) {
+            super.renderBg(g, partial, x, y);
+            return;
+        }
+
+        // PlayerModuleScreen always draws a depth-tested router model. Draw just the
+        // ModuleScreen background in feeding mode so the model never enters the depth buffer.
+        var tint = getGuiBackgroundTint();
+        g.setColor(tint.getRed() / 255f, tint.getGreen() / 255f, tint.getBlue() / 255f, 1f);
+        try {
+            g.blit(GUI_TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+            g.blit(GUI_TEXTURE, leftPos + 69, topPos + 17, 204, 0, 52, 52);
             g.blit(GUI_TEXTURE, leftPos + 8, topPos + 17, 204, 0, 52, 52);
-            g.fill(leftPos + 126, topPos + 27, leftPos + 186, topPos + 51, 0xffc6c6c6);
-            RouterPanel.centered(g, font, Component.translatable(KEY + "label"), leftPos + 156, topPos + 27, 60, RouterPanel.TEXT);
-            for (int i = 0; i < 5; i++) {
-                String food = i < (mode == 1 ? 1 : mode == 2 ? 3 : 5) ? "food_full" : "food_empty";
-                g.blitSprite(ResourceLocation.withDefaultNamespace("hud/" + food), leftPos + 134 + i * 9, topPos + 40, 9, 9);
-            }
+        } finally {
+            g.setColor(1f, 1f, 1f, 1f);
+        }
+        RouterPanel.centered(g, font, Component.translatable(KEY + "label"), leftPos + 156, topPos + 27, 60, RouterPanel.TEXT);
+        for (int i = 0; i < 5; i++) {
+            String food = i < (mode == 1 ? 1 : mode == 2 ? 3 : 5) ? "food_full" : "food_empty";
+            g.blitSprite(ResourceLocation.withDefaultNamespace("hud/" + food), leftPos + 134 + i * 9, topPos + 40, 9, 9);
         }
     }
 }

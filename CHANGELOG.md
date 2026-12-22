@@ -1,5 +1,19 @@
 # Changelog / 更新日志
 
+## [0.7.2](https://github.com/xiezai-777/Modular-Routers-More-Modules/releases/tag/v0.7.2)
+
+### 中文
+
+- 修复玩家模块自动喂食时，路由器图标遮挡标题首字和第一个饥饿图标的问题。物品传输模式保留原版界面。
+- 补齐化学品模块和化学品分配模块的简体中文方向提示。鼠标悬停时显示“传入路由器”或“从路由器传出”。
+- 移除空气模块和魔源模块界面上的“过滤已禁用”文字，保留红叉和问号帮助。过滤功能仍然禁用。
+
+### English
+
+- Fixed the 3D router icon overlapping the feeding label and first hunger icon in all three feeding modes. Inventory mode retains the original Player Module interface.
+- Added missing Simplified Chinese tooltips for both transfer directions on chemical modules and the Chemical Distributor.
+- Removed the “No filter” label from Air and Source modules. Filters remain disabled, with the crossed-out panel and help overlay preserved.
+
 ## [0.7.1](https://github.com/xiezai-777/Modular-Routers-More-Modules/releases/tag/v0.7.1)
 
 ### 中文
