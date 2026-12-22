@@ -38,8 +38,24 @@ class ForgeCompatibilityTest {
         assertTrue(module.fields.stream().anyMatch(f -> f.name.equals("playerId") && f.desc.equals("Ljava/util/UUID;")));
         assertTrue(read("item/module/PlayerModule").methods.stream().anyMatch(m -> m.name.equals("getMenuType")));
         assertTrue(read("container/ModuleMenu").methods.stream().anyMatch(m -> m.name.equals("clicked") || m.name.equals("m_150399_")));
-        assertTrue(read("container/RouterMenu").methods.stream().anyMatch(m -> m.name.equals("<init>")
-                && m.desc.equals("(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/core/BlockPos;)V")));
+    }
+
+    @Test void adaptiveTooltipUsesPublicRouterAccessWithoutMenuInjection() throws IOException {
+        assertTrue(read("container/RouterMenu").methods.stream().anyMatch(m -> m.name.equals("getRouter")
+                && (m.access & org.objectweb.asm.Opcodes.ACC_PUBLIC) != 0
+                && m.desc.equals("()Lme/desht/modularrouters/block/tile/ModularRouterBlockEntity;")));
+        try (var stream = getClass().getResourceAsStream("/mr_more_modules.mixins.json")) {
+            assertNotNull(stream);
+            var config = com.google.gson.JsonParser.parseString(
+                    new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            assertTrue(config.get("required").getAsBoolean());
+            assertEquals(1, config.getAsJsonObject("injectors").get("defaultRequire").getAsInt());
+            var names = config.getAsJsonArray("mixins").asList().stream()
+                    .map(com.google.gson.JsonElement::getAsString).toList();
+            assertFalse(names.contains("RouterMenuMixin"));
+            assertTrue(names.containsAll(java.util.List.of(
+                    "RouterMixin", "ModuleMenuMixin", "PlayerMenuMixin", "PlayerModuleMixin")));
+        }
     }
 
     @Test void excludesTheDataComponentFilter() {

@@ -1,6 +1,7 @@
 package io.github.xieshzai233.routerlogistics.client;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
+import io.github.xieshzai233.routerlogistics.integration.AdaptiveStatus;
 import io.github.xieshzai233.routerlogistics.integration.ChemicalModuleOptions;
 import io.github.xieshzai233.routerlogistics.integration.StockRouting;
 import io.github.xieshzai233.routerlogistics.integration.TimingEdit;
@@ -23,6 +24,7 @@ public final class LogisticsScreens {
         event.enqueueWork(() -> {
             register();
             TimingEdit.setClientReceiver(TimingControls::receive);
+            AdaptiveStatus.setClientReceiver(AdaptiveTooltip::receive);
             io.github.xieshzai233.routerlogistics.integration.Options.previewReceiver(CopierScreen::open);
             var property = ResourceLocation.fromNamespaceAndPath(RouterLogistics.ID, "distribution_input");
             for (String id : java.util.List.of("chemical_distribution_module", "fluid_distribution_module")) {

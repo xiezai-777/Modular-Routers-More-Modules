@@ -1,13 +1,9 @@
 package io.github.xieshzai233.routerlogistics.client;
 
-import io.github.xieshzai233.routerlogistics.RouterLogistics;
-import io.github.xieshzai233.routerlogistics.integration.AdaptiveStatus;
 import io.github.xieshzai233.routerlogistics.integration.AirSlots;
-import io.github.xieshzai233.routerlogistics.integration.LogisticsUpgrades;
 import io.github.xieshzai233.routerlogistics.integration.Options;
 import me.desht.modularrouters.client.gui.module.PlayerModuleScreen;
 import me.desht.modularrouters.client.gui.MouseOverHelp;
-import me.desht.modularrouters.client.util.ClientUtil;
 import me.desht.modularrouters.container.ModuleMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -16,12 +12,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.client.gui.widget.ExtendedButton;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import io.github.xieshzai233.routerlogistics.integration.Network;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,18 +27,6 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
     private int mode;
     private MouseOverHelp feedingHelp;
     private MouseOverHelp.Button question;
-
-    @EventBusSubscriber(modid = RouterLogistics.ID, value = Dist.CLIENT)
-    public static final class Events {
-        @SubscribeEvent public static void tooltip(ItemTooltipEvent event) {
-            if (event.getItemStack().getItem() instanceof LogisticsUpgrades.Adaptive)
-                ClientUtil.getOpenItemRouter().ifPresent(router -> {
-                    if (router instanceof AdaptiveStatus.Metrics m && m.mrmm$get(1) > 0)
-                        event.getToolTip().add(Component.translatable("gui.mr_more_modules.adaptive.status",
-                                m.mrmm$get(0), m.mrmm$get(1), m.mrmm$get(2)));
-                });
-        }
-    }
 
     public PlayerFeedingScreen(ModuleMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);

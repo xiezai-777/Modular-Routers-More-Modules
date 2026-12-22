@@ -7,8 +7,7 @@
     "RouterMixin",
     "PlayerModuleMixin",
     "ModuleMenuMixin",
-    "PlayerMenuMixin",
-    "RouterMenuMixin"
+    "PlayerMenuMixin"
   ],
   "injectors": {
     "defaultRequire": 1

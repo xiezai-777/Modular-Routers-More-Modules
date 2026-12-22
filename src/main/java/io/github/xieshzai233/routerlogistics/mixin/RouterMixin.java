@@ -29,7 +29,6 @@ abstract class RouterMixin implements AdaptiveStatus.Metrics, RouterActivity.Hos
     @Unique private int mrmm$idle, mrmm$rate, mrmm$power, mrmm$energy;
     @Unique private boolean mrmm$pulse;
     @Unique private ItemStack mrmm$buffer;
-    @Unique private final int[] mrmm$client = new int[3];
 
     @Unique private ModularRouterBlockEntity mrmm$self() { return (ModularRouterBlockEntity) (Object) this; }
 
@@ -86,9 +85,7 @@ abstract class RouterMixin implements AdaptiveStatus.Metrics, RouterActivity.Hos
         mrmm$pulse = false;
     }
 
-    @Override public int mrmm$get(int index) {
-        if (mrmm$self().nonNullLevel().isClientSide) return mrmm$client[index];
-        return switch (index) { case 0 -> tickRate; case 1 -> mrmm$rate; default -> mrmm$idle / 20; };
-    }
-    @Override public void mrmm$sync(int index, int value) { mrmm$client[index] = value; }
+    @Override public int mrmm$baseInterval() { return tickRate; }
+    @Override public int mrmm$currentInterval() { return mrmm$rate; }
+    @Override public int mrmm$idleSeconds() { return mrmm$idle / 20; }
 }

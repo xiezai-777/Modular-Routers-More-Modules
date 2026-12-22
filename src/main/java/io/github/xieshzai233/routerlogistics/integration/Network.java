@@ -11,8 +11,10 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import static net.minecraftforge.network.NetworkDirection.*;
 
 public final class Network {
+    // Old clients expect three extra vanilla data slots in RouterMenu.
+    private static final String PROTOCOL = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath(RouterLogistics.ID, "modules"), () -> "1", "1"::equals, "1"::equals);
+            ResourceLocation.fromNamespaceAndPath(RouterLogistics.ID, "modules"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
     public static void register() {
         CHANNEL.messageBuilder(Options.Edit.class, 0, PLAY_TO_SERVER)
@@ -43,6 +45,9 @@ public final class Network {
                 .encoder((e,b) -> write(b.writeVarInt(e.menuId()), e.values()))
                 .decoder(b -> new TimingEdit.Rejected(b.readVarInt(), read(b)))
                 .consumerMainThread((e,c) -> TimingEdit.receive(e)).add();
+        CHANNEL.messageBuilder(AdaptiveStatus.class, 6, PLAY_TO_CLIENT)
+                .encoder(AdaptiveStatus::write).decoder(AdaptiveStatus::read)
+                .consumerMainThread((e,c) -> AdaptiveStatus.receive(e)).add();
     }
 
     private static void write(FriendlyByteBuf b, TimingSettings settings) {

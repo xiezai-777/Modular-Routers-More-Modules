@@ -46,7 +46,7 @@ final class RouterDiagnostics {
         boolean powered = (mode == RouterRedstoneBehaviour.LOW || mode == RouterRedstoneBehaviour.HIGH) && router.getRedstonePower() > 0;
         boolean active = router instanceof RouterActivity.Host host && host.mrmm$active();
         int adaptive = router instanceof AdaptiveStatus.Metrics metrics
-                && router.getUpgradeCount(RouterLogistics.ADAPTIVE.get()) > 0 ? metrics.mrmm$get(1) : 0;
+                && router.getUpgradeCount(RouterLogistics.ADAPTIVE.get()) > 0 ? metrics.mrmm$currentInterval() : 0;
         int rate = interval(mode == RouterRedstoneBehaviour.PULSE, router.getTickRate(), adaptive);
         data.putString("run", runState(mode, powered, active));
         data.putInt("interval", rate);
