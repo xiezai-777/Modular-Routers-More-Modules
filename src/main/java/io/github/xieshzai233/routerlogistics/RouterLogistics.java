@@ -2,7 +2,6 @@ package io.github.xieshzai233.routerlogistics;
 
 import io.github.xieshzai233.routerlogistics.integration.PositionModules;
 import io.github.xieshzai233.routerlogistics.integration.ManagedLight;
-import io.github.xieshzai233.routerlogistics.integration.Options;
 import io.github.xieshzai233.routerlogistics.integration.RouterCopier;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +11,6 @@ import com.mojang.logging.LogUtils;
 import io.github.xieshzai233.routerlogistics.integration.AirSlots;
 import io.github.xieshzai233.routerlogistics.integration.ArsNouveauIntegration;
 import io.github.xieshzai233.routerlogistics.integration.PneumaticIntegration;
-import io.github.xieshzai233.routerlogistics.integration.ChemicalFilterEdit;
 import io.github.xieshzai233.routerlogistics.integration.LogisticsAugments;
 import io.github.xieshzai233.routerlogistics.integration.LogisticsUpgrades;
 import io.github.xieshzai233.routerlogistics.integration.LogisticsModule;
@@ -20,14 +18,11 @@ import io.github.xieshzai233.routerlogistics.integration.MekanismIntegration;
 import net.minecraftforge.fml.ModList;
 import io.github.xieshzai233.routerlogistics.integration.FluidModule3;
 import io.github.xieshzai233.routerlogistics.integration.RouterLogisticsRecipeTypes;
-import io.github.xieshzai233.routerlogistics.integration.PlayerPowerEdit;
 import io.github.xieshzai233.routerlogistics.integration.PlayerPowerModule;
-import io.github.xieshzai233.routerlogistics.integration.PlayerPowerSettings;
 import me.desht.modularrouters.container.ModuleMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -40,7 +35,6 @@ import org.slf4j.Logger;
 @Mod(RouterLogistics.ID)
 public final class RouterLogistics {
     public static final String ID = "mr_more_modules";
-    private static final String LEGACY_ID = "routerlogistics";
     public static final Logger LOGGER = LogUtils.getLogger();
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);

@@ -31,7 +31,7 @@ final class CopierScreen extends Screen {
         super(stack.getHoverName());
         var tag = RouterCopier.blueprint(stack);
         source = Component.literal(tag.getString("source"));
-        slots = RouterCopier.preview(tag, Minecraft.getInstance().player.level().registryAccess());
+        slots = RouterCopier.preview(tag);
         Map<Item, Integer> required = new LinkedHashMap<>();
         for (var part : slots) if (!part.isEmpty()) {
             required.merge(part.getItem(), part.getCount(), Integer::sum);

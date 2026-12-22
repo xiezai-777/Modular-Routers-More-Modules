@@ -1,11 +1,9 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
-import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.item.augment.AugmentItem.AugmentCounter;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import io.github.xieshzai233.routerlogistics.integration.Network;
 
 /** An edit affects only these two fields, never the host's settings or runtime state. */

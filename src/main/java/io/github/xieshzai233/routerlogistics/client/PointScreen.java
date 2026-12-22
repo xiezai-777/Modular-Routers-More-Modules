@@ -164,7 +164,11 @@ final class PointScreen extends AbstractModuleScreen {
         help.setActive(question != null && question.isToggled());
         if (!light) timing.tick();
     }
-    @Override public void removed() { if (!light) timing.flush(); net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this); super.removed(); }
+    @Override public void removed() {
+        if (!light) timing.flush();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this);
+        super.removed();
+    }
     @Override public void onClose() { if (!light) timing.flush(); super.onClose(); }
     @Override protected boolean hasClickedOutside(double x, double y, int left, int top, int button) {
         return (light || !timing.contains(x, y)) && super.hasClickedOutside(x, y, left, top, button);

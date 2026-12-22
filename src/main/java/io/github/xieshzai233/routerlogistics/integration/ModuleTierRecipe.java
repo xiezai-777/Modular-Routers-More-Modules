@@ -1,7 +1,5 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
-import com.mojang.serialization.MapCodec;
-import java.util.Optional;
 import me.desht.modularrouters.core.ModItems;
 import me.desht.modularrouters.item.module.ModuleItem;
 import net.minecraft.core.RegistryAccess;

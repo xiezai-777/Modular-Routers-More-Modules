@@ -9,9 +9,7 @@ import me.desht.modularrouters.client.render.area.IPositionProvider;
 import me.desht.modularrouters.client.util.TintColor;
 import me.desht.modularrouters.config.ConfigHolder;
 import me.desht.modularrouters.container.ModuleMenu;
-import me.desht.modularrouters.core.ModItems;
 
-import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.item.smartfilter.SmartFilterItem;
 
 import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;

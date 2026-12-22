@@ -24,10 +24,10 @@ public final class LogisticsScreens {
             register();
             TimingEdit.setClientReceiver(TimingControls::receive);
             io.github.xieshzai233.routerlogistics.integration.Options.previewReceiver(CopierScreen::open);
-            var property = new ResourceLocation(RouterLogistics.ID, "distribution_input");
+            var property = ResourceLocation.fromNamespaceAndPath(RouterLogistics.ID, "distribution_input");
             for (String id : java.util.List.of("chemical_distribution_module", "fluid_distribution_module")) {
                 // The chemical distributor is not registered if Mekanism is absent.
-                BuiltInRegistries.ITEM.getOptional(new ResourceLocation(RouterLogistics.ID, id))
+                BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath(RouterLogistics.ID, id))
                         .ifPresent(item -> ItemProperties.register(item, property, (stack, level, entity, seed) ->
                                 StockRouting.settings(stack).direction() == FluidDirection.IN ? 1f : 0f));
             }

@@ -1,12 +1,7 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
-import com.mojang.serialization.Codec;
-import io.github.xieshzai233.routerlogistics.RouterLogistics;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
-import net.minecraftforge.registries.DeferredRegister;
 
 public final class PlayerPowerSettings {
     public static final int HOTBAR = 1, EQUIPMENT = 2, BACKPACK = 4, CURIOS = 8;

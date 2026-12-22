@@ -5,7 +5,6 @@ import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
 import me.desht.modularrouters.client.gui.widgets.button.TexturedToggleButton;
 import me.desht.modularrouters.client.util.XYPoint;
 import me.desht.modularrouters.container.ModuleMenu;
-import io.github.xieshzai233.routerlogistics.integration.StockRouting.DistributorSettings;
 import me.desht.modularrouters.logic.compiled.CompiledDistributorModule.DistributionStrategy;
 import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.client.gui.GuiGraphics;
@@ -81,5 +80,9 @@ final class ChemicalDirectionScreen extends AbstractModuleScreen {
         return super.keyPressed(key, scan, modifiers);
     }
     @Override public void onClose() { timing.flush(); super.onClose(); }
-    @Override public void removed() { timing.flush(); net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this); super.removed(); }
+    @Override public void removed() {
+        timing.flush();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this);
+        super.removed();
+    }
 }

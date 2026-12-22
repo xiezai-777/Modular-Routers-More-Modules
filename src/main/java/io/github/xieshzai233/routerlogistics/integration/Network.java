@@ -1,7 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
-import java.util.Optional;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,7 +12,7 @@ import static net.minecraftforge.network.NetworkDirection.*;
 
 public final class Network {
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(RouterLogistics.ID, "modules"), () -> "1", "1"::equals, "1"::equals);
+            ResourceLocation.fromNamespaceAndPath(RouterLogistics.ID, "modules"), () -> "1", "1"::equals, "1"::equals);
 
     public static void register() {
         CHANNEL.messageBuilder(Options.Edit.class, 0, PLAY_TO_SERVER)

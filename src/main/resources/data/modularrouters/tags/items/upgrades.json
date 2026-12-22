@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "mr_more_modules:adaptive_upgrade",
+    {
+      "id": "mr_more_modules:air_transfer_upgrade",
+      "required": false
+    },
+    {
+      "id": "mr_more_modules:chemical_transfer_upgrade",
+      "required": false
+    },
+    "mr_more_modules:efficiency_upgrade"
+  ]
+}

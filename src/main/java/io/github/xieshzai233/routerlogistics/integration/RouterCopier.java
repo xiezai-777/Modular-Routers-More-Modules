@@ -7,8 +7,6 @@ import me.desht.modularrouters.item.upgrade.SecurityUpgrade;
 import me.desht.modularrouters.item.upgrade.UpgradeItem;
 import me.desht.modularrouters.logic.RouterRedstoneBehaviour;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,7 +32,7 @@ public final class RouterCopier extends Item {
     public static Component tr(String key, Object... args) {
         return Component.translatable("gui.mr_more_modules.copier." + key, args);
     }
-    public static List<ItemStack> preview(CompoundTag tag, net.minecraft.core.RegistryAccess provider) {
+    public static List<ItemStack> preview(CompoundTag tag) {
         var result = new ArrayList<ItemStack>();
         for (int i = 0; i < SLOTS; i++) result.add(ItemStack.of(tag.getCompound("slot" + i)));
         return result;
@@ -124,7 +122,7 @@ public final class RouterCopier extends Item {
         } else {
             var tag = blueprint(tool);
             if (tag.isEmpty()) { player.sendSystemMessage(tr("empty")); return InteractionResult.FAIL; }
-            var targets = preview(tag, player.level().registryAccess());
+            var targets = preview(tag);
             for (int i = 0; i < SLOTS; i++) {
                 var stack = targets.get(i);
                 if (stack.isEmpty() ? tag.contains("slot" + i) : !valid(stack, i)) {

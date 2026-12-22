@@ -43,7 +43,11 @@ final class StockFluidScreen extends FluidModuleScreen {
         return super.keyPressed(key, scan, modifiers);
     }
     @Override public void onClose() { timing.flush(); flush(); super.onClose(); }
-    @Override public void removed() { timing.flush(); flush(); net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this); super.removed(); }
+    @Override public void removed() {
+        timing.flush(); flush();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this);
+        super.removed();
+    }
 
     private void flush() {
         if (!initialized) return;

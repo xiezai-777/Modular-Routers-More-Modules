@@ -9,10 +9,8 @@ import java.util.function.BooleanSupplier;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.WeakHashMap;
 import me.desht.modularrouters.ModularRouters;
-import me.desht.modularrouters.ModularRoutersTags;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.core.ModItems;
-import me.desht.modularrouters.logic.compiled.CompiledModule;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -140,7 +138,7 @@ final class PlayerPowerLogic extends BaseLogic {
         int count = item.getCount();
         BooleanSupplier current = () -> TransferProbe.read(TransferProbe.Op.PLAYER_POWER_ITEM,
                 () -> currentItem.get() == item && item.getCount() == count, false);
-        if (item.isEmpty() || item.is(net.minecraft.tags.ItemTags.create(new net.minecraft.resources.ResourceLocation("modularrouters", "player_module_blacklist")))) return null;
+        if (item.isEmpty() || item.is(net.minecraft.tags.ItemTags.create(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("modularrouters", "player_module_blacklist")))) return null;
         IEnergyStorage receiver = item.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY).orElse(null);
         if (receiver == null || !receiver.canReceive()) return null;
         int requested = (int) TransferSettlement.checked(receiver.receiveEnergy(allowance, true), allowance);

@@ -27,7 +27,7 @@ public final class RouterLogisticsRecipeTypes {
             SERIALIZERS.register("precision", PrecisionRecipe.Serializer::new);
 
     private static final net.minecraft.resources.ResourceLocation EMPTY =
-            new net.minecraft.resources.ResourceLocation(RouterLogistics.ID, "empty_equipment");
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(RouterLogistics.ID, "empty_equipment");
     private static final EmptySerializer SERIALIZER = new EmptySerializer();
 
     private static final class EmptyEquipment extends net.minecraftforge.common.crafting.AbstractIngredient {

@@ -60,7 +60,8 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
 
     @Override public void removed() {
         menu.removeSlotListener(this);
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this); super.removed();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this);
+        super.removed();
     }
 
     @Override public void init() {
@@ -137,7 +138,7 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
         RouterPanel.centered(g, font, Component.translatable(KEY + "label"), leftPos + 156, topPos + 27, 60, RouterPanel.TEXT);
         for (int i = 0; i < 5; i++) {
             String food = i < (mode == 1 ? 1 : mode == 2 ? 3 : 5) ? "food_full" : "food_empty";
-            g.blit(new ResourceLocation("textures/gui/icons.png"), leftPos + 134 + i * 9, topPos + 40, food.equals("food_full") ? 52 : 16, 27, 9, 9);
+            g.blit(ResourceLocation.parse("textures/gui/icons.png"), leftPos + 134 + i * 9, topPos + 40, food.equals("food_full") ? 52 : 16, 27, 9, 9);
         }
     }
 }

@@ -12,12 +12,9 @@ import me.desht.modularrouters.ModularRouters;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.client.render.area.IPositionProvider;
 import me.desht.modularrouters.client.util.TintColor;
-import me.desht.modularrouters.core.ModItems;
 import me.desht.modularrouters.item.module.IRangedModule;
 
-import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.logic.ModuleTarget;
-import me.desht.modularrouters.logic.compiled.CompiledModule;
 import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import mekanism.api.chemical.ChemicalStack;
 import net.minecraft.core.GlobalPos;
@@ -214,7 +211,6 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
             var result = ChemicalTransfer.move(source, dest, candidate, limit, simulatedCapacity);
             pass.charge((int) result.quotaCharge());
             if (result.pending() != null) {
-                var lookup = router.nonNullLevel().registryAccess();
                 TransferJournal.settlementFault(router, state, origin, key, key, direction, "chemical",
                         result, stack -> stack.write(new CompoundTag()));
                 router.setChanged();

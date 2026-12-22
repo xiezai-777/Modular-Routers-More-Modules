@@ -14,8 +14,6 @@ import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.core.ModItems;
 import me.desht.modularrouters.item.module.IRangedModule;
 
-import me.desht.modularrouters.item.module.ModuleItem;
-import me.desht.modularrouters.logic.compiled.CompiledModule;
 import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import me.desht.pneumaticcraft.api.PNCCapabilities;
 import net.minecraft.core.registries.BuiltInRegistries;

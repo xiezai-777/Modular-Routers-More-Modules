@@ -10,11 +10,8 @@ import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.client.render.area.IPositionProvider;
 import me.desht.modularrouters.client.util.TintColor;
 import me.desht.modularrouters.container.ModuleMenu;
-import me.desht.modularrouters.core.ModItems;
 import me.desht.modularrouters.item.module.IRangedModule;
 
-import me.desht.modularrouters.item.module.ModuleItem;
-import me.desht.modularrouters.logic.compiled.CompiledModule;
 import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;

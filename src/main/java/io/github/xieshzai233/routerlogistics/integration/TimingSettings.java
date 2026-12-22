@@ -2,10 +2,7 @@ package io.github.xieshzai233.routerlogistics.integration;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
 
 /** Timings are stored on the host, separate from both stock controls and transfer bookkeeping. */
 public record TimingSettings(int delay, int cooldown) {

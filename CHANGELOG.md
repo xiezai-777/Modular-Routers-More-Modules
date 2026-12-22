@@ -1,5 +1,37 @@
 # Changelog / 更新日志
 
+## [MRMM-Ver0.7.2-Forge](https://github.com/xiezai-777/Modular-Routers-More-Modules/releases/tag/v0.7.2-forge)
+
+**MRMM 0.7.2 首个 Forge 版**，客户端和服务端均需安装。需要 Forge 47.4.10+ 和 Modular Routers 12.1.1+。本次单独发布，原 [NeoForge 1.21.1 版](https://github.com/xiezai-777/Modular-Routers-More-Modules/releases/tag/v0.7.2) 保持不变。
+
+### 中文
+
+- 移植流体分配模块和跨维度流体模块 Mk3，支持容器、世界流体、过滤、限流和余量退回。
+- 移植精确投掷模块与光源模块，支持潜行右击绑定、坐标编辑和目标预览。投掷偏移精度为 1/16 格。每个光源模块最多维护 16 处光源，亮度可设为 0–15，每处点亮时消耗 5 FE/t。
+- 为本体玩家模块提供三档自动喂食。移植玩家供电模块 Mk1、Mk2，可分别控制快捷栏、装备、背包和可选的 Curios 饰品栏。
+- 移植计时拓展、节能升级、自适应升级和路由器配置复制器。复制器预览所需物品，粘贴时使用已有材料，保留目标缓存、物品归属与安全授权。
+- 气动工艺联动包含空气模块 Mk2、Mk3 和空气传输升级。缓存罐储气，调节拓展支持限压和保压。每件升级增加 150 mL 单次传输量，上限 35 件。
+- Mekanism 联动包含化学品模块 Mk1–Mk3、化学品分配模块、传输升级与拓展。分别处理气体、灌注类型、颜料和浆液，支持 JEI 样本过滤。
+- 新生魔艺联动支持魔源罐双向传输。Jade 显示路由器状态和槽位详情。保留传输光束、异常暂停和 `/mrmm status`。
+- 适配 1.20.1 的 NBT、配方、界面、简体中文和英文说明。保留 0.7.2 的喂食遮挡和方向提示修复。此版本不含数据组件过滤器，不支持将 1.21.1 存档直接降级。
+
+### English
+
+First standalone Forge build. Install on both client and server with Forge 47.4.10+ and Modular Routers 12.1.1+.
+
+- Ported fluid distribution and cross-dimensional Fluid Module Mk3, including tank and world interactions, filtering, rate limits and remainder handling.
+- Added Precision Dropper and Light modules with sneak-use binding, editable coordinates and target previews. Drops support 1/16-block offsets. Each Light module supports up to 16 lights at levels 0–15, costing 5 FE/t per active light.
+- Added three hunger thresholds to the stock Player Module. Player Power Mk1 and Mk2 can charge selected inventory sections and optional Curios equipment.
+- Ported the Timing Augment, Efficiency and Adaptive upgrades, and Router Copier. Preview and paste configurations using available parts while preserving buffer items, ownership and security settings.
+- PneumaticCraft integration provides Air Mk2 and Mk3, buffer canisters, regulator pressure limits and reserves. Each Air Transfer Upgrade adds 150 mL per operation, up to 35 upgrades.
+- Mekanism integration provides Chemical Mk1–Mk3, distribution, a transfer upgrade and an augment. Gas, infusion, pigment and slurry use separate capabilities and typed JEI samples.
+- Ars Nouveau supports bidirectional Source jar transfers. Jade shows router status and per-slot diagnostics. Includes transfer beams, fault pauses and `/mrmm status`.
+- Adapted storage, crafting, screens and bilingual resources for 1.20.1. Includes the 0.7.2 feeding overlay and direction tooltip fixes. The Data Component Filter is excluded. Downgrading 1.21.1 worlds is unsupported.
+
+### 可选联动 / Optional integrations
+
+Mekanism 10.4.16+, PneumaticCraft 6.0.23+, Ars Nouveau 4.12.7+, Curios 5.14.1+, Jade 11.x, JEI 15.x, Patchouli 1.20.1.
+
 ## [0.7.2](https://github.com/xiezai-777/Modular-Routers-More-Modules/releases/tag/v0.7.2)
 
 ### 中文

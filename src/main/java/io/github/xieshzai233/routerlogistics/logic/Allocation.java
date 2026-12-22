@@ -157,7 +157,6 @@ public final class Allocation {
         }
     }
 
-
     /** Rotation for remainder ties; execution order alone would stay on the same start when all ports write. */
     public static int nextFluidCursor(FluidStrategy strategy, int start, int afterLastWrite, int moved, int size) {
         if (size <= 0 || moved <= 0) return start;

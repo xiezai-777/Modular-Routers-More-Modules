@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "mr_more_modules:chemical_transfer_augment",
+      "required": false
+    },
+    "mr_more_modules:timing_augment"
+  ]
+}

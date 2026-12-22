@@ -25,7 +25,7 @@ import io.github.xieshzai233.routerlogistics.integration.Network;
 @JeiPlugin
 public final class ChemicalFilterJei implements IModPlugin {
     @Override public ResourceLocation getPluginUid() {
-        return new ResourceLocation(RouterLogistics.ID, "chemical_filter");
+        return ResourceLocation.fromNamespaceAndPath(RouterLogistics.ID, "chemical_filter");
     }
 
     @Override public void registerGuiHandlers(IGuiHandlerRegistration registration) {

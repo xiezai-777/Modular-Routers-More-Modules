@@ -2,7 +2,6 @@ package io.github.xieshzai233.routerlogistics.client;
 
 import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
 import me.desht.modularrouters.core.ModBlocks;
-import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -18,7 +17,7 @@ final class TransferDirectionIcons {
 
     static ItemStack ultimateChemicalTank() {
         // Resolve by ID so the shared client screens do not link against optional Mekanism classes.
-        return BuiltInRegistries.ITEM.getOptional(new ResourceLocation("mekanism", "ultimate_chemical_tank"))
+        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("mekanism", "ultimate_chemical_tank"))
                 .map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 

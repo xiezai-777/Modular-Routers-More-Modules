@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** MR 12 keeps its target list and augment accessors package-private. */
 abstract class BaseLogic extends CompiledSenderModule2 {
-    private final List<ModuleTarget> bound;
+    private List<ModuleTarget> bound;
     private final AugmentCounter augments;
     private final Direction facing;
     private final boolean adjacent;
@@ -26,9 +26,14 @@ abstract class BaseLogic extends CompiledSenderModule2 {
         augments = new AugmentCounter(stack);
         adjacent = ((ModuleItem) stack.getItem()).isDirectional();
         facing = router == null ? null : router.getAbsoluteFacing(getDirection());
-        bound = setupTargets(router, stack);
     }
     @Override protected final List<ModuleTarget> setupTargets(ModularRouterBlockEntity router, ItemStack stack) {
+        // Called once from the MR superclass constructor, before the remaining fields are set.
+        bound = resolve(router, stack);
+        return bound;
+    }
+
+    private static List<ModuleTarget> resolve(ModularRouterBlockEntity router, ItemStack stack) {
         if (router == null || ((ModuleItem) stack.getItem()).isDirectional()) return List.of();
         var targets = Targets.read(stack);
         if (stack.getItem() instanceof TargetedItem item && !item.isRangeLimited()) return targets;

@@ -3,7 +3,6 @@ package io.github.xieshzai233.routerlogistics.integration;
 import me.desht.modularrouters.recipe.ResetModuleRecipe;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.inventory.CraftingContainer;

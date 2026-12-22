@@ -2,7 +2,6 @@ package io.github.xieshzai233.routerlogistics.integration;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import me.desht.modularrouters.container.ModuleMenu;
-import net.minecraft.resources.ResourceLocation;
 
 /** Edits exactly one switch on the server-open module, without accepting a client-supplied locator. */
 public record PlayerPowerEdit(int menuId, int section, boolean enabled) {

@@ -1,6 +1,5 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.FriendlyByteBuf;

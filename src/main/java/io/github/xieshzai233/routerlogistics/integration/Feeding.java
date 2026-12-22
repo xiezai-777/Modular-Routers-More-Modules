@@ -2,11 +2,9 @@ package io.github.xieshzai233.routerlogistics.integration;
 
 import io.github.xieshzai233.routerlogistics.logic.RouterRates;
 import me.desht.modularrouters.ModularRouters;
-import me.desht.modularrouters.ModularRoutersTags;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Items;
 import net.minecraftforge.event.ForgeEventFactory;
 import java.util.Map;
 import java.util.UUID;
@@ -26,7 +24,7 @@ public final class Feeding {
         long now = level.getServer().overworld().getGameTime();
         if (now < NEXT_MEAL.getOrDefault(p, 0L)) return false;
         var input = router.getBufferItemStack();
-        if (input.isEmpty() || input.is(net.minecraft.tags.ItemTags.create(new net.minecraft.resources.ResourceLocation("modularrouters", "player_module_blacklist")))) return false;
+        if (input.isEmpty() || input.is(net.minecraft.tags.ItemTags.create(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("modularrouters", "player_module_blacklist")))) return false;
         try {
             var sample = input.copyWithCount(1);
             var food = sample.getFoodProperties(p);

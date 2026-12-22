@@ -2,7 +2,6 @@ package io.github.xieshzai233.routerlogistics.integration;
 
 import java.util.Optional;
 
-import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.Quarantine;
 import me.desht.modularrouters.container.FilterSlot;
 import me.desht.modularrouters.container.ModuleMenu;
@@ -11,7 +10,6 @@ import me.desht.modularrouters.logic.filter.Filter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.ModList;
 
 /** A ghost edit sends a chemical identity (JEI) or samples the real server cursor; never receives an item stack. */
 public record ChemicalFilterEdit(int menuId, int slot, Optional<ResourceLocation> ingredient) {

@@ -33,7 +33,7 @@ final class AirModuleScreen extends TankTransferScreen {
     }
 
     static ItemStack icon(String name) {
-        return BuiltInRegistries.ITEM.getOptional(new ResourceLocation("pneumaticcraft", name))
+        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("pneumaticcraft", name))
                 .map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 

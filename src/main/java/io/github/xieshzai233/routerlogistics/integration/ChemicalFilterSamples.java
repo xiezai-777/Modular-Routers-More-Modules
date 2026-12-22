@@ -24,7 +24,7 @@ public final class ChemicalFilterSamples {
     public static ResourceLocation sampleId(Object ingredient) {
         if (!(ingredient instanceof ChemicalStack<?> sample) || sample.isEmpty() || ChemicalTankSlot.radioactive(sample)) return null;
         var name = sample.getTypeRegistryName();
-        return new ResourceLocation(name.getNamespace(), ChemicalType.getTypeFor(sample).name().toLowerCase(java.util.Locale.ROOT)
+        return ResourceLocation.fromNamespaceAndPath(name.getNamespace(), ChemicalType.getTypeFor(sample).name().toLowerCase(java.util.Locale.ROOT)
                 + "/" + name.getPath());
     }
 
@@ -32,7 +32,7 @@ public final class ChemicalFilterSamples {
         return TransferProbe.read(TransferProbe.Op.CHEMICAL_FILTER_DROPPER, () -> {
             int split = id.getPath().indexOf('/');
             if (split < 1) return ItemStack.EMPTY;
-            var name = new ResourceLocation(id.getNamespace(), id.getPath().substring(split + 1));
+            var name = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath().substring(split + 1));
             ChemicalStack<?> sample = switch (id.getPath().substring(0, split)) {
                 case "gas" -> new GasStack(MekanismAPI.gasRegistry().getValue(name), 1);
                 case "infusion" -> new InfusionStack(MekanismAPI.infuseTypeRegistry().getValue(name), 1);

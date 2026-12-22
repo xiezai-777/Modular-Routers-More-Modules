@@ -5,7 +5,6 @@ import me.desht.modularrouters.container.FilterSlot;
 import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.container.handler.AugmentHandler;
 import me.desht.modularrouters.core.ModItems;
-import me.desht.modularrouters.core.ModMenuTypes;
 import me.desht.modularrouters.item.augment.AugmentItem;
 import me.desht.modularrouters.item.module.IRangedModule;
 import me.desht.modularrouters.item.module.ModuleItem;
@@ -22,7 +21,7 @@ import net.minecraftforge.items.SlotItemHandler;
 public final class AirSlots {
     private AirSlots() {}
 
-    public static boolean ranged(ItemStack stack) { return stack.getItem() instanceof TargetedItem item && item.isRangeLimited(); }
+    public static boolean ranged(ItemStack stack) { return stack.getItem() instanceof IRangedModule; }
 
     public interface Host {}
 
@@ -97,7 +96,7 @@ public final class AirSlots {
     static boolean allowed(ModuleItem module, ItemStack stack) {
         return stack.is(ModItems.REDSTONE_AUGMENT.get())
                 || module instanceof Host && (stack.is(RouterLogistics.TIMING_AUGMENT.get()) || stack.is(ModItems.REGULATOR_AUGMENT.get()))
-                || (module instanceof PositionModules.Light || module instanceof TargetedItem item && item.isRangeLimited()) && (stack.is(ModItems.RANGE_UP_AUGMENT.get())
+                || module instanceof IRangedModule && (stack.is(ModItems.RANGE_UP_AUGMENT.get())
                 || stack.is(ModItems.RANGE_DOWN_AUGMENT.get()));
     }
 }

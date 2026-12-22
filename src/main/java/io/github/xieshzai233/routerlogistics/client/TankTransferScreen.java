@@ -6,7 +6,6 @@ import io.github.xieshzai233.routerlogistics.logic.AirTransfer;
 import io.github.xieshzai233.routerlogistics.integration.TankRouting;
 import me.desht.modularrouters.client.gui.MouseOverHelp;
 import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
-import me.desht.modularrouters.item.module.IRangedModule;
 import me.desht.modularrouters.client.gui.widgets.button.TexturedToggleButton;
 import me.desht.modularrouters.client.util.XYPoint;
 import me.desht.modularrouters.container.ModuleMenu;
