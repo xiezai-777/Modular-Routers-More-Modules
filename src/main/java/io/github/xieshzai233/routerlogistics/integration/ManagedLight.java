@@ -6,7 +6,7 @@ import me.desht.modularrouters.core.ModItems;
 import me.desht.modularrouters.item.augment.AugmentItem.AugmentCounter;
 import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.logic.ModuleTarget;
-import me.desht.modularrouters.logic.settings.RedstoneBehaviour;
+import me.desht.modularrouters.logic.RouterRedstoneBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -21,16 +21,16 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.shapes.*;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.util.BlockSnapshot;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.common.util.BlockSnapshot;
+import net.minecraftforge.event.EventHooks;
+import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.*;
 import java.util.function.Supplier;
 
 /** Only this private block can be reclaimed. Never claim vanilla light blocks or replace water. */
-@net.neoforged.fml.common.EventBusSubscriber(modid = RouterLogistics.ID)
+@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = RouterLogistics.ID)
 public final class ManagedLight extends Block {
     private static final IntegerProperty LIGHT = BlockStateProperties.LEVEL;
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(RouterLogistics.ID);
@@ -168,8 +168,8 @@ public final class ManagedLight extends Block {
     }
 
     // A scheduled block tick cannot run in an unloaded chunk. Also prune stale owners in memory.
-    @net.neoforged.bus.api.SubscribeEvent
-    public static void prune(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void prune(net.minecraftforge.event.tick.LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 10 != 0) return;
         var map = OWNERS.get(level);
         if (map == null) return;

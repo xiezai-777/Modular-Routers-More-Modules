@@ -2,21 +2,18 @@ package io.github.xieshzai233.routerlogistics.integration;
 
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import me.desht.modularrouters.core.ModDataComponents;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
-import net.neoforged.neoforge.common.crafting.ICustomIngredient;
-import net.neoforged.neoforge.common.crafting.IngredientType;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraftforge.common.crafting.ICustomIngredient;
+import net.minecraftforge.common.crafting.IngredientType;
+import net.minecraftforge.registries.NeoForgeRegistries;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.registries.DeferredRegister;
 
 public final class RouterLogisticsRecipeTypes {
     private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS =
@@ -54,7 +51,7 @@ public final class RouterLogisticsRecipeTypes {
 
     private RouterLogisticsRecipeTypes() {}
 
-    public static void register(net.neoforged.bus.api.IEventBus modBus) {
+    public static void register(net.minecraftforge.eventbus.api.IEventBus modBus) {
         INGREDIENTS.register(modBus);
         RouterLogistics.registerWithLegacyAliases(SERIALIZERS, modBus);
     }

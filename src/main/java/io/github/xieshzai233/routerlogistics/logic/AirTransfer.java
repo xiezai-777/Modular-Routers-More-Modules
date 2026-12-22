@@ -8,7 +8,7 @@ public final class AirTransfer {
     public static final int MAX_UPGRADES = 35;
 
     public static int limit(int upgrades) {
-        return PER_RUN + BONUS_PER_UPGRADE * Math.clamp(upgrades, 0, MAX_UPGRADES);
+        return PER_RUN + BONUS_PER_UPGRADE * net.minecraft.util.Mth.clamp(upgrades, 0, MAX_UPGRADES);
     }
 
     private AirTransfer() {}

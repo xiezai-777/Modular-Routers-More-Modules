@@ -18,7 +18,7 @@ import me.desht.modularrouters.item.module.ITargetedModule;
 import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.logic.ModuleTarget;
 import me.desht.modularrouters.logic.compiled.CompiledModule;
-import me.desht.modularrouters.logic.settings.TransferDirection;
+import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalHandler;
 import net.minecraft.core.GlobalPos;
@@ -36,7 +36,7 @@ public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions 
     private final Variant variant;
 
     private ChemicalModule(Variant variant) {
-        super(ModItems.moduleProps(), (router, stack) -> new Logic(router, stack, variant));
+        super(ModItems.defaultProps(), (router, stack) -> new Logic(router, stack, variant));
         this.variant = variant;
     }
 
@@ -164,7 +164,7 @@ public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions 
                 RouterActivity.record(router, moduleStack, RouterActivity.Outcome.LIMIT, 0);
                 return false;
             }
-            boolean pull = settings.direction() == TransferDirection.TO_ROUTER;
+            boolean pull = settings.direction() == FluidDirection.IN;
             executing = true;
             try {
                 if (useTiming && !SettingsStore.timingReady(state, now, TimingSettings.read(moduleStack))) return false;
@@ -207,7 +207,7 @@ public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions 
         }
 
         private int transfer(ModularRouterBlockEntity router, CompoundTag state, ChemicalBudget.Pass pass, IChemicalHandler source, IChemicalHandler dest,
-                             String key, TransferDirection direction, ChemicalTransfer.Candidate candidate, int limit) {
+                             String key, FluidDirection direction, ChemicalTransfer.Candidate candidate, int limit) {
             int simulatedCapacity = ChemicalTransfer.capacity(dest,
                     candidate.sample().copyWithAmount(Math.min(limit, candidate.sample().getAmount())));
             if (simulatedCapacity <= 0) return 0;
@@ -230,7 +230,7 @@ public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions 
                                  String key, int limit, Predicate<ChemicalStack> filter, boolean pull) {
             var source = pull ? remote : tank;
             var dest = pull ? tank : remote;
-            var direction = pull ? TransferDirection.TO_ROUTER : TransferDirection.FROM_ROUTER;
+            var direction = pull ? FluidDirection.IN : FluidDirection.OUT;
             for (var candidate : ChemicalTransfer.candidates(source, limit, filter,
                     pull || !variant.equals(Variant.DISTRIBUTION) ? 0 : state.getInt("chemical_slot_cursor"))) {
                 int moved = transfer(router, state, pass, source, dest, key, direction, candidate, limit);
@@ -244,10 +244,10 @@ public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions 
 
         private int route(ModularRouterBlockEntity router, CompoundTag state, ChemicalBudget.Pass pass, IChemicalHandler tank,
                           Predicate<ChemicalStack> filter, int limit,
-                          me.desht.modularrouters.logic.compiled.CompiledDistributorModule.DistributorSettings settings) {
+                          io.github.xieshzai233.routerlogistics.integration.StockRouting.DistributorSettings settings) {
             var targets = LogisticsModule.orderedTargets(getTargets());
             long now = router.nonNullLevel().getGameTime();
-            boolean pull = settings.direction() == TransferDirection.TO_ROUTER;
+            boolean pull = settings.direction() == FluidDirection.IN;
             for (var target : StockRouting.candidates(router, targets, settings.strategy(), state.getInt("cursor"))) {
                 String key = LogisticsModule.targetKey(target);
                 if (SettingsStore.quarantine(state, key).blocked(now)) continue;

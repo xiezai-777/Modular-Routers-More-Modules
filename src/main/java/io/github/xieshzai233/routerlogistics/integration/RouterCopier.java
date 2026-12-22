@@ -1,16 +1,13 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
-import me.desht.modularrouters.core.ModDataComponents;
 import me.desht.modularrouters.item.augment.AugmentItem;
 import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.item.upgrade.SecurityUpgrade;
 import me.desht.modularrouters.item.upgrade.UpgradeItem;
-import me.desht.modularrouters.logic.settings.RedstoneBehaviour;
+import me.desht.modularrouters.logic.RouterRedstoneBehaviour;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -20,11 +17,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.minecraftforge.items.IItemHandlerModifiable;
 import java.util.*;
 
 /** A blueprint contains settings, never a claim on items. All material movement uses server-owned stacks. */
@@ -34,7 +29,7 @@ public final class RouterCopier extends Item {
     public RouterCopier() { super(new Properties().stacksTo(1)); }
 
     public static CompoundTag blueprint(ItemStack tool) {
-        return tool.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound(KEY);
+        return SettingsStore.root(tool).getCompound(KEY);
     }
     public static Component tr(String key, Object... args) {
         return Component.translatable("gui.mr_more_modules.copier." + key, args);
@@ -58,16 +53,16 @@ public final class RouterCopier extends Item {
         if (player instanceof ServerPlayer sp) {
             if (blueprint(tool).isEmpty()) sp.displayClientMessage(tr("empty"), true);
             else if (!player.isShiftKeyDown()) {
-                CustomData.update(DataComponents.CUSTOM_DATA, tool, t -> t.remove("clear_until"));
-                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new Options.Preview(hand == InteractionHand.OFF_HAND));
+                SettingsStore.update(tool, t -> t.remove("clear_until"));
+                io.github.xieshzai233.routerlogistics.integration.Network.sendToPlayer(sp, new Options.Preview(hand == InteractionHand.OFF_HAND));
             } else {
                 long now = level.getGameTime();
-                long end = tool.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getLong("clear_until");
+                long end = SettingsStore.root(tool).getLong("clear_until");
                 if (end > now && end <= now + 60) {
-                    CustomData.update(DataComponents.CUSTOM_DATA, tool, t -> { t.remove(KEY); t.remove("clear_until"); });
+                    SettingsStore.update(tool, t -> { t.remove(KEY); t.remove("clear_until"); });
                     sp.displayClientMessage(tr("cleared"), true);
                 } else {
-                    CustomData.update(DataComponents.CUSTOM_DATA, tool, t -> t.putLong("clear_until", now + 60));
+                    SettingsStore.update(tool, t -> t.putLong("clear_until", now + 60));
                     sp.displayClientMessage(tr("confirm"), true);
                 }
             }
@@ -112,7 +107,7 @@ public final class RouterCopier extends Item {
                 tag.put("slot" + i, clean.save(player.registryAccess()));
             }
             if (tag.sizeInBytes() > 524288) { player.sendSystemMessage(tr("large")); return InteractionResult.FAIL; }
-            CustomData.update(DataComponents.CUSTOM_DATA, tool, t -> { t.put(KEY, tag); t.remove("clear_until"); });
+            SettingsStore.update(tool, t -> { t.put(KEY, tag); t.remove("clear_until"); });
             player.sendSystemMessage(tr("copied").copy().withStyle(ChatFormatting.GREEN));
         } else {
             var tag = blueprint(tool);
@@ -173,7 +168,7 @@ public final class RouterCopier extends Item {
         var settings = Options.read(from);
         var legacy = SettingsStore.config(from);
         if (!settings.isEmpty() || !legacy.isEmpty() || to.has(DataComponents.CUSTOM_DATA)) {
-            CustomData.update(DataComponents.CUSTOM_DATA, to, t -> {
+            SettingsStore.update(to, t -> {
                 t.remove(Options.KEY);
                 t.remove("routerlogistics_config");
                 if (!settings.isEmpty()) t.put(Options.KEY, settings);
@@ -218,7 +213,7 @@ public final class RouterCopier extends Item {
                 if (index < 0 || (step >= 0 && index == preferred)) continue;
                 var stock = pool.get(index);
                 if (stock.isEmpty() || !stock.is(item) || !ModuleDataPolicy.resetAllowed(stock)
-                        || !taken.isEmpty() && !ItemStack.isSameItemSameComponents(taken, stock)) continue;
+                        || !taken.isEmpty() && !ItemStack.isSameItemSameTags(taken, stock)) continue;
                 if (item instanceof SecurityUpgrade security && security.getOwnerProfile(stock)
                         .filter(profile -> player.getUUID().equals(profile.getId())).isEmpty()) continue;
                 var portion = stock.split(count - taken.getCount());
@@ -253,7 +248,7 @@ public final class RouterCopier extends Item {
             for (int pass = 0; pass < 2; pass++) {
                 for (int j = SLOTS; j < SLOTS + 36 && !stack.isEmpty(); j++) {
                     var inv = pool.get(j);
-                    if (pass == 0 && !inv.isEmpty() && ItemStack.isSameItemSameComponents(inv, stack))
+                    if (pass == 0 && !inv.isEmpty() && ItemStack.isSameItemSameTags(inv, stack))
                         inv.grow(stack.split(Math.max(0, inv.getMaxStackSize() - inv.getCount())).getCount());
                     if (pass == 1 && inv.isEmpty()) pool.set(j, stack.split(stack.getMaxStackSize()));
                 }
@@ -369,8 +364,8 @@ public final class RouterCopier extends Item {
             router.setEcoMode(tag.getBoolean("eco"));
             router.setEnergyDirection(ModularRouterBlockEntity.EnergyDirection.forValue(tag.getString("energy")));
             router.setRedstoneBehaviour(RedstoneBehaviour.forValue(tag.getString("redstone")));
-            router.recompileNeeded(ModularRouterBlockEntity.RecompileFlag.UPGRADES);
-            router.recompileNeeded(ModularRouterBlockEntity.RecompileFlag.MODULES);
+            router.recompileNeeded(2);
+            router.recompileNeeded(1);
             router.setChanged();
             player.getInventory().setChanged();
             player.containerMenu.broadcastChanges();

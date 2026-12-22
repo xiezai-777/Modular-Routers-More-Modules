@@ -4,24 +4,15 @@ import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.AirTransfer;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.container.ModuleMenu;
-import me.desht.modularrouters.core.ModDataComponents;
 import me.desht.modularrouters.item.module.PlayerModule;
 import me.desht.modularrouters.logic.ModuleTarget;
-import me.desht.modularrouters.logic.ModuleTargetList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -32,17 +23,17 @@ public final class Options {
     private Options() {}
 
     static CompoundTag read(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound(KEY);
+        return SettingsStore.root(stack).getCompound(KEY);
     }
 
     static void write(ItemStack stack, CompoundTag options) {
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> root.put(KEY, options));
+        SettingsStore.update(stack, root -> root.put(KEY, options));
     }
 
-    public static int pressure(ItemStack stack) { return Math.clamp(value(stack, "pressure", AirTransfer.DEFAULT_PRESSURE), 0, AirTransfer.MAX_PRESSURE); }
+    public static int pressure(ItemStack stack) { return net.minecraft.util.Mth.clamp(value(stack, "pressure", AirTransfer.DEFAULT_PRESSURE), 0, AirTransfer.MAX_PRESSURE); }
     public static String bar(int value) { return String.format(Locale.ROOT, "%.2f", value / 100.0); }
-    public static int food(ItemStack stack) { return Math.clamp(value(stack, "food", 0), 0, 3); }
-    public static int brightness(ItemStack stack) { return Math.clamp(value(stack, "brightness", 15), 0, 15); }
+    public static int food(ItemStack stack) { return net.minecraft.util.Mth.clamp(value(stack, "food", 0), 0, 3); }
+    public static int brightness(ItemStack stack) { return net.minecraft.util.Mth.clamp(value(stack, "brightness", 15), 0, 15); }
     public static int offset(ItemStack stack) { return value(stack, "offset", 0x818); }
     public static boolean useHit(ItemStack stack) { return value(stack, "hit", 0) == 1; }
     private static int value(ItemStack stack, String key, int fallback) {
@@ -51,7 +42,7 @@ public final class Options {
     }
 
     public static List<ModuleTarget> points(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.MODULE_TARGET_LIST.get(), ModuleTargetList.EMPTY).targets();
+        return Targets.read(stack);
     }
 
     public static boolean update(ItemStack stack, Level level, int action, int value, BlockPos pos) {
@@ -92,7 +83,7 @@ public final class Options {
                     if (value == list.size()) list.add(target);
                     else list.set(value, target);
                 }
-                stack.set(ModDataComponents.MODULE_TARGET_LIST.get(), new ModuleTargetList(List.copyOf(list)));
+                Targets.write(stack, list);
                 return true;
             }
             default -> { return false; }
@@ -103,36 +94,25 @@ public final class Options {
 
     private static java.util.function.Consumer<Boolean> openPreview = offhand -> {};
     public static void previewReceiver(java.util.function.Consumer<Boolean> receiver) { openPreview = receiver; }
-    public record Preview(boolean offhand) implements CustomPacketPayload {
-        private static final Type<Preview> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RouterLogistics.ID, "preview"));
-        private static final StreamCodec<RegistryFriendlyByteBuf, Preview> CODEC = StreamCodec.composite(
-                ByteBufCodecs.BOOL, Preview::offhand, Preview::new);
-        @Override public Type<Preview> type() { return TYPE; }
+    static void receive(Preview msg) { openPreview.accept(msg.offhand); }
+    public record Preview(boolean offhand) {
     }
 
     /** No client-supplied stack, dimension or router locator is accepted. */
-    public record Edit(int menu, int action, int value, BlockPos pos) implements CustomPacketPayload {
-        private static final Type<Edit> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RouterLogistics.ID, "option"));
-        private static final StreamCodec<RegistryFriendlyByteBuf, Edit> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Edit::menu, ByteBufCodecs.VAR_INT, Edit::action,
-                ByteBufCodecs.VAR_INT, Edit::value, BlockPos.STREAM_CODEC, Edit::pos, Edit::new);
-        @Override public Type<Edit> type() { return TYPE; }
-        public static void register(RegisterPayloadHandlersEvent event) {
-            event.registrar("1").playToClient(Preview.TYPE, Preview.CODEC,
-                    (msg, ctx) -> ctx.enqueueWork(() -> openPreview.accept(msg.offhand)));
-            event.registrar("1").playToServer(TYPE, CODEC, (edit, ctx) -> ctx.enqueueWork(() -> {
-                var player = ctx.player();
+    public record Edit(int menu, int action, int value, BlockPos pos) {
+        void apply(net.minecraft.server.level.ServerPlayer player) {
+                Edit edit = this;
                 if (!(player.containerMenu instanceof ModuleMenu m) || m.containerId != edit.menu) return;
                 var stack = ModuleEditTarget.resolve(m, player);
                 if (stack.getCount() != 1 || !update(stack, player.level(), edit.action, edit.value, edit.pos)) return;
                 if (edit.action == FOOD) AirSlots.playerFilters(m, edit.value != 0);
                 var router = m.getRouter();
                 if (router != null) {
-                    router.recompileNeeded(ModularRouterBlockEntity.RecompileFlag.MODULES);
+                    router.recompileNeeded(1);
                     router.setChanged();
                 } else player.getInventory().setChanged();
                 m.broadcastChanges();
-            }));
+
         }
     }
 }

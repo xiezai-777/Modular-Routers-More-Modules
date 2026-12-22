@@ -11,9 +11,9 @@ import me.desht.modularrouters.item.module.IRangedModule;
 import me.desht.modularrouters.item.module.ITargetedModule;
 import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.logic.ModuleTarget;
-import me.desht.modularrouters.logic.settings.RedstoneBehaviour;
-import me.desht.modularrouters.logic.settings.RelativeDirection;
-import me.desht.modularrouters.logic.settings.TransferDirection;
+import me.desht.modularrouters.logic.RouterRedstoneBehaviour;
+import me.desht.modularrouters.item.module.ModuleItem.RelativeDirection;
+import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -187,7 +187,7 @@ final class RouterDiagnostics {
         if (!point) {
             var direction = chemical || module instanceof LogisticsModule
                     ? StockRouting.settings(stack).direction() : TankRouting.direction(stack);
-            row.putString("direction", direction == TransferDirection.TO_ROUTER ? "in" : "out");
+            row.putString("direction", direction == FluidDirection.IN ? "in" : "out");
         }
         if (module instanceof ITargetedModule targeted) {
             if (targetsBlocked(router, stack, targeted, augments, state, row, now)) return;

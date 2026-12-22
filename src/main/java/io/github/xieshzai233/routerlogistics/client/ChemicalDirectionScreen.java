@@ -5,12 +5,10 @@ import me.desht.modularrouters.client.gui.module.ModuleScreen;
 import me.desht.modularrouters.client.gui.widgets.button.TexturedToggleButton;
 import me.desht.modularrouters.client.util.XYPoint;
 import me.desht.modularrouters.container.ModuleMenu;
-import me.desht.modularrouters.core.ModDataComponents;
-import me.desht.modularrouters.logic.compiled.CompiledDistributorModule.DistributorSettings;
+import io.github.xieshzai233.routerlogistics.integration.StockRouting.DistributorSettings;
 import me.desht.modularrouters.logic.compiled.CompiledDistributorModule.DistributionStrategy;
-import me.desht.modularrouters.logic.settings.TransferDirection;
+import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +23,7 @@ final class ChemicalDirectionScreen extends ModuleScreen {
         super(menu, inv, title);
         timing = new TimingControls(menu, moduleItemStack);
         directionTarget = TransferDirectionIcons.ultimateChemicalTank();
-        pull = StockRouting.settings(moduleItemStack).direction() == TransferDirection.TO_ROUTER;
+        pull = StockRouting.settings(moduleItemStack).direction() == FluidDirection.IN;
     }
 
     @Override public void init() {
@@ -55,7 +53,7 @@ final class ChemicalDirectionScreen extends ModuleScreen {
     @Override protected void buildComponentPatch(DataComponentPatch.Builder builder) {
         super.buildComponentPatch(builder);
         builder.set(ModDataComponents.DISTRIBUTOR_SETTINGS.get(), new DistributorSettings(DistributionStrategy.ROUND_ROBIN,
-                pull ? TransferDirection.TO_ROUTER : TransferDirection.FROM_ROUTER));
+                pull ? FluidDirection.IN : FluidDirection.OUT));
     }
 
     @Override protected void renderBg(GuiGraphics graphics, float partial, int mx, int my) {

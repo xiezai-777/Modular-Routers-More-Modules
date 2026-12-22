@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.xieshzai233.routerlogistics.logic.Quarantine;
 import io.github.xieshzai233.routerlogistics.logic.TransferSettlement;
 import io.github.xieshzai233.routerlogistics.logic.TransferSettlement.Stage;
-import me.desht.modularrouters.logic.settings.TransferDirection;
+import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,7 @@ class TransferStateTest {
         sample.putString("id", "minecraft:water");
         sample.putInt("amount", 250);
         sample.putString("large_component_payload", "x".repeat(12_000));
-        var entry = TransferJournal.describe( "target", TransferDirection.TO_ROUTER, "fluid",
+        var entry = TransferJournal.describe( "target", FluidDirection.IN, "fluid",
                 Stage.DRAIN_UNKNOWN, () -> sample, 250, 10);
         var saved = entry.getCompound("sample");
         assertEquals("minecraft:water", saved.getString("id"));
@@ -42,7 +42,7 @@ class TransferStateTest {
     @Test void faultRecordIncludesAccountingBeforeLogging() {
         var result = TransferSettlement.move(250, Integer::longValue, Integer::equals,
                 amount -> amount, amount -> 100, amount -> 50, (stack, amount) -> amount.intValue());
-        var entry = TransferJournal.describeSettlement("tank", TransferDirection.TO_ROUTER, "chemical",
+        var entry = TransferJournal.describeSettlement("tank", FluidDirection.IN, "chemical",
                 result, amount -> {
                     var tag = new CompoundTag();
                     tag.putLong("Amount", amount);

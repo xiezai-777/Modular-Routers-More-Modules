@@ -1,26 +1,34 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
 import io.github.xieshzai233.routerlogistics.logic.Quarantine;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 
 final class SettingsStore {
     static final String STATE = "routerlogistics_state";
     private static final String QUARANTINE_PREFIX = "quarantine_";
     private SettingsStore() {}
 
+    static CompoundTag root(ItemStack stack) {
+        return stack.hasTag() ? stack.getTag().copy() : new CompoundTag();
+    }
+
+    static void update(ItemStack stack, java.util.function.Consumer<CompoundTag> edit) {
+        CompoundTag tag = root(stack);
+        edit.accept(tag);
+        stack.setTag(tag.isEmpty() ? null : tag);
+    }
+
     static CompoundTag config(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound("routerlogistics_config");
+        return SettingsStore.root(stack).getCompound("routerlogistics_config");
     }
 
     public static CompoundTag state(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound(STATE);
+        return SettingsStore.root(stack).getCompound(STATE);
     }
 
     public static void saveState(ItemStack stack, CompoundTag state) {
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, data -> data.put(STATE, state.copy()));
+        SettingsStore.update(stack, data -> data.put(STATE, state.copy()));
     }
 
     static String quarantineKey(String targetKey) {

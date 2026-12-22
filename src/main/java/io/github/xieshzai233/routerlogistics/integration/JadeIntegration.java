@@ -14,7 +14,7 @@ import snownee.jade.api.config.IPluginConfig;
 /** Jade discovers this class. Nothing in the core mod loads it when Jade is absent. */
 @WailaPlugin
 public final class JadeIntegration implements IWailaPlugin {
-    private static final ResourceLocation ID = ResourceLocation.parse(RouterDiagnostics.KEY);
+    private static final ResourceLocation ID = new ResourceLocation(RouterDiagnostics.KEY);
 
     @Override public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(new Data(), ModularRouterBlockEntity.class);

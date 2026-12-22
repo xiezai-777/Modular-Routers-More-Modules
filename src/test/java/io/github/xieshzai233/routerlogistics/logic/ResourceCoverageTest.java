@@ -180,8 +180,8 @@ class ResourceCoverageTest {
     @Test void sharedDirectionButtonsHaveSimplifiedChineseTooltips() throws Exception {
         var strings = com.google.gson.JsonParser.parseString(
                 text("assets/mr_more_modules/lang/zh_cn.json")).getAsJsonObject();
-        var into = me.desht.modularrouters.logic.settings.TransferDirection.TO_ROUTER;
-        var out = me.desht.modularrouters.logic.settings.TransferDirection.FROM_ROUTER;
+        var into = me.desht.modularrouters.item.module.FluidModule1.FluidDirection.TO_ROUTER;
+        var out = me.desht.modularrouters.item.module.FluidModule1.FluidDirection.FROM_ROUTER;
         assertEquals("传入路由器", strings.get(into.getTranslationKey()).getAsString());
         assertEquals("从路由器传出", strings.get(out.getTranslationKey()).getAsString());
     }

@@ -1,9 +1,7 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 
 /** Central policy for operations that replace a module stack with a newly constructed stack. */
 final class ModuleDataPolicy {
@@ -11,7 +9,7 @@ final class ModuleDataPolicy {
 
     static boolean resetAllowed(ItemStack stack) {
         if (!(stack.getItem() instanceof TransferModule)) return true;
-        var root = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        var root = SettingsStore.root(stack);
         for (String key : new String[]{SettingsStore.STATE, "routerlogistics_chemical_state"}) {
             if (root.contains(key) && !root.contains(key, net.minecraft.nbt.Tag.TAG_COMPOUND)) return false;
             var state = root.getCompound(key);
@@ -24,7 +22,7 @@ final class ModuleDataPolicy {
     static boolean pristineForTierConversion(ItemStack stack) {
         if (!(stack.getItem() instanceof ChemicalModuleOptions) || stack.getCount() != 1) return false;
         var fresh = new ItemStack(stack.getItem());
-        return ItemStack.isSameItemSameComponents(stack, fresh);
+        return ItemStack.isSameItemSameTags(stack, fresh);
     }
 
     static boolean hasProtectedState(CompoundTag state) {

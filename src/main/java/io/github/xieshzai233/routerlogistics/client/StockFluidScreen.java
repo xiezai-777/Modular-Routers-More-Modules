@@ -2,8 +2,6 @@ package io.github.xieshzai233.routerlogistics.client;
 
 import me.desht.modularrouters.client.gui.module.FluidModuleScreen;
 import me.desht.modularrouters.container.ModuleMenu;
-import me.desht.modularrouters.core.ModDataComponents;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 

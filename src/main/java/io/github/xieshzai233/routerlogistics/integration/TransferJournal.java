@@ -13,7 +13,7 @@ import io.github.xieshzai233.routerlogistics.logic.Quarantine;
 import io.github.xieshzai233.routerlogistics.logic.TransferSettlement;
 import io.github.xieshzai233.routerlogistics.logic.TransferSettlement.Stage;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
-import me.desht.modularrouters.logic.settings.TransferDirection;
+import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -30,7 +30,7 @@ final class TransferJournal {
     private static final int MAX_ARCHIVED_ENTRIES = 64;
     private TransferJournal() {}
 
-    static CompoundTag describe(String remote, TransferDirection direction, String kind,
+    static CompoundTag describe(String remote, FluidDirection direction, String kind,
                                 Stage stage, Supplier<? extends Tag> sample, long amount, long now) {
         var entry = new CompoundTag();
         entry.putUUID("id", UUID.randomUUID());
@@ -66,7 +66,7 @@ final class TransferJournal {
         };
     }
 
-    static <S> CompoundTag describeSettlement(String remote, TransferDirection direction, String kind,
+    static <S> CompoundTag describeSettlement(String remote, FluidDirection direction, String kind,
                                                TransferSettlement.Result<S> result, Function<S, Tag> encode, long now) {
         var pending = result.pending();
         var entry = describe(remote, direction, kind, pending.stage(), () -> encode.apply(pending.sample()),
@@ -76,7 +76,7 @@ final class TransferJournal {
     }
 
     static <S> void settlementFault(ModularRouterBlockEntity router, CompoundTag state, Supplier<CompoundTag> origin,
-                                    String pauseKey, String remote, TransferDirection direction, String kind,
+                                    String pauseKey, String remote, FluidDirection direction, String kind,
                                     TransferSettlement.Result<S> result, Function<S, Tag> encode) {
         long now = router.nonNullLevel().getGameTime();
         var entry = describeSettlement(remote, direction, kind, result, encode, now);
@@ -84,7 +84,7 @@ final class TransferJournal {
     }
 
     static void fault(ModularRouterBlockEntity router, CompoundTag state, Supplier<CompoundTag> origin,
-                      String pauseKey, String remote, TransferDirection direction, String kind,
+                      String pauseKey, String remote, FluidDirection direction, String kind,
                       Stage stage, Supplier<? extends Tag> sample, long amount, RuntimeException fault) {
         long now = router.nonNullLevel().getGameTime();
         var entry = describe(remote, direction, kind, stage, sample, amount, now);

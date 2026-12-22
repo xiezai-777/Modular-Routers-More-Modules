@@ -37,7 +37,7 @@ public final class PositionModules {
         @Override default List<ModuleTarget> getStoredPositions(ItemStack stack) { return Options.points(stack); }
     }
 
-    private static int fraction(double p) { return Math.clamp((int) (16 * p), 0, 15); }
+    private static int fraction(double p) { return net.minecraft.util.Mth.clamp((int) (16 * p), 0, 15); }
 
     private static InteractionResult bind(UseOnContext ctx, boolean light) {
         var level = ctx.getLevel();
@@ -55,8 +55,8 @@ public final class PositionModules {
             if (!light && Options.useHit(stack)) {
                 Vec3 local = ctx.getClickLocation().subtract(Vec3.atLowerCornerOf(pos));
                 Options.update(stack, level, Options.OFFSET,
-                        Math.clamp(fraction(local.x), 2, 14) << 8 | Math.min(fraction(local.y), 12) << 4
-                                | Math.clamp(fraction(local.z), 2, 14), pos);
+                        net.minecraft.util.Mth.clamp(fraction(local.x), 2, 14) << 8 | Math.min(fraction(local.y), 12) << 4
+                                | net.minecraft.util.Mth.clamp(fraction(local.z), 2, 14), pos);
             }
             player.getInventory().setChanged();
             level.playSound(null, pos, ModSounds.SUCCESS.get(), SoundSource.BLOCKS,
@@ -68,14 +68,14 @@ public final class PositionModules {
     }
 
     public static final class Precision extends DropperModule implements Point {
-        public Precision() { super(ModItems.moduleProps().stacksTo(1), Drop::new); }
+        public Precision() { super(ModItems.defaultProps().stacksTo(1), Drop::new); }
         @Override public TintColor getItemTint() { return TintColor.WHITE; }
         @Override public MenuType<? extends ModuleMenu> getMenuType() { return RouterLogistics.PRECISION_MENU.get(); }
         @Override public InteractionResult useOn(UseOnContext ctx) { return bind(ctx, false); }
     }
 
     public static final class Light extends ModuleItem implements Point {
-        public Light() { super(ModItems.moduleProps().stacksTo(1), Illumination::new); }
+        public Light() { super(ModItems.defaultProps().stacksTo(1), Illumination::new); }
         @Override public TintColor getItemTint() { return TintColor.WHITE; }
         @Override public MenuType<? extends ModuleMenu> getMenuType() { return RouterLogistics.LIGHT_MENU.get(); }
         @Override public int getMaxTargets() { return 16; }

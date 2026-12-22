@@ -12,10 +12,10 @@ import me.desht.modularrouters.item.module.ModuleItem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerContainerEvent;
+import net.minecraftforge.items.SlotItemHandler;
 
 /** MR creates its own ModuleMenu on the server. Keep its handlers, slot numbers and shift-click routing. */
 @EventBusSubscriber(modid = RouterLogistics.ID)

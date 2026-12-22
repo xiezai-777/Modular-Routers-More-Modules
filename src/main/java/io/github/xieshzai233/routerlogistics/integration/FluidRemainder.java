@@ -63,18 +63,18 @@ final class FluidRemainder {
         var sample = state.getCompound(RETURN_ONLY);
         var balance = io.github.xieshzai233.routerlogistics.logic.TransferProbe.read(io.github.xieshzai233.routerlogistics.logic.TransferProbe.Op.FLUID_REMAINDER_DECODING, () -> {
             var normalized = forDecoding(sample);
-            return normalized == null ? net.neoforged.neoforge.fluids.FluidStack.EMPTY
-                    : net.neoforged.neoforge.fluids.FluidStack.parseOptional(level.registryAccess(), normalized);
-        }, net.neoforged.neoforge.fluids.FluidStack.EMPTY);
+            return normalized == null ? net.minecraftforge.fluids.FluidStack.EMPTY
+                    : net.minecraftforge.fluids.FluidStack.parseOptional(level.registryAccess(), normalized);
+        }, net.minecraftforge.fluids.FluidStack.EMPTY);
         if (balance.isEmpty()) return;
         var buffer = io.github.xieshzai233.routerlogistics.logic.TransferProbe.read(io.github.xieshzai233.routerlogistics.logic.TransferProbe.Op.REFUND_BUFFER, () -> FluidTransfer.buffer(router), null);
         if (buffer == null) return;
         var result = io.github.xieshzai233.routerlogistics.logic.FluidPass.refund(balance.getAmount(),
-                amount -> buffer.fill(balance.copyWithAmount(amount), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE),
-                amount -> buffer.fill(balance.copyWithAmount(amount), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE));
+                amount -> buffer.fill(balance.copyWithAmount(amount), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE),
+                amount -> buffer.fill(balance.copyWithAmount(amount), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE));
         storeAmount(state, sample, (int) Math.min(Integer.MAX_VALUE, result.remaining()));
         if (result.fault() != null) TransferJournal.fault(router, state, TransferJournal.origin(router), null, null,
-                me.desht.modularrouters.logic.settings.TransferDirection.TO_ROUTER, "fluid",
+                me.desht.modularrouters.item.module.FluidModule1.FluidDirection.TO_ROUTER, "fluid",
                 io.github.xieshzai233.routerlogistics.logic.TransferSettlement.Stage.REFUND_UNKNOWN,
                 sample::copy, result.uncertainOffer(), result.fault());
     }

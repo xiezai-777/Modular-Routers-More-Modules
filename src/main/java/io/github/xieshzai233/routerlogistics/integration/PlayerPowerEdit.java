@@ -2,30 +2,13 @@ package io.github.xieshzai233.routerlogistics.integration;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import me.desht.modularrouters.container.ModuleMenu;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Edits exactly one switch on the server-open module, without accepting a client-supplied locator. */
-public record PlayerPowerEdit(int menuId, int section, boolean enabled) implements CustomPacketPayload {
-    private static final Type<PlayerPowerEdit> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RouterLogistics.ID, "player_power_edit"));
-    private static final StreamCodec<RegistryFriendlyByteBuf, PlayerPowerEdit> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, PlayerPowerEdit::menuId, ByteBufCodecs.VAR_INT, PlayerPowerEdit::section,
-            ByteBufCodecs.BOOL, PlayerPowerEdit::enabled, PlayerPowerEdit::new);
+public record PlayerPowerEdit(int menuId, int section, boolean enabled) {
 
-    @Override public Type<PlayerPowerEdit> type() { return TYPE; }
-
-    public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(TYPE, CODEC, (edit, context) -> context.enqueueWork(() -> edit.apply(context)));
-    }
-
-    private void apply(IPayloadContext context) {
+    void apply(net.minecraft.server.level.ServerPlayer player) {
         if (!validSection(section, PlayerPowerSettings.hasCurios())) return;
-        var player = context.player();
         if (!(player.containerMenu instanceof ModuleMenu menu) || menu.containerId != menuId
                 || menu.getType() != RouterLogistics.PLAYER_POWER_MENU.get()) return;
         var router = menu.getRouter();

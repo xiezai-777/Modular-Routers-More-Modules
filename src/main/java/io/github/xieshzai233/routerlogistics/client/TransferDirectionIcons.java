@@ -18,7 +18,7 @@ final class TransferDirectionIcons {
 
     static ItemStack ultimateChemicalTank() {
         // Resolve by ID so the shared client screens do not link against optional Mekanism classes.
-        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("mekanism", "ultimate_chemical_tank"))
+        return BuiltInRegistries.ITEM.getOptional(new ResourceLocation("mekanism", "ultimate_chemical_tank"))
                 .map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 

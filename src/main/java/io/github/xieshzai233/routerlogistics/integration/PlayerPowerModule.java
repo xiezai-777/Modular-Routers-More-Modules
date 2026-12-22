@@ -5,12 +5,10 @@ import java.util.List;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import me.desht.modularrouters.client.util.TintColor;
 import me.desht.modularrouters.container.ModuleMenu;
-import me.desht.modularrouters.core.ModDataComponents;
 import me.desht.modularrouters.core.ModItems;
 import me.desht.modularrouters.item.IPlayerOwned;
 import me.desht.modularrouters.item.module.ModuleItem;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -19,10 +17,9 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.util.FakePlayer;
+import net.minecraftforge.common.util.FakePlayer;
 
 public final class PlayerPowerModule extends ModuleItem implements IPlayerOwned, TransferModule {
     private static final String BIND_ON_CRAFT = "routerlogistics_bind_player_power";
@@ -30,7 +27,7 @@ public final class PlayerPowerModule extends ModuleItem implements IPlayerOwned,
     private final boolean crossDimension;
 
     public PlayerPowerModule(boolean crossDimension) {
-        super(ModItems.moduleProps().stacksTo(1), PlayerPowerLogic::new);
+        super(ModItems.defaultProps().stacksTo(1), PlayerPowerLogic::new);
         this.crossDimension = crossDimension;
     }
 
@@ -78,12 +75,12 @@ public final class PlayerPowerModule extends ModuleItem implements IPlayerOwned,
     }
 
     private static boolean hasCraftMarker(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBoolean(BIND_ON_CRAFT);
+        return SettingsStore.root(stack).getBoolean(BIND_ON_CRAFT);
     }
 
     private static void removeCraftMarker(ItemStack stack) {
         if (!hasCraftMarker(stack)) return;
-        var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        var tag = SettingsStore.root(stack);
         tag.remove(BIND_ON_CRAFT);
         if (tag.isEmpty()) stack.remove(DataComponents.CUSTOM_DATA);
         else stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));

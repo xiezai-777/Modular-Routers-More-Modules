@@ -7,7 +7,7 @@ import io.github.xieshzai233.routerlogistics.integration.ChemicalModuleOptions;
 import me.desht.modularrouters.client.gui.module.ModuleScreen;
 import me.desht.modularrouters.container.FilterSlot;
 import me.desht.modularrouters.logic.filter.Filter;
-import net.neoforged.neoforge.network.PacketDistributor;
+import io.github.xieshzai233.routerlogistics.integration.Network;
 
 final class ChemicalFilterInput {
     private ChemicalFilterInput() {}
@@ -24,7 +24,7 @@ final class ChemicalFilterInput {
         for (int i = 0; i < Filter.FILTER_SIZE; i++) {
             if (menu.getSlot(i) instanceof FilterSlot slot && x >= slot.x && x < slot.x + 16
                     && y >= slot.y && y < slot.y + 16) {
-                PacketDistributor.sendToServer(new ChemicalFilterEdit(menu.containerId, i, Optional.empty()));
+                Network.sendToServer(new ChemicalFilterEdit(menu.containerId, i, Optional.empty()));
                 return true;
             }
         }

@@ -4,7 +4,7 @@ package io.github.xieshzai233.routerlogistics.logic;
 public final class RouterRates {
     private RouterRates() {}
     public static int savings(int count) {
-        return switch (Math.clamp(count, 0, 4)) {
+        return switch (net.minecraft.util.Mth.clamp(count, 0, 4)) {
             case 1 -> 15;
             case 2 -> 25;
             case 3 -> 32;

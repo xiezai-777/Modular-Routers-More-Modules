@@ -13,8 +13,8 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.client.gui.widget.ExtendedButton;
+import io.github.xieshzai233.routerlogistics.integration.Network;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -117,7 +117,7 @@ final class PointScreen extends ModuleScreen {
         for (int i = 0; i < (light ? 3 : 6); i++) fields[i].setValue(Integer.toString(values[i]));
     }
     private void send(int action, int value, BlockPos pos) {
-        PacketDistributor.sendToServer(new Options.Edit(menu.containerId, action, value, pos));
+        Network.sendToServer(new Options.Edit(menu.containerId, action, value, pos));
     }
     private void remove() {
         if (index >= points.size()) return;

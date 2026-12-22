@@ -8,7 +8,7 @@ import java.util.function.Supplier;
 import io.github.xieshzai233.routerlogistics.logic.TransferProbe;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.logic.ModuleTarget;
-import me.desht.modularrouters.logic.settings.TransferDirection;
+import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import me.desht.modularrouters.util.fake_player.RouterFakePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,13 +27,13 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.util.BlockSnapshot;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.common.CommonHooks;
+import net.minecraftforge.common.util.BlockSnapshot;
+import net.minecraftforge.event.EventHooks;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidType;
+import net.minecraftforge.fluids.FluidUtil;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 
 /** One bucket at a time, acting on the loaded target level, never on the router's local coordinates. */
 final class WorldFluidTransfer {
@@ -44,10 +44,10 @@ final class WorldFluidTransfer {
     private record Placement(BlockPos pos, BlockState expected, boolean waterlog) {}
 
     static int move(ModularRouterBlockEntity router, ServerLevel remote, ModuleTarget target, CompoundTag state,
-                    ItemStack module, IFluidHandler buffer, TransferDirection direction, boolean force,
+                    ItemStack module, IFluidHandler buffer, FluidDirection direction, boolean force,
                     int limit, Predicate<FluidStack> filter) {
         if (!wholeBucketFits(limit) || target.face == null) return 0;
-        boolean pull = direction == TransferDirection.TO_ROUTER;
+        boolean pull = direction == FluidDirection.IN;
         var plan = TransferProbe.read(TransferProbe.Op.WORLD_FLUID_PREFLIGHT, () -> pull
                 ? planPickup(router, remote, target, buffer, filter)
                 : planPlace(router, remote, target, buffer, filter, force), null);
@@ -71,8 +71,8 @@ final class WorldFluidTransfer {
         if (!interact(level, pos, target.face, actor, new ItemStack(Items.BUCKET))) return null;
         return new Plan(request, port(() -> {
             if (!loaded(level, pos) || level.getBlockState(pos) != expected) return FluidStack.EMPTY;
-            var breakEvent = new net.neoforged.neoforge.event.level.BlockEvent.BreakEvent(level, pos, expected, actor);
-            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(breakEvent).isCanceled()
+            var breakEvent = new net.minecraftforge.event.level.BlockEvent.BreakEvent(level, pos, expected, actor);
+            if (net.minecraftforge.common.NeoForge.EVENT_BUS.post(breakEvent).isCanceled()
                     || !loaded(level, pos) || level.getBlockState(pos) != expected) return FluidStack.EMPTY;
             var picked = pickup.pickupBlock(actor, level, pos, expected);
             if (!loaded(level, pos)) throw new IllegalStateException("Pickup target became unavailable");
@@ -157,7 +157,7 @@ final class WorldFluidTransfer {
         }
         var placed = level.getFluidState(pos);
         boolean confirmed = written && placed.isSource() && placed.getType() == source.getType() && !snapshots.isEmpty();
-        if (!confirmed || snapshots.size() > 1 || EventHooks.onBlockPlace(actor, snapshots.getFirst(), face)) {
+        if (!confirmed || snapshots.size() > 1 || EventHooks.onBlockPlace(actor, snapshots.get(0), face)) {
             level.restoringBlockSnapshots = true;
             try {
                 for (var snapshot : snapshots.reversed()) {
@@ -169,7 +169,7 @@ final class WorldFluidTransfer {
             if (level.getBlockState(pos) != place.expected()) throw new IllegalStateException("Unconfirmed world placement");
             return false;
         }
-        var snapshot = snapshots.getFirst();
+        var snapshot = snapshots.get(0);
         var current = level.getBlockState(pos);
         var finalFluid = current.getFluidState();
         if (!finalFluid.isSource() || finalFluid.getType() != source.getType()) {

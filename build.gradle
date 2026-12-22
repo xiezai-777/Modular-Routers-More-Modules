@@ -1,57 +1,42 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.gradle.userdev' version '7.0.165'
+    id 'net.minecraftforge.gradle' version '6.0.54'
 }
 
 group = 'io.github.xieshzai233.routerlogistics'
 version = '0.7.2'
-
-java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
 }
-
 repositories {
     mavenCentral()
-    maven {
-        url = uri('https://maven.blamejared.com/')
-        content { includeGroup('mezz.jei') }
-    }
-    maven {
-        url = uri('https://api.modrinth.com/maven')
-        content { includeGroup('maven.modrinth') }
-    }
-    maven {
-        url = uri('https://modmaven.dev/')
-        content { includeGroup('mekanism') }
-    }
-    maven {
-        url = uri('https://maven.theillusivec4.top/')
-        content { includeGroup('top.theillusivec4.curios') }
+    exclusiveContent {
+        forRepository { maven { url = uri('https://api.modrinth.com/maven') } }
+        filter { includeGroup 'maven.modrinth' }
     }
 }
-
 dependencies {
-    implementation 'net.neoforged:neoforge:21.1.248'
-    implementation 'maven.modrinth:modular-routers:6qMDJ0mn'
-    def jade = 'maven.modrinth:jade:j3kLnyzH' // Jade 15.11.0 for NeoForge 1.21.1
-    compileOnly jade
-    testImplementation jade
-    compileOnly 'maven.modrinth:pneumaticcraft-repressurized:C6xCLJPt' // PneumaticCraft 8.2.24
-    compileOnly 'maven.modrinth:ars-nouveau:xIV96Oiu' // Ars Nouveau 1.21.1-5.10.3
-    compileOnly 'mekanism:Mekanism:1.21.1-10.7.19.85'
-    compileOnly 'mezz.jei:jei-1.21.1-common-api:19.27.0.340'
-    compileOnly 'mezz.jei:jei-1.21.1-neoforge-api:19.27.0.340'
-    compileOnly 'top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1'
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'
+    implementation fg.deobf('maven.modrinth:modular-routers:3QDNtJUd')
+    compileOnly fg.deobf('maven.modrinth:pneumaticcraft-repressurized:ohRZqkHb')
+    compileOnly fg.deobf('maven.modrinth:ars-nouveau:Hw2aD01e')
+    compileOnly fg.deobf('maven.modrinth:mekanism:uxe1WQp4')
+    compileOnly fg.deobf('maven.modrinth:jei:8v3RFqan')
+    compileOnly fg.deobf('maven.modrinth:curios:IPQlZkz1')
+    testImplementation fg.deobf('maven.modrinth:jade:Fsg63VLw')
+    compileOnly fg.deobf('maven.modrinth:jade:Fsg63VLw')
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
 }
-
 tasks.named('test') { useJUnitPlatform() }
-
 tasks.named('jar') {
-    manifest.attributes('Implementation-Version': project.version.toString())
+    archiveClassifier = 'forge'
+    manifest.attributes('Implementation-Version': project.version.toString(),
+            'MixinConfigs': 'mr_more_modules.mixins.json')
+    finalizedBy 'reobfJar'
 }
-
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '500', '-proc:none']
 }

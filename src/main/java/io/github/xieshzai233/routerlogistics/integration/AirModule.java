@@ -16,7 +16,7 @@ import me.desht.modularrouters.item.module.IRangedModule;
 import me.desht.modularrouters.item.module.ITargetedModule;
 import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.logic.compiled.CompiledModule;
-import me.desht.modularrouters.logic.settings.TransferDirection;
+import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import me.desht.pneumaticcraft.api.PNCCapabilities;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -31,7 +31,7 @@ class AirModule extends ModuleItem implements ITargetedModule, IPositionProvider
     private final boolean crossDimension;
 
     AirModule(boolean crossDimension) {
-        super(ModItems.moduleProps().stacksTo(1), (router, stack) -> new Logic(router, stack, crossDimension));
+        super(ModItems.defaultProps().stacksTo(1), (router, stack) -> new Logic(router, stack, crossDimension));
         this.crossDimension = crossDimension;
     }
 
@@ -67,7 +67,7 @@ class AirModule extends ModuleItem implements ITargetedModule, IPositionProvider
 
     @Override protected void addSettingsInformation(ItemStack stack, List<Component> lines) {
         lines.add(Component.translatable("gui.mr_more_modules.air." +
-                (TankRouting.direction(stack) == TransferDirection.TO_ROUTER ? "input" : "output")));
+                (TankRouting.direction(stack) == FluidDirection.IN ? "input" : "output")));
         lines.add(Component.translatable("gui.mr_more_modules.air.hint", AirTransfer.PER_RUN));
         if (new me.desht.modularrouters.item.augment.AugmentItem.AugmentCounter(stack)
                 .getAugmentCount(ModItems.REGULATOR_AUGMENT.get()) > 0)
@@ -82,7 +82,7 @@ class AirModule extends ModuleItem implements ITargetedModule, IPositionProvider
         Logic(ModularRouterBlockEntity router, ItemStack stack, boolean crossDimension) {
             super(router, stack);
             moduleStack = stack;
-            inbound = TankRouting.direction(stack) == TransferDirection.TO_ROUTER;
+            inbound = TankRouting.direction(stack) == FluidDirection.IN;
             this.crossDimension = crossDimension;
         }
 

@@ -7,7 +7,7 @@ import me.desht.modularrouters.client.gui.MouseOverHelp;
 import me.desht.modularrouters.client.gui.widgets.button.BackButton;
 import me.desht.modularrouters.client.util.ClientUtil;
 import me.desht.modularrouters.container.ModuleMenu;
-import me.desht.modularrouters.network.messages.OpenGuiMessage;
+import me.desht.modularrouters.network.OpenGuiMessage;
 import me.desht.modularrouters.util.MiscUtil;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
@@ -18,8 +18,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.client.gui.widget.ExtendedButton;
+import io.github.xieshzai233.routerlogistics.integration.Network;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -87,7 +87,7 @@ final class PlayerPowerScreen extends Screen implements MenuAccess<ModuleMenu> {
             super(x, y, 80, 18, PlayerPowerScreen.this.status(bit, name), b -> {
                 sections ^= bit;
                 b.setMessage(PlayerPowerScreen.this.status(bit, name));
-                PacketDistributor.sendToServer(new PlayerPowerEdit(menu.containerId, bit, (sections & bit) != 0));
+                Network.sendToServer(new PlayerPowerEdit(menu.containerId, bit, (sections & bit) != 0));
             });
             this.bit = bit;
             this.symbol = symbol;
@@ -165,7 +165,7 @@ final class PlayerPowerScreen extends Screen implements MenuAccess<ModuleMenu> {
 
     @Override public void onClose() {
         if (menu.getLocator().routerPos() != null)
-            PacketDistributor.sendToServer(OpenGuiMessage.openRouter(menu.getLocator()));
+            me.desht.modularrouters.network.PacketHandler.NETWORK.sendToServer(OpenGuiMessage.openRouter(menu.getLocator()));
         else if (minecraft != null && minecraft.player != null) minecraft.player.closeContainer();
         else super.onClose();
     }

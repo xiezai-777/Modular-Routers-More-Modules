@@ -5,7 +5,7 @@ import me.desht.modularrouters.core.ModItems;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import io.github.xieshzai233.routerlogistics.integration.Options;
-import net.neoforged.neoforge.network.PacketDistributor;
+import io.github.xieshzai233.routerlogistics.integration.Network;
 import net.minecraft.core.BlockPos;
 import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.item.module.IRangedModule;
@@ -33,7 +33,7 @@ final class AirModuleScreen extends TankTransferScreen {
     }
 
     static ItemStack icon(String name) {
-        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("pneumaticcraft", name))
+        return BuiltInRegistries.ITEM.getOptional(new ResourceLocation("pneumaticcraft", name))
                 .map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 
@@ -44,7 +44,7 @@ final class AirModuleScreen extends TankTransferScreen {
                 if (!visible || !isMouseOver(x, y) || sy == 0) return false;
                 commitPressure();
                 int step = hasShiftDown() ? 100 : hasControlDown() ? 1 : 10;
-                setValue(Options.bar(Math.clamp(limit + (sy > 0 ? step : -step), 0, 10000)));
+                setValue(Options.bar(net.minecraft.util.Mth.clamp(limit + (sy > 0 ? step : -step), 0, 10000)));
                 commitPressure();
                 return true;
             }
@@ -77,7 +77,7 @@ final class AirModuleScreen extends TankTransferScreen {
             int next = new java.math.BigDecimal(value).movePointRight(2).intValueExact();
             if (next <= io.github.xieshzai233.routerlogistics.logic.AirTransfer.MAX_PRESSURE && next != limit) {
                 limit = next;
-                PacketDistributor.sendToServer(new Options.Edit(menu.containerId, Options.PRESSURE, limit, BlockPos.ZERO));
+                Network.sendToServer(new Options.Edit(menu.containerId, Options.PRESSURE, limit, BlockPos.ZERO));
             }
         }
         pressure.setValue(Options.bar(limit));

@@ -14,7 +14,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import io.github.xieshzai233.routerlogistics.integration.Network;
 import org.apache.commons.lang3.Range;
 import org.lwjgl.glfw.GLFW;
 
@@ -132,7 +132,7 @@ final class TimingControls {
 
     void flush() {
         if (mask == 0) return;
-        PacketDistributor.sendToServer(new TimingEdit(menu.containerId, mask, expected, values));
+        Network.sendToServer(new TimingEdit(menu.containerId, mask, expected, values));
         mask = 0;
         debounce = 0;
     }

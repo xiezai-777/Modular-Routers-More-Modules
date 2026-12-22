@@ -7,7 +7,7 @@ public final class PlayerPowerTransfer {
     private PlayerPowerTransfer() {}
 
     public static int batchLimit(int base, int speedUpgrades) {
-        int multiplier = 1 + Math.clamp(speedUpgrades, 0, 9) / 3;
+        int multiplier = 1 + net.minecraft.util.Mth.clamp(speedUpgrades, 0, 9) / 3;
         return (int) Math.min(Integer.MAX_VALUE, (long) Math.max(0, base) * multiplier);
     }
 

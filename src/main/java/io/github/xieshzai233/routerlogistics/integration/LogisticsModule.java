@@ -6,7 +6,7 @@ import java.util.List;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.Quarantine;
 import io.github.xieshzai233.routerlogistics.logic.TransferProbe;
-import me.desht.modularrouters.api.matching.IItemMatcher;
+import me.desht.modularrouters.logic.filter.matchers.IItemMatcher;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.client.util.TintColor;
 import me.desht.modularrouters.config.ConfigHolder;
@@ -16,7 +16,7 @@ import me.desht.modularrouters.item.module.SenderModule2;
 import me.desht.modularrouters.logic.ModuleTarget;
 import me.desht.modularrouters.logic.compiled.CompiledModule;
 import me.desht.modularrouters.logic.filter.matchers.FluidMatcher;
-import me.desht.modularrouters.logic.settings.TransferDirection;
+import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -26,12 +26,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraftforge.capabilities.Capabilities;
+import net.minecraftforge.fluids.FluidStack;
 
 /** Same-dimension fluid distributor, using stock direction and target selection. */
 public final class LogisticsModule extends SenderModule2 implements TransferModule {
-    public LogisticsModule() { super(ModItems.moduleProps(), Logic::new); }
+    public LogisticsModule() { super(ModItems.defaultProps(), Logic::new); }
     @Override public IItemMatcher getFilterItemMatcher(ItemStack stack) { return new FluidMatcher(stack); }
     @Override public TintColor getItemTint() { return TintColor.WHITE; }
     @Override public int getMaxTargets() { return 8; }
@@ -45,7 +45,7 @@ public final class LogisticsModule extends SenderModule2 implements TransferModu
                 level.getCapability(Capabilities.FluidHandler.BLOCK, pos, context.getClickedFace()) != null, false);
     }
 
-    @Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
+    @Override public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
         if (!FluidRemainder.canRun(stack.getCount())) {
             lines.add(Component.translatable("item.mr_more_modules.fluid_distribution_module.single_only").withStyle(ChatFormatting.YELLOW));
@@ -122,7 +122,7 @@ public final class LogisticsModule extends SenderModule2 implements TransferModu
                         || !level.isLoaded(target.gPos.pos()) || SettingsStore.quarantine(state, key).blocked(now)) continue;
                 var remote = TransferProbe.read(TransferProbe.Op.DISTRIBUTOR_TARGET, () -> target.getFluidHandler().orElse(null), null);
                 if (remote == null) continue;
-                boolean pull = direction == TransferDirection.TO_ROUTER;
+                boolean pull = direction == FluidDirection.IN;
                 int moved = FluidTransfer.move(router, state, key, key, direction, pull ? remote : buffer,
                         pull ? buffer : remote, limit, this::allows, stack);
                 if (moved > 0 || !FluidRemainder.canStart(state) || SettingsStore.quarantine(state, key).blocked(now)) {

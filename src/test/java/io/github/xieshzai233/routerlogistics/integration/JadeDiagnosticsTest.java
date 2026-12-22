@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
-import me.desht.modularrouters.logic.settings.RedstoneBehaviour;
+import me.desht.modularrouters.logic.RouterRedstoneBehaviour;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 

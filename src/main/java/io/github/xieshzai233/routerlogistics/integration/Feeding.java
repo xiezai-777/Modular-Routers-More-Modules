@@ -7,7 +7,7 @@ import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.event.EventHooks;
+import net.minecraftforge.event.EventHooks;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -37,7 +37,7 @@ public final class Feeding {
                     || banned.test(p.level().dimension().location())
                     || !RouterRates.hungry(mode, p.getFoodData().getFoodLevel(), food.nutrition())
                     || input != router.getBufferItemStack() || sample.getCount() != 1
-                    || !net.minecraft.world.item.ItemStack.isSameItemSameComponents(input, sample)) return false;
+                    || !net.minecraft.world.item.ItemStack.isSameItemSameTags(input, sample)) return false;
             NEXT_MEAL.put(p, now + 10);
             var portion = router.extractBuffer(1);
             if (portion.isEmpty()) return false;

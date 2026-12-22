@@ -5,24 +5,28 @@ import java.util.Comparator;
 import java.util.List;
 
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
-import me.desht.modularrouters.core.ModDataComponents;
 import me.desht.modularrouters.logic.ModuleTarget;
-import me.desht.modularrouters.logic.compiled.CompiledDistributorModule.DistributorSettings;
+import io.github.xieshzai233.routerlogistics.integration.StockRouting.DistributorSettings;
 import me.desht.modularrouters.logic.compiled.CompiledDistributorModule.DistributionStrategy;
-import me.desht.modularrouters.logic.settings.TransferDirection;
+import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.world.item.ItemStack;
 
 public final class StockRouting {
     private StockRouting() {}
 
+    public record DistributorSettings(DistributionStrategy strategy, FluidDirection direction) {}
+
     public static DistributorSettings settings(ItemStack stack) {
-        var component = stack.get(ModDataComponents.DISTRIBUTOR_SETTINGS.get());
-        return component != null ? component : legacy(SettingsStore.config(stack).getBoolean("pull"));
+        var tag = me.desht.modularrouters.util.ModuleHelper.validateNBT(stack);
+        int mode = tag.getInt("DistStrategy");
+        var modes = DistributionStrategy.values();
+        return new DistributorSettings(mode >= 0 && mode < modes.length ? modes[mode] : DistributionStrategy.ROUND_ROBIN,
+                tag.getBoolean("Pulling") ? FluidDirection.IN : FluidDirection.OUT);
     }
 
     static DistributorSettings legacy(boolean pull) {
         return new DistributorSettings(DistributionStrategy.ROUND_ROBIN,
-                pull ? TransferDirection.TO_ROUTER : TransferDirection.FROM_ROUTER);
+                pull ? FluidDirection.IN : FluidDirection.OUT);
     }
 
     /** Same selection rules as the stock distributor, with stable tie order and no chunk loads. */

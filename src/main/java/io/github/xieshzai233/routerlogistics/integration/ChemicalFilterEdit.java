@@ -8,33 +8,15 @@ import me.desht.modularrouters.container.FilterSlot;
 import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.container.handler.BaseModuleHandler.ModuleFilterHandler;
 import me.desht.modularrouters.logic.filter.Filter;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraftforge.fml.ModList;
 
 /** A ghost edit sends a chemical identity (JEI) or samples the real server cursor; never receives an item stack. */
-public record ChemicalFilterEdit(int menuId, int slot, Optional<ResourceLocation> ingredient) implements CustomPacketPayload {
-    private static final Type<ChemicalFilterEdit> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RouterLogistics.ID, "chemical_filter"));
-    private static final StreamCodec<RegistryFriendlyByteBuf, ChemicalFilterEdit> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, ChemicalFilterEdit::menuId, ByteBufCodecs.VAR_INT, ChemicalFilterEdit::slot,
-            ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC), ChemicalFilterEdit::ingredient, ChemicalFilterEdit::new);
+public record ChemicalFilterEdit(int menuId, int slot, Optional<ResourceLocation> ingredient) {
 
-    @Override public Type<ChemicalFilterEdit> type() { return TYPE; }
-
-    public static void register(RegisterPayloadHandlersEvent event) {
-        if (ModList.get().isLoaded("mekanism")) event.registrar("1").playToServer(TYPE, CODEC,
-                (edit, context) -> context.enqueueWork(() -> edit.apply(context)));
-    }
-
-    private void apply(IPayloadContext context) {
-        var player = context.player();
+    void apply(net.minecraft.server.level.ServerPlayer player) {
         if (!(player.containerMenu instanceof ModuleMenu menu) || menu.containerId != menuId
                 || slot < 0 || slot >= Filter.FILTER_SIZE || slot >= menu.slots.size()
                 || !(menu.getSlot(slot) instanceof FilterSlot filterSlot)

@@ -16,13 +16,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.client.gui.widget.ExtendedButton;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import io.github.xieshzai233.routerlogistics.integration.Network;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -76,7 +76,7 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
             int next = (mode + 1) % 4;
             if (!Options.update(moduleItemStack, minecraft.level, Options.FOOD, next, BlockPos.ZERO)) return;
             mode = next;
-            PacketDistributor.sendToServer(new Options.Edit(menu.containerId, Options.FOOD, mode, BlockPos.ZERO));
+            Network.sendToServer(new Options.Edit(menu.containerId, Options.FOOD, mode, BlockPos.ZERO));
             refreshMode();
         }));
         modeButton.active = moduleItemStack.getCount() == 1;
@@ -131,7 +131,7 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
         RouterPanel.centered(g, font, Component.translatable(KEY + "label"), leftPos + 156, topPos + 27, 60, RouterPanel.TEXT);
         for (int i = 0; i < 5; i++) {
             String food = i < (mode == 1 ? 1 : mode == 2 ? 3 : 5) ? "food_full" : "food_empty";
-            g.blitSprite(ResourceLocation.withDefaultNamespace("hud/" + food), leftPos + 134 + i * 9, topPos + 40, 9, 9);
+            g.blitSprite(new ResourceLocation("hud/" + food), leftPos + 134 + i * 9, topPos + 40, 9, 9);
         }
     }
 }

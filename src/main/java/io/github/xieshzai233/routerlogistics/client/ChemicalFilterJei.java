@@ -18,14 +18,14 @@ import mezz.jei.api.registration.IGuiHandlerRegistration;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.fml.ModList;
+import io.github.xieshzai233.routerlogistics.integration.Network;
 
 /** JEI-only entry point. Players without JEI can still mark a sample with a normal container. */
 @JeiPlugin
 public final class ChemicalFilterJei implements IModPlugin {
     @Override public ResourceLocation getPluginUid() {
-        return ResourceLocation.fromNamespaceAndPath(RouterLogistics.ID, "chemical_filter");
+        return new ResourceLocation(RouterLogistics.ID, "chemical_filter");
     }
 
     @Override public void registerGuiHandlers(IGuiHandlerRegistration registration) {
@@ -47,7 +47,7 @@ public final class ChemicalFilterJei implements IModPlugin {
                 targets.add(new Target<>() {
                     @Override public Rect2i getArea() { return area; }
                     @Override public void accept(I unused) {
-                        PacketDistributor.sendToServer(new ChemicalFilterEdit(menu.containerId, index, Optional.of(id)));
+                        Network.sendToServer(new ChemicalFilterEdit(menu.containerId, index, Optional.of(id)));
                     }
                 });
             }

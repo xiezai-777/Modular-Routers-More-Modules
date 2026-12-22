@@ -7,11 +7,11 @@ import java.util.function.Supplier;
 import io.github.xieshzai233.routerlogistics.logic.TransferProbe;
 import io.github.xieshzai233.routerlogistics.logic.TransferSettlement;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
-import me.desht.modularrouters.logic.settings.TransferDirection;
+import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 
 final class FluidTransfer {
     private FluidTransfer() {}
@@ -89,14 +89,14 @@ final class FluidTransfer {
     }
 
     static int move(ModularRouterBlockEntity router, CompoundTag state, String target, String pauseKey,
-                    TransferDirection direction, IFluidHandler source, IFluidHandler destination,
+                    FluidDirection direction, IFluidHandler source, IFluidHandler destination,
                     int max, Predicate<FluidStack> filter, net.minecraft.world.item.ItemStack module) {
         var request = sample(source, max, filter, batch -> destination.fill(batch, FluidAction.SIMULATE));
         return execute(router, state, target, pauseKey, direction, source, destination, request, false, module);
     }
 
     static int execute(ModularRouterBlockEntity router, CompoundTag state, String target, String pauseKey,
-                       TransferDirection direction, IFluidHandler source, IFluidHandler destination,
+                       FluidDirection direction, IFluidHandler source, IFluidHandler destination,
                        FluidStack request, boolean world, net.minecraft.world.item.ItemStack module) {
         if (!FluidRemainder.canStart(state) || request.isEmpty() || !FluidRemainder.canRun(module.getCount())) return 0;
         var lookup = router.nonNullLevel().registryAccess();
@@ -111,7 +111,7 @@ final class FluidTransfer {
         var origin = TransferJournal.origin(router);
         var result = TransferSettlement.move(request, FluidStack::getAmount, FluidStack::isSameFluidSameComponents,
                 batch -> source.drain(batch, FluidAction.EXECUTE), batch -> destination.fill(batch, FluidAction.EXECUTE),
-                batch -> world && direction == TransferDirection.TO_ROUTER ? 0 : source.fill(batch, FluidAction.EXECUTE),
+                batch -> world && direction == FluidDirection.IN ? 0 : source.fill(batch, FluidAction.EXECUTE),
                 (stack, amount) -> stack.copyWithAmount(amount.intValue()));
         int charge = (int) result.quotaCharge();
         if (charge > 0) router.transferredFluid(charge, direction);

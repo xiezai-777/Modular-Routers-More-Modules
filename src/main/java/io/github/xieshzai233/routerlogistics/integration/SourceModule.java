@@ -17,9 +17,8 @@ import me.desht.modularrouters.item.module.IRangedModule;
 import me.desht.modularrouters.item.module.ITargetedModule;
 import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.logic.compiled.CompiledModule;
-import me.desht.modularrouters.logic.settings.TransferDirection;
+import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.inventory.MenuType;
@@ -29,7 +28,7 @@ import net.minecraft.world.level.Level;
 
 /** Source moves between a single ordinary jar item and an ordinary jar block, not through fluid or FE. */
 public final class SourceModule extends ModuleItem implements IRangedModule, ITargetedModule, IPositionProvider, TransferModule {
-    public SourceModule() { super(ModItems.moduleProps(), Logic::new); }
+    public SourceModule() { super(ModItems.defaultProps(), Logic::new); }
     @Override public int getBaseRange() { return TankRouting.BASE_RANGE; }
     @Override public int getHardMaxRange() { return TankRouting.MAX_RANGE; }
     @Override public TintColor getItemTint() { return TintColor.WHITE; }
@@ -41,7 +40,7 @@ public final class SourceModule extends ModuleItem implements IRangedModule, ITa
 
     @Override protected void addSettingsInformation(ItemStack stack, List<Component> lines) {
         lines.add(Component.translatable("gui.mr_more_modules.source." +
-                (TankRouting.direction(stack) == TransferDirection.TO_ROUTER ? "input" : "output")));
+                (TankRouting.direction(stack) == FluidDirection.IN ? "input" : "output")));
         lines.add(Component.translatable("gui.mr_more_modules.source.rate", TankRouting.PER_RUN));
     }
 
@@ -65,7 +64,7 @@ public final class SourceModule extends ModuleItem implements IRangedModule, ITa
         private Logic(ModularRouterBlockEntity router, ItemStack stack) {
             super(router, stack);
             moduleStack = stack;
-            inbound = TankRouting.direction(stack) == TransferDirection.TO_ROUTER;
+            inbound = TankRouting.direction(stack) == FluidDirection.IN;
         }
 
         @Override public boolean execute(ModularRouterBlockEntity router) {

@@ -12,17 +12,15 @@ import me.desht.modularrouters.item.module.IRangedModule;
 import me.desht.modularrouters.client.gui.widgets.button.TexturedToggleButton;
 import me.desht.modularrouters.client.util.XYPoint;
 import me.desht.modularrouters.container.ModuleMenu;
-import me.desht.modularrouters.core.ModDataComponents;
-import me.desht.modularrouters.logic.settings.TransferDirection;
+import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /** Preserve the native target/augment and inventory layout, adding the Source or air direction control. */
 class TankTransferScreen extends ModuleScreen {
-    private TransferDirection direction;
+    private FluidDirection direction;
     private final ItemStack preview;
     private final String prefix;
     private final int rate;
@@ -67,7 +65,7 @@ class TankTransferScreen extends ModuleScreen {
         TransferDirectionIcons.addHelp(this, false,
                 Component.translatable(prefix + "hint", rate));
         addRenderableWidget(new TexturedToggleButton(leftPos + TransferDirectionIcons.BUTTON_X,
-                topPos + TransferDirectionIcons.BUTTON_Y, 16, 16, direction == TransferDirection.TO_ROUTER, this::sendToServer) {
+                topPos + TransferDirectionIcons.BUTTON_Y, 16, 16, direction == FluidDirection.IN, this::sendToServer) {
             {
                 setTooltips(directionTooltip("output"), directionTooltip("input"));
             }
@@ -76,7 +74,7 @@ class TankTransferScreen extends ModuleScreen {
 
             @Override public void toggle() {
                 super.toggle();
-                direction = isToggled() ? TransferDirection.TO_ROUTER : TransferDirection.FROM_ROUTER;
+                direction = isToggled() ? FluidDirection.IN : FluidDirection.OUT;
                 moduleItemStack.set(ModDataComponents.FLUID_SETTINGS.get(), TankRouting.settings(direction));
             }
         });

@@ -14,21 +14,21 @@ import me.desht.modularrouters.item.module.ITargetedModule;
 import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.item.smartfilter.SmartFilterItem;
 import me.desht.modularrouters.logic.compiled.CompiledFluidModule;
-import me.desht.modularrouters.logic.settings.TransferDirection;
+import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import me.desht.modularrouters.logic.filter.matchers.FluidMatcher;
-import me.desht.modularrouters.api.matching.IItemMatcher;
+import me.desht.modularrouters.logic.filter.matchers.IItemMatcher;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.FluidUtil;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 
 /** Cross-dimensional variant of the stock fluid module, supporting tanks and bucket-style world interactions. */
 public final class FluidModule3 extends ModuleItem implements ITargetedModule, IPositionProvider, TransferModule {
-    public FluidModule3() { super(ModItems.moduleProps(), Compiled::new); }
+    public FluidModule3() { super(ModItems.defaultProps(), Compiled::new); }
     @Override public boolean isRangeLimited() { return false; }
     @Override public TintColor getItemTint() { return TintColor.WHITE; }
     @Override public boolean isFluidModule() { return true; }
@@ -73,7 +73,7 @@ public final class FluidModule3 extends ModuleItem implements ITargetedModule, I
                 && level.getBlockState(hit.getBlockPos()).getBlock() instanceof net.minecraft.world.level.block.BucketPickup ? hit : null;
     }
 
-    @Override public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context,
+    @Override public void appendHoverText(ItemStack stack, net.minecraft.world.item.net.minecraft.world.level.Level context,
                                            java.util.List<net.minecraft.network.chat.Component> lines,
                                            net.minecraft.world.item.TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
@@ -148,7 +148,7 @@ public final class FluidModule3 extends ModuleItem implements ITargetedModule, I
                                 ? RouterActivity.Outcome.UNAVAILABLE : RouterActivity.Outcome.REGULATED, 0);
                         return false;
                     }
-                    boolean pull = direction == TransferDirection.TO_ROUTER;
+                    boolean pull = direction == FluidDirection.IN;
                     moved = FluidTransfer.move(router, state, LogisticsModule.targetKey(target), null, direction,
                             pull ? handler : buffer, pull ? buffer : handler, limit, this::allows, moduleStack);
                 } else {
@@ -159,7 +159,7 @@ public final class FluidModule3 extends ModuleItem implements ITargetedModule, I
                 if (moved == 0) return false;
                 if (!SettingsStore.quarantine(state, null).blocked(now)) SettingsStore.storeQuarantine(state, null, Quarantine.CLEAR);
                 if (useTiming) SettingsStore.timingSuccess(state, now);
-                TransferPulse.sent(router, target, direction == TransferDirection.TO_ROUTER);
+                TransferPulse.sent(router, target, direction == FluidDirection.IN);
                 return true;
             } finally {
                 if (!before.equals(state)) { SettingsStore.saveState(moduleStack, state); router.setChanged(); }
@@ -167,12 +167,12 @@ public final class FluidModule3 extends ModuleItem implements ITargetedModule, I
             }
         }
 
-        private boolean allows(net.neoforged.neoforge.fluids.FluidStack stack) {
+        private boolean allows(net.minecraftforge.fluids.FluidStack stack) {
             return getFilter().testFluid(stack.getFluid());
         }
 
         // Preserve the stock start/stop threshold for the bound tank in either direction.
-        private boolean regulationAllows(IFluidHandler remote, TransferDirection direction) {
+        private boolean regulationAllows(IFluidHandler remote, FluidDirection direction) {
             int threshold = getRegulationAmount();
             if (threshold <= 0) return true;
             long amount = 0, capacity = 0;
@@ -181,7 +181,7 @@ public final class FluidModule3 extends ModuleItem implements ITargetedModule, I
                 if (!isRegulateAbsolute()) capacity += remote.getTankCapacity(tank);
             }
             long level = isRegulateAbsolute() ? amount : capacity <= 0 ? 0 : amount * 100 / capacity;
-            return direction == TransferDirection.TO_ROUTER ? level > threshold : level < threshold;
+            return direction == FluidDirection.IN ? level > threshold : level < threshold;
         }
     }
 }

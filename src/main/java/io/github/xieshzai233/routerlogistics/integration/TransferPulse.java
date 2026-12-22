@@ -5,7 +5,7 @@ import java.util.Map;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.core.ModItems;
 import me.desht.modularrouters.logic.ModuleTarget;
-import me.desht.modularrouters.logic.settings.RelativeDirection;
+import me.desht.modularrouters.item.module.ModuleItem.RelativeDirection;
 import me.desht.modularrouters.util.BeamData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

@@ -12,12 +12,12 @@ import mekanism.api.chemical.IChemicalHandler;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.BlockCapability;
-import net.neoforged.neoforge.capabilities.ItemCapability;
+import net.minecraftforge.capabilities.BlockCapability;
+import net.minecraftforge.capabilities.ItemCapability;
 
 /** The installed container is the inventory; this adapter never stores a separate chemical stack. */
 public final class ChemicalTankSlot {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("mekanism", "chemical_handler");
+    private static final ResourceLocation ID = new ResourceLocation("mekanism", "chemical_handler");
     /**
      * Mekanism owns this capability name. Creation is guarded so a mismatched registration degrades to
      * "no chemical support" instead of failing class initialisation and taking the mod down with it.
