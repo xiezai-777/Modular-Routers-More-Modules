@@ -101,15 +101,7 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
     }
     @Override protected void setupButtonVisibility() {
         super.setupButtonVisibility();
-        if (mode > 0) {
-            var regulatorTextField = children().stream().filter(me.desht.modularrouters.client.gui.widgets.textfield.IntegerTextField.class::isInstance)
-                    .map(me.desht.modularrouters.client.gui.widgets.textfield.IntegerTextField.class::cast).findFirst().orElse(null);
-            if (regulatorTextField == null) return;
-            regulatorTextField.setVisible(false);
-            for (var child : children()) if (child instanceof AbstractWidget widget
-                    && widget.getX() == regulatorTextField.getX() - 16 && widget.getY() == regulatorTextField.getY() - 2)
-                widget.visible = false;
-        }
+        if (mode > 0) RouterPanel.hideItemRegulator(this);
     }
 
     private void refreshMode() {

@@ -20,6 +20,15 @@ public final class RouterRates {
                 : idle >= 100 ? 10 : idle >= 40 ? 4 : 0);
         return synced && base > 0 ? (interval / base) * base : interval;
     }
+    /** Respect MR's eco interval while keeping synchronized routers on their original phase. */
+    public static int interval(int base, int idle, boolean synced, int hostInterval) {
+        int adaptive = interval(base, idle, synced);
+        if (adaptive >= hostInterval) return adaptive;
+        if (!synced || base <= 0) return hostInterval;
+        long aligned = ((long) hostInterval + base - 1) / base * base;
+        return (int) Math.min(Integer.MAX_VALUE, aligned);
+    }
+
     public static boolean hungry(int mode, int food, int nutrition) {
         int missing = 20 - food;
         if (missing <= 0 || nutrition <= 0) return false;

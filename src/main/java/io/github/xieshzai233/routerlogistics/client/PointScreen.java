@@ -44,6 +44,11 @@ final class PointScreen extends AbstractModuleScreen {
     private static Component tr(String key, Object... args) {
         return Component.translatable("gui.mr_more_modules.point." + key, args);
     }
+    @Override protected void setupButtonVisibility() {
+        super.setupButtonVisibility();
+        if (light) RouterPanel.hideItemRegulator(this);
+    }
+
     @Override public MouseOverHelp getMouseOverHelp() { return help == null ? super.getMouseOverHelp() : help; }
     @Override public void init() {
         getOrCreateTextFieldManager().clear();

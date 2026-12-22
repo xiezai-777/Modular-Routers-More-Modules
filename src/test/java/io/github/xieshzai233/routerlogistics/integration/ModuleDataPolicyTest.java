@@ -36,6 +36,26 @@ class ModuleDataPolicyTest {
         assertTrue(ModuleDataPolicy.hasProtectedState(legacy));
     }
 
+    @Test void tanksMustHaveNeitherStoredChemicalsNorInternalItems() {
+        var root = new CompoundTag();
+        assertTrue(ModuleDataPolicy.emptyMekStorage(root));
+        var data = new CompoundTag();
+        root.put("mekData", data);
+        data.putString("Owner", "owner");
+        for (String key : java.util.List.of("GasTanks", "InfusionTanks", "PigmentTanks", "SlurryTanks", "Items")) {
+            var entries = new ListTag();
+            data.put(key, entries);
+            assertTrue(ModuleDataPolicy.emptyMekStorage(root));
+            entries.add(new CompoundTag());
+            assertFalse(ModuleDataPolicy.emptyMekStorage(root));
+            data.putString(key, "unreadable");
+            assertFalse(ModuleDataPolicy.emptyMekStorage(root));
+            data.remove(key);
+        }
+        root.putString("mekData", "unreadable");
+        assertFalse(ModuleDataPolicy.emptyMekStorage(root));
+    }
+
     @Test void anEmptyJournalDoesNotBlockResetButUnknownFutureStateFailsClosed() {
         var emptyJournal = new CompoundTag();
         emptyJournal.put(TransferJournal.KEY, new ListTag());

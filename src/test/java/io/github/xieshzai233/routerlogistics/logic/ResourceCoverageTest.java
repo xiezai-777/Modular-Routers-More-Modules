@@ -74,6 +74,22 @@ class ResourceCoverageTest {
         }
     }
 
+    @Test void everyChemicalTankIngredientRequiresEmptyStorage() throws Exception {
+        int tanks = 0;
+        for (String id : ITEMS.keySet()) {
+            var recipe = com.google.gson.JsonParser.parseString(text("data/mr_more_modules/recipes/" + id + ".json")).getAsJsonObject();
+            var inputs = recipe.has("key") ? recipe.getAsJsonObject("key").asMap().values()
+                    : recipe.getAsJsonArray("ingredients").asList();
+            for (var input : inputs) {
+                var ingredient = input.getAsJsonObject();
+                if (!ingredient.has("item") || !"mekanism:basic_chemical_tank".equals(ingredient.get("item").getAsString())) continue;
+                assertEquals("mr_more_modules:empty_equipment", ingredient.get("type").getAsString(), id);
+                tanks++;
+            }
+        }
+        assertEquals(4, tanks);
+    }
+
     @Test void higherTiersConsumeOneModuleOfThePreviousTier() throws Exception {
         var previous = Map.of(
                 "fluid_module_mk3", "modularrouters:fluid_module_2",

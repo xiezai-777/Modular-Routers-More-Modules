@@ -40,6 +40,7 @@ public final class RouterLogisticsRecipeTypes {
             if (stack == null || !stack.is(item)) return false;
             var root = SettingsStore.root(stack);
             return !root.contains("BlockEntityTag") && !root.contains("Modules") && !root.contains("Upgrades")
+                    && ModuleDataPolicy.emptyMekStorage(root)
                     && RouterCopier.augments(stack).isEmpty() && ModuleDataPolicy.resetAllowed(stack);
         }
         @Override public boolean isSimple() { return false; }

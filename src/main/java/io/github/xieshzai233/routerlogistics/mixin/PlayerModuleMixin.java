@@ -17,6 +17,13 @@ abstract class PlayerModuleMixin {
     private void mrmm$mode(ModularRouterBlockEntity router, ItemStack stack, CallbackInfo ci) {
         mrmm$feeding = Options.food(stack);
     }
+    // MR caches the pre-respawn player in a weak reference. Feeding.tryFeed
+    // resolves the live server player by UUID on every attempt.
+    @Inject(method = "hasTarget", at = @At("HEAD"), cancellable = true)
+    private void mrmm$feedingTarget(CallbackInfoReturnable<Boolean> ci) {
+        if (mrmm$feeding != 0) ci.setReturnValue(playerId != null);
+    }
+
     @Inject(method = "execute", at = @At("HEAD"), cancellable = true)
     private void mrmm$feed(ModularRouterBlockEntity router, CallbackInfoReturnable<Boolean> ci) {
         if (mrmm$feeding != 0)

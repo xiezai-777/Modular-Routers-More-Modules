@@ -40,12 +40,12 @@ public final class RouterLogistics {
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
     public static final Supplier<MenuType<ModuleMenu>> LOGISTICS_MENU = MENUS.register("logistics_module",
-            () -> IForgeMenuType.create((id, inv, buf) -> new ModuleMenu(singleMenuType(), id, inv, buf)));
+            () -> IForgeMenuType.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(singleMenuType(), id, inv, buf))));
     public static final Supplier<MenuType<ModuleMenu>> DISTRIBUTION_MENU = MENUS.register("logistics_distribution",
-            () -> IForgeMenuType.create((id, inv, buf) -> new ModuleMenu(distributionMenuType(), id, inv, buf)));
+            () -> IForgeMenuType.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(distributionMenuType(), id, inv, buf))));
 
     public static final Supplier<MenuType<ModuleMenu>> FLUID_MENU = MENUS.register("logistics_fluid",
-            () -> IForgeMenuType.create((id, inv, buf) -> new ModuleMenu(fluidMenuType(), id, inv, buf)));
+            () -> IForgeMenuType.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(fluidMenuType(), id, inv, buf))));
 
     public static final Supplier<MenuType<ModuleMenu>> PLAYER_POWER_MENU = MENUS.register("player_power",
             () -> IForgeMenuType.create((id, inv, buf) -> new ModuleMenu(playerPowerMenuType(), id, inv, buf)));
@@ -55,7 +55,7 @@ public final class RouterLogistics {
     private static MenuType<ModuleMenu> airMenuType() { return AIR_MENU.get(); }
 
     public static final Supplier<MenuType<ModuleMenu>> SOURCE_MENU = MENUS.register("source_module",
-            () -> IForgeMenuType.create((id, inv, buf) -> AirSlots.disableFilters(new ModuleMenu(sourceMenuType(), id, inv, buf))));
+            () -> IForgeMenuType.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(sourceMenuType(), id, inv, buf))));
 
     private static MenuType<ModuleMenu> sourceMenuType() { return SOURCE_MENU.get(); }
     private static MenuType<ModuleMenu> playerPowerMenuType() { return PLAYER_POWER_MENU.get(); }

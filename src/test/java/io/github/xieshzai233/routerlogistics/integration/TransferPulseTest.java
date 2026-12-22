@@ -26,9 +26,13 @@ class TransferPulseTest {
     }
 
     @Test void outOfRangeEndpointsMustNotBeClampedToAnUnrelatedBlock() {
-        assertTrue(TransferPulse.fits(-128, 127, 0));
-        assertTrue(TransferPulse.fits(127, 0, -128));
-        for (int delta : new int[] {-129, 128, 1000, -1000}) {
+        for (int delta = -256; delta <= 256; delta++) {
+            int decoded = -(byte) (-delta);
+            assertEquals(decoded == delta, TransferPulse.fits(delta, 0, 0));
+            assertEquals(decoded == delta, TransferPulse.fits(0, delta, 0));
+            assertEquals(decoded == delta, TransferPulse.fits(0, 0, delta));
+        }
+        for (int delta : new int[] {-128, 129, 1000, -1000}) {
             assertFalse(TransferPulse.fits(delta, 0, 0));
             assertFalse(TransferPulse.fits(0, delta, 0));
             assertFalse(TransferPulse.fits(0, 0, delta));

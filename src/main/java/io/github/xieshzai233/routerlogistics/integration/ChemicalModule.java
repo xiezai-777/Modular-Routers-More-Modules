@@ -82,7 +82,7 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
             if (variant == Variant.ADJACENT) throw new IllegalArgumentException("Adjacent module has no stored targets");
         }
         @Override public boolean isRangeLimited() { return variant() != Variant.CROSS_DIMENSION; }
-        @Override public int getMaxTargets() { return variant() == Variant.DISTRIBUTION ? 8 : 1; }
+        @Override public int getMaxTargets() { return variant() == Variant.DISTRIBUTION ? ChemicalCursor.TARGETS : 1; }
         @Override public boolean canOperateInDimension(ResourceKey<Level> dimension) {
             return !ModularRouters.getDimensionBlacklist().test(dimension.location());
         }
@@ -177,7 +177,7 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
                         RouterActivity.record(router, moduleStack, RouterActivity.Outcome.TARGET, 0);
                         return false;
                     }
-                    moved = gatherOrSend(router, state, pass, tank, remote, key, limit, filter, pull);
+                    moved = gatherOrSend(router, state, pass, tank, remote, key, limit, filter, pull, -1);
                     if (moved > 0) TransferPulse.sent(router, bound, pull);
                 }
                 RouterActivity.transferred(router, moduleStack, moved);
@@ -222,15 +222,15 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
         }
 
         private int gatherOrSend(ModularRouterBlockEntity router, CompoundTag state, ChemicalBudget.Pass pass, ChemicalTankSlot tank, ChemicalTankSlot remote,
-                                 String key, int limit, Predicate<ChemicalStack<?>> filter, boolean pull) {
+                                 String key, int limit, Predicate<ChemicalStack<?>> filter, boolean pull, int inputIndex) {
             var source = pull ? remote : tank;
             var dest = pull ? tank : remote;
             var direction = pull ? FluidDirection.IN : FluidDirection.OUT;
-            for (var candidate : ChemicalTransfer.candidates(source, limit, filter,
-                    pull || !variant.equals(Variant.DISTRIBUTION) ? 0 : state.getInt("chemical_slot_cursor"))) {
+            var cursor = ChemicalCursor.key(inputIndex);
+            for (var candidate : ChemicalTransfer.candidates(source, limit, filter, state.getInt(cursor))) {
                 int moved = transfer(router, state, pass, source, dest, key, direction, candidate, limit);
                 if (moved > 0 || SettingsStore.quarantine(state, key).blocked(router.nonNullLevel().getGameTime())) {
-                    if (!pull && variant == Variant.DISTRIBUTION) state.putInt("chemical_slot_cursor", candidate.slot() + 1);
+                    state.putInt(cursor, candidate.slot() + 1);
                     return moved;
                 }
             }
@@ -248,7 +248,9 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
                 if (SettingsStore.quarantine(state, key).blocked(now)) continue;
                 var remote = ChemicalTargets.resolve(router, target, false);
                 if (remote == null) continue;
-                int moved = gatherOrSend(router, state, pass, tank, remote, key, limit, filter, pull);
+                // Pulling has a distinct source per target. Sending shares one buffer.
+                int moved = gatherOrSend(router, state, pass, tank, remote, key, limit, filter, pull,
+                        pull ? targets.indexOf(target) : -1);
                 if (moved > 0 || SettingsStore.quarantine(state, key).blocked(now)) {
                     state.putInt("cursor", StockRouting.after(targets, target));
                     if (moved > 0) TransferPulse.sent(router, target, pull);

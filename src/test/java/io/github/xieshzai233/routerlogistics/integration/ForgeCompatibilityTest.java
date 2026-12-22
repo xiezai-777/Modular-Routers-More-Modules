@@ -34,6 +34,7 @@ class ForgeCompatibilityTest {
 
     @Test void playerAndMenuMixinsTargetTheForgeSignatures() throws IOException {
         var module = read("logic/compiled/CompiledPlayerModule");
+        assertTrue(module.methods.stream().anyMatch(m -> m.name.equals("hasTarget") && m.desc.equals("()Z")));
         assertTrue(module.fields.stream().anyMatch(f -> f.name.equals("playerId") && f.desc.equals("Ljava/util/UUID;")));
         assertTrue(read("item/module/PlayerModule").methods.stream().anyMatch(m -> m.name.equals("getMenuType")));
         assertTrue(read("container/ModuleMenu").methods.stream().anyMatch(m -> m.name.equals("clicked") || m.name.equals("m_150399_")));

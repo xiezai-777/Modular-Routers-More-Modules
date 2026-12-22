@@ -1,6 +1,7 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
+import io.github.xieshzai233.routerlogistics.logic.TransferProbe;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.client.render.area.IPositionProvider;
 import me.desht.modularrouters.client.util.TintColor;
@@ -102,6 +103,10 @@ public final class PositionModules {
         }
     }
 
+    static boolean shouldRefundDrop(boolean added, boolean custom, boolean discarded) {
+        return !added && !(custom && discarded);
+    }
+
     private static final class Drop extends BaseLogic {
         private final ItemStack stack;
         private final boolean timed;
@@ -156,13 +161,19 @@ public final class PositionModules {
                         buffered.copyWithCount(count));
                 entity.setDeltaMovement(Vec3.ZERO);
                 entity.setPickUpDelay(getAugmentCount(ModItems.PICKUP_DELAY_AUGMENT) * PickupDelayAugment.TICKS_PER_AUGMENT);
+                Boolean custom = TransferProbe.read(TransferProbe.Op.DROP_ENTITY,
+                        () -> buffered.getItem().hasCustomEntity(entity.getItem()), null);
+                if (custom == null) return false;
                 var box = entity.getBoundingBox();
                 if (!level.hasChunksAt(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ)) || !level.noCollision(entity)
                         || router.getBufferItemStack() != buffered) return false;
                 var debit = router.extractBuffer(count);
                 if (debit.isEmpty()) return false;
                 entity.setItem(debit.copy());
-                if (!level.addFreshEntity(entity)) {
+                // Forge discards the original and queues the replacement when a custom
+                // entity takes over. Only a rejected drop still belonging to us can be returned.
+                boolean added = level.addFreshEntity(entity);
+                if (shouldRefundDrop(added, custom, entity.isRemoved())) {
                     var rest = router.insertBuffer(debit);
                     if (!rest.isEmpty()) {
                         // Keep a refused drop on the module instead of discarding it on a reentrant slot change.

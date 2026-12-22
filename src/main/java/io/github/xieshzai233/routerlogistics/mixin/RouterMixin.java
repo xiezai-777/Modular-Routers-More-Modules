@@ -73,7 +73,7 @@ abstract class RouterMixin implements AdaptiveStatus.Metrics, RouterActivity.Hos
         mrmm$power = power;
         mrmm$energy = energy;
         mrmm$idle = Math.min(655340, mrmm$idle + 1);
-        mrmm$rate = RouterRates.interval(tickRate, mrmm$idle, tunedSyncValue >= 0);
+        mrmm$rate = RouterRates.interval(tickRate, mrmm$idle, tunedSyncValue >= 0, router.getTickRate());
         // If woken mid-period, resume on the next synchronized phase, not the wake tick.
         if (tunedSyncValue >= 0 && counter > mrmm$rate && counter % tickRate != 0)
             counter %= tickRate;

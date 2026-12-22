@@ -59,6 +59,11 @@ final class ChemicalDirectionScreen extends AbstractModuleScreen {
         return tag;
     }
 
+    @Override protected void setupButtonVisibility() {
+        super.setupButtonVisibility();
+        RouterPanel.hideItemRegulator(this);
+    }
+
     @Override protected void renderBg(GuiGraphics graphics, float partial, int mx, int my) {
         super.renderBg(graphics, partial, mx, my);
         TransferDirectionIcons.renderRouter(graphics, leftPos, topPos);

@@ -56,6 +56,7 @@ public final class ManagedLight extends Block {
         final RouterRedstoneBehaviour control;
         final int brightness;
         boolean selected;
+        final LightBudget.Tick payment = new LightBudget.Tick();
         final Set<BlockPos> lit = new HashSet<>();
         Source(ItemStack stack, List<ModuleTarget> targets) {
             this.stack = stack;
@@ -95,7 +96,15 @@ public final class ManagedLight extends Block {
     static boolean select(ModularRouterBlockEntity router, ItemStack stack) {
         var sources = SOURCES.get(router);
         if (sources != null) for (var s : sources) if (s.stack == stack) {
+            if (!(router.getLevel() instanceof ServerLevel level)) return false;
             s.selected = true;
+            // MR reads the result immediately for termination and active state.
+            // The router already checked both redstone modes for this pass.
+            if (router.isRemoved() || s.brightness == 0 || router.getUpgradeCount(ModItems.ENERGY_UPGRADE.get()) == 0) {
+                release(level, s);
+                return false;
+            }
+            update(router, level, s);
             return !s.lit.isEmpty();
         }
         return false;
@@ -109,38 +118,43 @@ public final class ManagedLight extends Block {
         boolean powered = router.getRedstonePower() > 0;
         boolean enabled = !router.isRemoved() && router.getUpgradeCount(ModItems.ENERGY_UPGRADE.get()) > 0
                 && router.getRedstoneBehaviour().shouldRun(powered, pulse);
-        var energy = router.getEnergyStorage();
         for (var s : List.copyOf(sources)) {
             if (!s.selected || !enabled || s.brightness == 0 || !s.control.shouldRun(powered, pulse)) {
                 release(level, s);
                 continue;
             }
-            for (BlockPos pos : s.positions) {
-                if (s.stack.isEmpty() || router.isRemoved() || !level.isLoaded(pos) || !level.getWorldBorder().isWithinBounds(pos)
-                        || !level.mayInteract(router.getFakePlayer(), pos) || energy.extractEnergy(COST, true) != COST) {
-                    unclaim(level, s, pos);
-                    continue;
-                }
-                var state = level.getBlockState(pos);
-                if (!state.is(BLOCK.get())) {
-                    if (!state.isAir() || !place(level, router, pos, s.brightness)) {
-                        unclaim(level, s, pos);
-                        continue;
-                    }
-                }
-                if (energy.extractEnergy(COST, false) != COST) {
-                    unclaim(level, s, pos);
-                    refresh(level, pos);
-                    continue;
-                }
-                var current = level.getBlockState(pos);
-                if (!current.is(BLOCK.get())) { unclaim(level, s, pos); continue; }
-                var owners = OWNERS.computeIfAbsent(level, k -> new HashMap<>())
-                        .computeIfAbsent(pos, k -> new IdentityHashMap<>());
-                owners.put(s, level.getGameTime());
-                s.lit.add(pos);
-                if (current.getValue(LIGHT) < s.brightness) refresh(level, pos);
+            update(router, level, s);
+        }
+    }
+
+    private static void update(ModularRouterBlockEntity router, ServerLevel level, Source s) {
+        if (!s.payment.begin(level.getGameTime())) return;
+        var energy = router.getEnergyStorage();
+        for (BlockPos pos : s.positions) {
+            if (s.stack.isEmpty() || router.isRemoved() || !level.isLoaded(pos) || !level.getWorldBorder().isWithinBounds(pos)
+                    || !level.mayInteract(router.getFakePlayer(), pos) || energy.extractEnergy(COST, true) != COST) {
+                unclaim(level, s, pos);
+                continue;
             }
+            var state = level.getBlockState(pos);
+            if (!state.is(BLOCK.get())) {
+                if (!state.isAir() || !place(level, router, pos, s.brightness)) {
+                    unclaim(level, s, pos);
+                    continue;
+                }
+            }
+            if (energy.extractEnergy(COST, false) != COST) {
+                unclaim(level, s, pos);
+                refresh(level, pos);
+                continue;
+            }
+            var current = level.getBlockState(pos);
+            if (!current.is(BLOCK.get())) { unclaim(level, s, pos); continue; }
+            var owners = OWNERS.computeIfAbsent(level, k -> new HashMap<>())
+                    .computeIfAbsent(pos, k -> new IdentityHashMap<>());
+            owners.put(s, level.getGameTime());
+            s.lit.add(pos);
+            if (current.getValue(LIGHT) < s.brightness) refresh(level, pos);
         }
     }
 

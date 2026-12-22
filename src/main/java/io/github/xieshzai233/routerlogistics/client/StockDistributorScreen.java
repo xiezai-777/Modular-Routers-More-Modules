@@ -37,6 +37,11 @@ class StockDistributorScreen extends DistributorModuleScreen {
         TransferDirectionIcons.addHelp(this, true, "gui.mr_more_modules.transfer.target");
     }
 
+    @Override protected void setupButtonVisibility() {
+        super.setupButtonVisibility();
+        RouterPanel.hideItemRegulator(this);
+    }
+
     @Override protected void renderBg(GuiGraphics graphics, float partial, int mx, int my) {
         super.renderBg(graphics, partial, mx, my);
         // Modular Routers renders the left-hand router itself on this screen.

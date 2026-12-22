@@ -78,6 +78,15 @@ class PressureAndRateTest {
             assertTrue(rate <= RouterRates.interval(base, idle, false));
         }
     }
+    @Test void adaptiveRespectsHostEcoIntervalAndSyncPhase() {
+        assertEquals(100, RouterRates.interval(20, 3600, false, 100));
+        assertEquals(100, RouterRates.interval(20, 0, true, 100));
+        assertEquals(108, RouterRates.interval(12, 3600, true, 100));
+        assertEquals(80, RouterRates.interval(2, 3600, false, 20));
+        assertEquals(12, RouterRates.interval(12, 0, true, 12));
+        assertEquals(Integer.MAX_VALUE, RouterRates.interval(12, 0, true, Integer.MAX_VALUE));
+    }
+
     @Test void feedingThresholdsHandleOddNutritionAndFullHunger() {
         assertFalse(RouterRates.hungry(0, 0, 5));
         assertFalse(RouterRates.hungry(1, 20, 5));

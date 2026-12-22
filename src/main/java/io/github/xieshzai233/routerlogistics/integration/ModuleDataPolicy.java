@@ -7,6 +7,18 @@ import net.minecraft.world.item.ItemStack;
 final class ModuleDataPolicy {
     private ModuleDataPolicy() {}
 
+    // Mekanism 10.4 writes only occupied tank and inventory slots to these lists.
+    // Check stored data even if a chemical can no longer be resolved in the registry.
+    static boolean emptyMekStorage(CompoundTag root) {
+        if (!root.contains("mekData")) return true;
+        if (!(root.get("mekData") instanceof CompoundTag data)) return false;
+        for (String key : java.util.List.of("GasTanks", "InfusionTanks", "PigmentTanks", "SlurryTanks", "Items")) {
+            if (data.contains(key) && (!(data.get(key) instanceof net.minecraft.nbt.ListTag list) || !list.isEmpty()))
+                return false;
+        }
+        return true;
+    }
+
     static boolean resetAllowed(ItemStack stack) {
         if (!(stack.getItem() instanceof TransferModule)) return true;
         var root = SettingsStore.root(stack);
@@ -33,7 +45,7 @@ final class ModuleDataPolicy {
         // saved by older versions can still be reset. Pause markers and any other unknown keys fail closed.
         for (String key : state.getAllKeys()) {
             if (!key.equals(TransferJournal.KEY) && !key.equals(TransferJournal.ARCHIVE)
-                    && !key.equals("cursor") && !key.equals("fair_cursor") && !key.equals("chemical_slot_cursor")
+                    && !key.equals("cursor") && !key.equals("fair_cursor") && !ChemicalCursor.isCursor(key)
                     && !key.equals("fairness_signature") && !key.equals("allocation_fairness") && !key.equals("timing_cooldown_until")
                     && !key.equals("timing_first_attempt") && !key.equals("timing_last_success") && !key.equals("timing_cooldown") && !key.equals("revision") && !key.equals("pending")
                     && !key.equals("remaining_ticks") && !key.startsWith("quarantine_")) return true;

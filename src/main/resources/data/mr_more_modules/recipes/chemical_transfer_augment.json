@@ -12,6 +12,7 @@
       "item": "mr_more_modules:chemical_module_mk1"
     },
     {
+      "type": "mr_more_modules:empty_equipment",
       "item": "mekanism:basic_chemical_tank"
     },
     {

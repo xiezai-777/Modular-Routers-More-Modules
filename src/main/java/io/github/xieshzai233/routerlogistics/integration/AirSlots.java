@@ -6,10 +6,14 @@ import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.container.handler.AugmentHandler;
 import me.desht.modularrouters.core.ModItems;
 import me.desht.modularrouters.item.augment.AugmentItem;
+import me.desht.modularrouters.item.augment.FilterRoundRobinAugment;
+import me.desht.modularrouters.item.augment.RegulatorAugment;
+import me.desht.modularrouters.item.augment.StackAugment;
 import me.desht.modularrouters.item.module.IRangedModule;
 import me.desht.modularrouters.item.module.ModuleItem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
@@ -30,8 +34,9 @@ public final class AirSlots {
         if (!(event.getContainer() instanceof ModuleMenu menu)) return;
         if (menu.getType() == RouterLogistics.FEED_MENU.get())
             playerFilters(menu, Options.food(menu.getLocator().getModuleStack(event.getEntity())) != 0);
-        else if (menu.getType() == RouterLogistics.SOURCE_MENU.get()) disableFilters(menu);
-        else if (menu.getType() == RouterLogistics.AIR_MENU.get() || menu.getType() == RouterLogistics.LIGHT_MENU.get())
+        else if (menu.getType() == RouterLogistics.SOURCE_MENU.get() || menu.getType() == RouterLogistics.AIR_MENU.get()
+                || menu.getType() == RouterLogistics.LIGHT_MENU.get() || menu.getType() == RouterLogistics.FLUID_MENU.get()
+                || menu.getType() == RouterLogistics.LOGISTICS_MENU.get() || menu.getType() == RouterLogistics.DISTRIBUTION_MENU.get())
             configure(menu);
     }
 
@@ -70,7 +75,8 @@ public final class AirSlots {
     }
 
     public static ModuleMenu configure(ModuleMenu menu) {
-        disableFilters(menu);
+        if (menu.getType() == RouterLogistics.AIR_MENU.get() || menu.getType() == RouterLogistics.LIGHT_MENU.get()
+                || menu.getType() == RouterLogistics.SOURCE_MENU.get()) disableFilters(menu);
         for (int i = ModuleMenu.AUGMENT_START; i < ModuleMenu.AUGMENT_START + AugmentItem.SLOTS; i++) {
             Slot old = menu.getSlot(i);
             Slot replacement;
@@ -93,7 +99,18 @@ public final class AirSlots {
         return menu;
     }
 
+    // Non-air logistics modules rely on MR's handler for all other augments.
+    // Restrict the exact stock types so third-party augments keep their own rules.
+    static boolean allowedTargeted(Class<? extends TargetedItem> module, Class<? extends Item> augment) {
+        if (augment == RegulatorAugment.class) return module == FluidModule3.class;
+        if (augment == StackAugment.class) return ChemicalModuleOptions.class.isAssignableFrom(module);
+        return augment != FilterRoundRobinAugment.class;
+    }
+
     static boolean allowed(ModuleItem module, ItemStack stack) {
+        if (module instanceof TargetedItem targeted && !(module instanceof Host))
+            return allowedTargeted(targeted.getClass(), stack.getItem().getClass());
+        if (!(module instanceof Host || module instanceof PositionModules.Light)) return true;
         return stack.is(ModItems.REDSTONE_AUGMENT.get())
                 || module instanceof Host && (stack.is(RouterLogistics.TIMING_AUGMENT.get()) || stack.is(ModItems.REGULATOR_AUGMENT.get()))
                 || module instanceof IRangedModule && (stack.is(ModItems.RANGE_UP_AUGMENT.get())

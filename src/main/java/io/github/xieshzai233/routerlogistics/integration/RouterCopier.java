@@ -146,7 +146,7 @@ public final class RouterCopier extends Item {
         if (list.size() > AugmentItem.SLOTS) return false;
         for (var a : list) if (!a.isEmpty() && (!(a.getItem() instanceof AugmentItem aug)
                 || !found.add(aug) || a.getCount() > aug.getMaxAugments(module)
-                || (module instanceof AirSlots.Host || module instanceof PositionModules.Light) && !AirSlots.allowed(module, a))) return false;
+                || !AirSlots.allowed(module, a))) return false;
         return true;
     }
 
@@ -306,7 +306,12 @@ public final class RouterCopier extends Item {
                 for (int i = 0; i < SLOTS; i++) {
                     if (!result[i].isEmpty() && !wanted.get(i).isEmpty() && result[i].is(wanted.get(i).getItem()))
                         available = true;
-                    if (result[i].isEmpty() && !pool.get(i).isEmpty()) {
+                    // A relocated upgrade may have left excess units in its original
+                    // slot. Leave them in the pool for stow() instead of making a duplicate.
+                    var leftover = pool.get(i);
+                    if (i >= MODULES && !leftover.isEmpty() && CopierOrder.upgradeAllocated(
+                            leftover.getItem(), MODULES, SLOTS, j -> result[j].getItem())) continue;
+                    if (result[i].isEmpty() && !leftover.isEmpty()) {
                         result[i] = pool.get(i);
                         pool.set(i, ItemStack.EMPTY);
                     }

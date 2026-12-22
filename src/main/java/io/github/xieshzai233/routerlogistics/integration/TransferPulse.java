@@ -24,11 +24,13 @@ final class TransferPulse {
         return true;
     }
 
-    // MR's beam packet stores each relative coordinate in one signed byte.
+    // The caller passes destination minus origin. MR writes the opposite sign as a byte.
     static boolean fits(int x, int y, int z) {
-        return x >= Byte.MIN_VALUE && x <= Byte.MAX_VALUE
-                && y >= Byte.MIN_VALUE && y <= Byte.MAX_VALUE
-                && z >= Byte.MIN_VALUE && z <= Byte.MAX_VALUE;
+        return encodable(x) && encodable(y) && encodable(z);
+    }
+
+    private static boolean encodable(int delta) {
+        return delta >= -Byte.MAX_VALUE && delta <= -Byte.MIN_VALUE;
     }
 
     static void sent(ModularRouterBlockEntity router, ModuleTarget target, boolean inbound) {

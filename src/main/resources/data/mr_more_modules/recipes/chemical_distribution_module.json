@@ -15,6 +15,7 @@
       "item": "minecraft:hopper"
     },
     {
+      "type": "mr_more_modules:empty_equipment",
       "item": "mekanism:basic_chemical_tank"
     },
     {

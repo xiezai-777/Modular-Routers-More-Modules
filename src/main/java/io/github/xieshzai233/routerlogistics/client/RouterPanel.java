@@ -1,10 +1,13 @@
 package io.github.xieshzai233.routerlogistics.client;
 
+import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
+import me.desht.modularrouters.client.gui.widgets.textfield.IntegerTextField;
 import me.desht.modularrouters.client.util.TintColor;
 import me.desht.modularrouters.config.ConfigHolder;
 import me.desht.modularrouters.util.MiscUtil;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -16,6 +19,21 @@ final class RouterPanel {
     private static final ResourceLocation ROUTER = MiscUtil.RL("textures/gui/router.png");
 
     private RouterPanel() {}
+
+    // Old saves may still have a regulator installed. Keep its slot accessible
+    // for removal while hiding the stock item-count field and its help button.
+    static void hideItemRegulator(AbstractModuleScreen screen) {
+        for (var child : screen.children()) {
+            if (!(child instanceof IntegerTextField field)) continue;
+            field.setVisible(false);
+            for (var widget : screen.children()) {
+                if (widget instanceof AbstractWidget button
+                        && button.getX() == field.getX() - 16 && button.getY() == field.getY() - 2)
+                    button.visible = false;
+            }
+            return;
+        }
+    }
 
     static TintColor tint(TintColor item) {
         if (!ConfigHolder.client.misc.moduleGuiBackgroundTint.get()) return TintColor.WHITE;

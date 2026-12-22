@@ -2,7 +2,6 @@ package io.github.xieshzai233.routerlogistics.client;
 
 import me.desht.modularrouters.client.gui.widgets.textfield.TextFieldWidgetMR;
 import me.desht.modularrouters.core.ModItems;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import io.github.xieshzai233.routerlogistics.integration.Options;
 import io.github.xieshzai233.routerlogistics.integration.Network;
@@ -84,14 +83,6 @@ final class AirModuleScreen extends TankTransferScreen {
 
     @Override protected void setupButtonVisibility() {
         super.setupButtonVisibility();
-        var regulatorTextField = children().stream().filter(me.desht.modularrouters.client.gui.widgets.textfield.IntegerTextField.class::isInstance)
-                .map(me.desht.modularrouters.client.gui.widgets.textfield.IntegerTextField.class::cast).findFirst().orElse(null);
-        if (regulatorTextField == null) return;
-        regulatorTextField.setVisible(false);
-        // The stock item-count tooltip sits 16 px to the left of the hidden regulator field.
-        for (var child : children()) if (child instanceof AbstractWidget widget
-                && widget.getX() == regulatorTextField.getX() - 16 && widget.getY() == regulatorTextField.getY() - 2)
-            widget.visible = false;
         if (pressure != null) pressure.setVisible(new me.desht.modularrouters.item.augment.AugmentItem.AugmentCounter(moduleItemStack).getAugmentCount(ModItems.REGULATOR_AUGMENT.get()) > 0);
     }
 

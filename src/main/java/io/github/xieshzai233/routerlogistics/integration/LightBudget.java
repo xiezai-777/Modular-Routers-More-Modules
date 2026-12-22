@@ -9,6 +9,17 @@ final class LightBudget {
     static final int POINTS = 16;
     private LightBudget() {}
 
+    // Module execution and end-of-tick maintenance can run in either order.
+    static final class Tick {
+        private long last = Long.MIN_VALUE;
+
+        boolean begin(long now) {
+            if (last == now) return false;
+            last = now;
+            return true;
+        }
+    }
+
     // Leave one tick for another router which ticks later in the same level.
     static boolean expired(long last, long now) {
         return last < now - 1 || last > now;

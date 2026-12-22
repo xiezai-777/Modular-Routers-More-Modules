@@ -13,7 +13,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
 
-/** Retains the original data-driven ingredients and result; guards only the module input. */
+/** Preserve data-driven ingredient checks, including the empty tank, when converting a module. */
 public record ChemicalTierRecipe(ShapelessRecipe recipe) implements CraftingRecipe {
     @Override public ResourceLocation getId() { return recipe.getId(); }
     private boolean safeInput(CraftingContainer input) {
@@ -33,7 +33,9 @@ public record ChemicalTierRecipe(ShapelessRecipe recipe) implements CraftingReci
     }
 
     @Override public ItemStack assemble(CraftingContainer input, RegistryAccess registries) {
-        return safeInput(input) ? recipe.assemble(input, registries) : ItemStack.EMPTY;
+        // ShapelessRecipe does not consult the level. Recheck the ingredients in case
+        // the input tank changed after the recipe was matched.
+        return matches(input, null) ? recipe.assemble(input, registries) : ItemStack.EMPTY;
     }
 
     @Override public CraftingBookCategory category() { return recipe.category(); }

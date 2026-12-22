@@ -94,6 +94,11 @@ class TankTransferScreen extends AbstractModuleScreen {
                 .append(Component.translatable(prefix + "hint", rate));
     }
 
+    @Override protected void setupButtonVisibility() {
+        super.setupButtonVisibility();
+        RouterPanel.hideItemRegulator(this);
+    }
+
     @Override protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
         super.renderBg(graphics, partialTicks, mouseX, mouseY);
         graphics.blit(RouterPanel.MODULE, leftPos + 8, topPos + 17, 204, 0, 52, 52);
