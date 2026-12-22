@@ -3,7 +3,6 @@ package io.github.xieshzai233.routerlogistics.integration;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 import me.desht.modularrouters.block.ModularRouterBlock;
@@ -29,7 +28,8 @@ class JadePluginTest {
     private IBlockComponentProvider display;
 
     private static <T> T stub(Class<T> type, InvocationHandler handler) {
-        return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, handler));
+        // JDK proxies initialize Block through Jade 11 registration signatures before game bootstrap.
+        return org.mockito.Mockito.mock(type, call -> handler.invoke(call.getMock(), call.getMethod(), call.getArguments()));
     }
 
     private final BlockAccessor accessor = stub(BlockAccessor.class, (proxy, method, args) -> switch (method.getName()) {
