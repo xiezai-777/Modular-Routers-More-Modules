@@ -42,7 +42,7 @@ public final class LogisticsModule extends TargetedItem implements TransferModul
         var level = context.getLevel();
         var pos = context.getClickedPos();
         return level.isLoaded(pos) && TransferProbe.read(TransferProbe.Op.FLUID_BINDING, () ->
-                level.getCapability(Capabilities.FluidHandler.BLOCK, pos, context.getClickedFace()) != null, false);
+                net.minecraftforge.fluids.FluidUtil.getFluidHandler(level, pos, context.getClickedFace()).isPresent(), false);
     }
 
     @Override public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level context, List<Component> lines, TooltipFlag flag) {

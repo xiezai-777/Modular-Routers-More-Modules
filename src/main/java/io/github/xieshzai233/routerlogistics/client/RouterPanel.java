@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Reuse the host's router frame, buffer slot and inventory directly, including resource pack changes. */
 final class RouterPanel {
+    static final ResourceLocation MODULE = MiscUtil.RL("textures/gui/module.png");
     static final int WIDTH = 176;
     static final int TEXT = 0xff404040;
     private static final ResourceLocation ROUTER = MiscUtil.RL("textures/gui/router.png");

@@ -1,13 +1,11 @@
 package io.github.xieshzai233.routerlogistics.client;
 
-import com.hollingsworth.arsnouveau.common.items.data.BlockFillContents;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
-import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.AirTransfer;
 import io.github.xieshzai233.routerlogistics.integration.TankRouting;
 import me.desht.modularrouters.client.gui.MouseOverHelp;
-import me.desht.modularrouters.client.gui.module.ModuleScreen;
+import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
 import me.desht.modularrouters.item.module.IRangedModule;
 import me.desht.modularrouters.client.gui.widgets.button.TexturedToggleButton;
 import me.desht.modularrouters.client.util.XYPoint;
@@ -19,7 +17,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /** Preserve the native target/augment and inventory layout, adding the Source or air direction control. */
-class TankTransferScreen extends ModuleScreen {
+class TankTransferScreen extends AbstractModuleScreen {
+    protected final net.minecraft.world.item.ItemStack moduleItemStack;
     private FluidDirection direction;
     private final ItemStack preview;
     private final String prefix;
@@ -30,11 +29,12 @@ class TankTransferScreen extends ModuleScreen {
 
     TankTransferScreen(ModuleMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
+        moduleItemStack = menu.getLocator().getModuleStack(inventory.player);
         direction = TankRouting.direction(moduleItemStack);
         air = menu.getType() == RouterLogistics.AIR_MENU.get();
         prefix = air ? "gui.mr_more_modules.air." : "gui.mr_more_modules.source.";
         rate = air ? AirTransfer.PER_RUN : TankRouting.PER_RUN;
-        preview = air ? AirModuleScreen.icon(moduleItemStack.getItem() instanceof IRangedModule
+        preview = air ? AirModuleScreen.icon(io.github.xieshzai233.routerlogistics.integration.AirSlots.ranged(moduleItemStack)
                 ? "air_canister" : "reinforced_air_canister") : SourceJarPreview.create();
     }
 
@@ -63,11 +63,11 @@ class TankTransferScreen extends ModuleScreen {
             help.addHelpRegion(leftPos + 77, topPos + 74, leftPos + 113, topPos + 110, "modularrouters.guiText.popup.augments");
         }
         TransferDirectionIcons.addHelp(this, false,
-                Component.translatable(prefix + "hint", rate));
+                prefix + "direction_help");
         addRenderableWidget(new TexturedToggleButton(leftPos + TransferDirectionIcons.BUTTON_X,
                 topPos + TransferDirectionIcons.BUTTON_Y, 16, 16, direction == FluidDirection.IN, this::sendToServer) {
-            {
-                setTooltips(directionTooltip("output"), directionTooltip("input"));
+            @Override public java.util.List<Component> getTooltipLines() {
+                return java.util.List.of(directionTooltip(isToggled() ? "input" : "output"));
             }
 
             @Override protected XYPoint getTextureXY() { return new XYPoint(isToggled() ? 160 : 176, 16); }
@@ -75,7 +75,7 @@ class TankTransferScreen extends ModuleScreen {
             @Override public void toggle() {
                 super.toggle();
                 direction = isToggled() ? FluidDirection.IN : FluidDirection.OUT;
-                moduleItemStack.set(ModDataComponents.FLUID_SETTINGS.get(), TankRouting.settings(direction));
+                me.desht.modularrouters.util.ModuleHelper.validateNBTForWriting(moduleItemStack).putByte("FluidDir", (byte) direction.ordinal());
             }
         });
     }
@@ -96,7 +96,7 @@ class TankTransferScreen extends ModuleScreen {
 
     @Override protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
         super.renderBg(graphics, partialTicks, mouseX, mouseY);
-        graphics.blit(GUI_TEXTURE, leftPos + 8, topPos + 17, 204, 0, 52, 52);
+        graphics.blit(RouterPanel.MODULE, leftPos + 8, topPos + 17, 204, 0, 52, 52);
         TransferDirectionIcons.renderRouter(graphics, leftPos, topPos);
         TransferDirectionIcons.renderTarget(graphics, leftPos, topPos, preview);
     }
@@ -106,13 +106,14 @@ class TankTransferScreen extends ModuleScreen {
         private static ItemStack create() {
             var stack = new ItemStack(BlockRegistry.SOURCE_JAR.get());
             // A detached display stack selects the half-full baked model; no inventory or tank is modified.
-            stack.set(DataComponentRegistry.BLOCK_FILL_CONTENTS, new BlockFillContents(5_000));
+            stack.getOrCreateTagElement("BlockEntityTag").putInt("source", 5000);
             return stack;
         }
     }
 
-    @Override protected void buildComponentPatch(DataComponentPatch.Builder builder) {
-        super.buildComponentPatch(builder);
-        builder.set(ModDataComponents.FLUID_SETTINGS.get(), TankRouting.settings(direction));
+    @Override protected net.minecraft.nbt.CompoundTag buildMessageData() {
+        var tag = super.buildMessageData();
+        tag.putByte("FluidDir", (byte) direction.ordinal());
+        return tag;
     }
 }

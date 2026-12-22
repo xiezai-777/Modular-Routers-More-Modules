@@ -33,7 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.common.extensions.IMenuTypeExtension;
+import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.registries.DeferredRegister;
 import org.slf4j.Logger;
 
@@ -46,22 +46,22 @@ public final class RouterLogistics {
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
     public static final Supplier<MenuType<ModuleMenu>> LOGISTICS_MENU = MENUS.register("logistics_module",
-            () -> IMenuTypeExtension.create((id, inv, buf) -> new ModuleMenu(singleMenuType(), id, inv, buf)));
+            () -> IForgeMenuType.create((id, inv, buf) -> new ModuleMenu(singleMenuType(), id, inv, buf)));
     public static final Supplier<MenuType<ModuleMenu>> DISTRIBUTION_MENU = MENUS.register("logistics_distribution",
-            () -> IMenuTypeExtension.create((id, inv, buf) -> new ModuleMenu(distributionMenuType(), id, inv, buf)));
+            () -> IForgeMenuType.create((id, inv, buf) -> new ModuleMenu(distributionMenuType(), id, inv, buf)));
 
     public static final Supplier<MenuType<ModuleMenu>> FLUID_MENU = MENUS.register("logistics_fluid",
-            () -> IMenuTypeExtension.create((id, inv, buf) -> new ModuleMenu(fluidMenuType(), id, inv, buf)));
+            () -> IForgeMenuType.create((id, inv, buf) -> new ModuleMenu(fluidMenuType(), id, inv, buf)));
 
     public static final Supplier<MenuType<ModuleMenu>> PLAYER_POWER_MENU = MENUS.register("player_power",
-            () -> IMenuTypeExtension.create((id, inv, buf) -> new ModuleMenu(playerPowerMenuType(), id, inv, buf)));
+            () -> IForgeMenuType.create((id, inv, buf) -> new ModuleMenu(playerPowerMenuType(), id, inv, buf)));
 
     public static final Supplier<MenuType<ModuleMenu>> AIR_MENU = MENUS.register("air_module",
-            () -> IMenuTypeExtension.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(airMenuType(), id, inv, buf))));
+            () -> IForgeMenuType.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(airMenuType(), id, inv, buf))));
     private static MenuType<ModuleMenu> airMenuType() { return AIR_MENU.get(); }
 
     public static final Supplier<MenuType<ModuleMenu>> SOURCE_MENU = MENUS.register("source_module",
-            () -> IMenuTypeExtension.create((id, inv, buf) -> AirSlots.disableFilters(new ModuleMenu(sourceMenuType(), id, inv, buf))));
+            () -> IForgeMenuType.create((id, inv, buf) -> AirSlots.disableFilters(new ModuleMenu(sourceMenuType(), id, inv, buf))));
 
     private static MenuType<ModuleMenu> sourceMenuType() { return SOURCE_MENU.get(); }
     private static MenuType<ModuleMenu> playerPowerMenuType() { return PLAYER_POWER_MENU.get(); }
@@ -70,9 +70,12 @@ public final class RouterLogistics {
     private static MenuType<ModuleMenu> distributionMenuType() { return DISTRIBUTION_MENU.get(); }
 
     public static final Supplier<MenuType<ModuleMenu>> PRECISION_MENU = MENUS.register("precision",
-            () -> IMenuTypeExtension.create((id, inv, buf) -> new ModuleMenu(precisionMenu(), id, inv, buf)));
+            () -> IForgeMenuType.create((id, inv, buf) -> new ModuleMenu(precisionMenu(), id, inv, buf)));
     public static final Supplier<MenuType<ModuleMenu>> LIGHT_MENU = MENUS.register("light",
-            () -> IMenuTypeExtension.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(lightMenu(), id, inv, buf))));
+            () -> IForgeMenuType.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(lightMenu(), id, inv, buf))));
+    public static final Supplier<MenuType<ModuleMenu>> FEED_MENU = MENUS.register("player_feed",
+            () -> IForgeMenuType.create((id, inv, buf) -> new ModuleMenu(feedMenu(), id, inv, buf)));
+    private static MenuType<ModuleMenu> feedMenu() { return FEED_MENU.get(); }
     private static MenuType<ModuleMenu> precisionMenu() { return PRECISION_MENU.get(); }
     private static MenuType<ModuleMenu> lightMenu() { return LIGHT_MENU.get(); }
 

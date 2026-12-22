@@ -57,10 +57,10 @@ public final class JadeIntegration implements IWailaPlugin {
             int alerts = data.getInt("alerts");
             if (alerts > 0) line.append(text("alerts", alerts).withStyle(ChatFormatting.GOLD));
             tooltip.add(line);
-            if (data.getInt("capacity") > 0 && tooltip.get(JadeIds.UNIVERSAL_ENERGY_STORAGE).isEmpty()) {
+            if (data.getInt("capacity") > 0 && tooltip.get(snownee.jade.api.Identifiers.UNIVERSAL_ENERGY_STORAGE).isEmpty()) {
                 tooltip.add(text("energy_bar", data.getInt("fe"), data.getInt("capacity")));
             }
-            if (tooltip.get(JadeIds.UNIVERSAL_ITEM_STORAGE).isEmpty()) {
+            if (tooltip.get(snownee.jade.api.Identifiers.UNIVERSAL_ITEM_STORAGE).isEmpty()) {
                 tooltip.add(data.contains("buffer") ? text("buffer", Component.translatable(data.getString("buffer")), data.getInt("count"))
                         : text("empty").withStyle(ChatFormatting.GRAY));
             }

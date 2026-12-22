@@ -27,9 +27,9 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.CommonHooks;
+import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.util.BlockSnapshot;
-import net.minecraftforge.event.EventHooks;
+import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.FluidUtil;
@@ -72,14 +72,14 @@ final class WorldFluidTransfer {
         return new Plan(request, port(() -> {
             if (!loaded(level, pos) || level.getBlockState(pos) != expected) return FluidStack.EMPTY;
             var breakEvent = new net.minecraftforge.event.level.BlockEvent.BreakEvent(level, pos, expected, actor);
-            if (net.minecraftforge.common.NeoForge.EVENT_BUS.post(breakEvent).isCanceled()
+            if (net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(breakEvent)
                     || !loaded(level, pos) || level.getBlockState(pos) != expected) return FluidStack.EMPTY;
-            var picked = pickup.pickupBlock(actor, level, pos, expected);
+            var picked = pickup.pickupBlock(level, pos, expected);
             if (!loaded(level, pos)) throw new IllegalStateException("Pickup target became unavailable");
             var after = level.getFluidState(pos);
             if (picked.isEmpty() && level.getBlockState(pos) == expected) return FluidStack.EMPTY;
             var actual = FluidUtil.getFluidContained(picked).orElse(FluidStack.EMPTY);
-            if (actual.getAmount() != BUCKET || !FluidStack.isSameFluidSameComponents(request, actual)
+            if (actual.getAmount() != BUCKET || !request.isFluidEqual(actual)
                     || after.isSource() && after.getType() == request.getFluid()) {
                 throw new IllegalStateException("World pickup did not confirm one matching bucket");
             }
@@ -94,8 +94,7 @@ final class WorldFluidTransfer {
         if (!loaded(level, pos)) return null;
         var actor = actor(router, level, pos);
         var request = FluidTransfer.sample(buffer, BUCKET, filter, offered -> {
-            if (offered.getAmount() != BUCKET || !FluidStack.isSameFluidSameComponents(offered,
-                    new FluidStack(offered.getFluid(), BUCKET))) return 0;
+            if (offered.getAmount() != BUCKET || !offered.isFluidEqual(new FluidStack(offered.getFluid(), BUCKET))) return 0;
             return placement(router, level, target, actor, offered.getFluid(), force) == null ? 0 : BUCKET;
         });
         if (request.isEmpty()) return null;
@@ -125,7 +124,7 @@ final class WorldFluidTransfer {
         if (!loaded(level, pos) || level == router.getLevel() && pos.equals(router.getBlockPos())) return null;
         var expected = level.getBlockState(pos);
         if (expected.getBlock() instanceof LiquidBlockContainer container
-                && container.canPlaceLiquid(actor, level, pos, expected, fluid)) return new Placement(pos, expected, true);
+                && container.canPlaceLiquid(level, pos, expected, fluid)) return new Placement(pos, expected, true);
         if (expected.isAir() || force && !expected.hasBlockEntity() && !expected.isSolid()
                 && expected.canBeReplaced(fluid) && !expected.getFluidState().isSource()) {
             return new Placement(pos, expected, false);
@@ -157,10 +156,11 @@ final class WorldFluidTransfer {
         }
         var placed = level.getFluidState(pos);
         boolean confirmed = written && placed.isSource() && placed.getType() == source.getType() && !snapshots.isEmpty();
-        if (!confirmed || snapshots.size() > 1 || EventHooks.onBlockPlace(actor, snapshots.get(0), face)) {
+        if (!confirmed || snapshots.size() > 1 || ForgeEventFactory.onBlockPlace(actor, snapshots.get(0), face)) {
             level.restoringBlockSnapshots = true;
             try {
-                for (var snapshot : snapshots.reversed()) {
+                for (int i = snapshots.size() - 1; i >= 0; i--) {
+                    var snapshot = snapshots.get(i);
                     if (!loaded(level, snapshot.getPos()) || !snapshot.restore(Block.UPDATE_ALL)) {
                         throw new IllegalStateException("World fluid placement rollback could not be confirmed");
                     }
@@ -175,8 +175,8 @@ final class WorldFluidTransfer {
         if (!finalFluid.isSource() || finalFluid.getType() != source.getType()) {
             throw new IllegalStateException("Placement changed during protection event");
         }
-        current.onPlace(level, pos, snapshot.getState(), false);
-        level.markAndNotifyBlock(pos, level.getChunkAt(pos), snapshot.getState(), current, snapshot.getFlags(), 512);
+        current.onPlace(level, pos, snapshot.getReplacedBlock(), false);
+        level.markAndNotifyBlock(pos, level.getChunkAt(pos), snapshot.getReplacedBlock(), current, snapshot.getFlag(), 512);
         level.gameEvent(actor, net.minecraft.world.level.gameevent.GameEvent.FLUID_PLACE, pos);
         return true;
     }
@@ -199,9 +199,9 @@ final class WorldFluidTransfer {
     private static boolean interact(ServerLevel level, BlockPos pos, Direction face, RouterFakePlayer actor, ItemStack held) {
         if (!canEdit(level, pos, face, actor, held)) return false;
         actor.setItemInHand(InteractionHand.MAIN_HAND, held);
-        var event = CommonHooks.onRightClickBlock(actor, InteractionHand.MAIN_HAND, pos,
+        var event = ForgeHooks.onRightClickBlock(actor, InteractionHand.MAIN_HAND, pos,
                 new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false));
-        return !event.isCanceled() && !event.getUseItem().isFalse() && !event.getUseBlock().isFalse();
+        return !event.isCanceled() && event.getUseItem() != net.minecraftforge.eventbus.api.Event.Result.DENY && event.getUseBlock() != net.minecraftforge.eventbus.api.Event.Result.DENY;
     }
 
     private static IFluidHandler port(Supplier<FluidStack> pickup, IntUnaryOperator place) {

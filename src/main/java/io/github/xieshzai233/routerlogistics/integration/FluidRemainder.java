@@ -23,12 +23,12 @@ final class FluidRemainder {
         return canRun(count) && maxStackSize == 1 && state.contains(RETURN_ONLY);
     }
 
-    /** NeoForge 1.21.1 reads lowercase "amount". Never retain the original request alongside the balance. */
+    /** Forge 1.20.1 reads uppercase "Amount". Never retain the original request alongside the balance. */
     static void storeAmount(CompoundTag state, CompoundTag template, int amount) {
         if (amount <= 0) { state.remove(RETURN_ONLY); return; }
         var balance = template.copy();
-        balance.remove("Amount");
-        balance.putInt("amount", amount);
+        balance.remove("amount");
+        balance.putInt("Amount", amount);
         state.put(RETURN_ONLY, balance);
     }
 
@@ -42,8 +42,8 @@ final class FluidRemainder {
         long amount = storedAmount(sample);
         if (amount <= 0 || amount > Integer.MAX_VALUE) return null;
         var normalized = sample.copy();
-        normalized.remove("Amount");
-        normalized.putInt("amount", (int) amount);
+        normalized.remove("amount");
+        normalized.putInt("Amount", (int) amount);
         return normalized;
     }
 
@@ -53,7 +53,7 @@ final class FluidRemainder {
             var sample = state.getCompound(key);
             if (!sample.isEmpty()) lines.add(net.minecraft.network.chat.Component.translatable(
                     "item.mr_more_modules.fluid_distribution_module." + (key.equals(LEGACY) ? "legacy_balance" : "return_balance"),
-                    storedAmount(sample), sample.getString("id")).withStyle(net.minecraft.ChatFormatting.YELLOW));
+                    storedAmount(sample), sample.getString("FluidName")).withStyle(net.minecraft.ChatFormatting.YELLOW));
         }
     }
 
@@ -64,14 +64,14 @@ final class FluidRemainder {
         var balance = io.github.xieshzai233.routerlogistics.logic.TransferProbe.read(io.github.xieshzai233.routerlogistics.logic.TransferProbe.Op.FLUID_REMAINDER_DECODING, () -> {
             var normalized = forDecoding(sample);
             return normalized == null ? net.minecraftforge.fluids.FluidStack.EMPTY
-                    : net.minecraftforge.fluids.FluidStack.parseOptional(level.registryAccess(), normalized);
+                    : net.minecraftforge.fluids.FluidStack.loadFluidStackFromNBT(normalized);
         }, net.minecraftforge.fluids.FluidStack.EMPTY);
         if (balance.isEmpty()) return;
         var buffer = io.github.xieshzai233.routerlogistics.logic.TransferProbe.read(io.github.xieshzai233.routerlogistics.logic.TransferProbe.Op.REFUND_BUFFER, () -> FluidTransfer.buffer(router), null);
         if (buffer == null) return;
         var result = io.github.xieshzai233.routerlogistics.logic.FluidPass.refund(balance.getAmount(),
-                amount -> buffer.fill(balance.copyWithAmount(amount), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE),
-                amount -> buffer.fill(balance.copyWithAmount(amount), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE));
+                amount -> buffer.fill(new net.minecraftforge.fluids.FluidStack(balance, amount), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE),
+                amount -> buffer.fill(new net.minecraftforge.fluids.FluidStack(balance, amount), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE));
         storeAmount(state, sample, (int) Math.min(Integer.MAX_VALUE, result.remaining()));
         if (result.fault() != null) TransferJournal.fault(router, state, TransferJournal.origin(router), null, null,
                 me.desht.modularrouters.item.module.FluidModule1.FluidDirection.IN, "fluid",

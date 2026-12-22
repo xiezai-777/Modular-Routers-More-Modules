@@ -23,7 +23,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.common.util.BlockSnapshot;
-import net.minecraftforge.event.EventHooks;
+import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.*;
@@ -33,7 +33,7 @@ import java.util.function.Supplier;
 @net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = RouterLogistics.ID)
 public final class ManagedLight extends Block {
     private static final IntegerProperty LIGHT = BlockStateProperties.LEVEL;
-    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(RouterLogistics.ID);
+    private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(net.minecraft.core.registries.Registries.BLOCK, RouterLogistics.ID);
     private static final Supplier<ManagedLight> BLOCK = BLOCKS.register("projected_light", ManagedLight::new);
     private static final Map<ModularRouterBlockEntity, List<Source>> SOURCES = new WeakHashMap<>();
     private static final Map<ServerLevel, Map<BlockPos, Map<Source, Long>>> OWNERS = new WeakHashMap<>();
@@ -46,15 +46,15 @@ public final class ManagedLight extends Block {
                 .noTerrainParticles().lightLevel(s -> s.getValue(LIGHT)));
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(LIGHT); }
-    @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
-    @Override protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext ctx) {
+    @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
+    @Override public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext ctx) {
         return Shapes.empty();
     }
 
     private static final class Source {
         final ItemStack stack;
         final List<BlockPos> positions;
-        final RedstoneBehaviour control;
+        final RouterRedstoneBehaviour control;
         final int brightness;
         boolean selected;
         final Set<BlockPos> lit = new HashSet<>();
@@ -63,7 +63,7 @@ public final class ManagedLight extends Block {
             positions = targets.stream().map(t -> t.gPos.pos()).distinct().limit(LightBudget.POINTS).toList();
             brightness = Options.brightness(stack);
             control = new AugmentCounter(stack).getAugmentCount(ModItems.REDSTONE_AUGMENT.get()) > 0
-                    ? ModuleItem.getRedstoneBehaviour(stack) : RedstoneBehaviour.ALWAYS;
+                    ? me.desht.modularrouters.util.ModuleHelper.getRedstoneBehaviour(stack) : RouterRedstoneBehaviour.ALWAYS;
         }
     }
 
@@ -148,7 +148,7 @@ public final class ManagedLight extends Block {
     private static boolean place(ServerLevel level, ModularRouterBlockEntity router, BlockPos pos, int light) {
         var snapshot = BlockSnapshot.create(level.dimension(), level, pos);
         if (!level.setBlock(pos, BLOCK.get().defaultBlockState().setValue(LIGHT, light), UPDATE_CLIENTS)) return false;
-        if (EventHooks.onBlockPlace(router.getFakePlayer(), snapshot, Direction.UP)) {
+        if (ForgeEventFactory.onBlockPlace(router.getFakePlayer(), snapshot, Direction.UP)) {
             if (level.getBlockState(pos).is(BLOCK.get())) snapshot.restore();
             return false;
         }
@@ -169,8 +169,8 @@ public final class ManagedLight extends Block {
 
     // A scheduled block tick cannot run in an unloaded chunk. Also prune stale owners in memory.
     @net.minecraftforge.eventbus.api.SubscribeEvent
-    public static void prune(net.minecraftforge.event.tick.LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 10 != 0) return;
+    public static void prune(net.minecraftforge.event.TickEvent.LevelTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END || !(event.level instanceof ServerLevel level) || level.getGameTime() % 10 != 0) return;
         var map = OWNERS.get(level);
         if (map == null) return;
         for (var pos : List.copyOf(map.keySet())) {
@@ -196,11 +196,11 @@ public final class ManagedLight extends Block {
         else if (best != state.getValue(LIGHT)) level.setBlock(pos, state.setValue(LIGHT, best), UPDATE_CLIENTS);
     }
 
-    @Override protected void onPlace(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
+    @Override public void onPlace(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
                                      BlockState old, boolean moving) {
         if (!level.isClientSide && !old.is(this)) level.scheduleTick(pos, this, 10);
     }
-    @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    @Override public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         refresh(level, pos);
         if (level.getBlockState(pos).is(this)) level.scheduleTick(pos, this, 10);
     }

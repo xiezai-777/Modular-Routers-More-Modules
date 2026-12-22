@@ -19,7 +19,7 @@ final class FluidTransfer {
     /** Capture the slot before capability lookup, which may itself invoke another mod. */
     static IFluidHandler buffer(ModularRouterBlockEntity router) {
         var original = router.getBufferItemStack();
-        var item = router.getFluidHandler();
+        var item = net.minecraftforge.fluids.FluidUtil.getFluidHandler(original).orElse(null);
         if (item == null || original.isEmpty() || router.isRemoved() || original != router.getBufferItemStack()) return null;
         var slot = new BufferSlot<>(original, () -> router.isRemoved() ? null : router.getBufferItemStack(),
                 item::getContainer, router::setBufferItemStack);
@@ -78,11 +78,11 @@ final class FluidTransfer {
             for (int i = 0; i < source.getTanks(); i++) {
                 var contents = source.getFluidInTank(i);
                 if (contents == null || contents.isEmpty() || !filter.test(contents)) continue;
-                var candidate = source.drain(contents.copyWithAmount(max), FluidAction.SIMULATE);
+                var candidate = source.drain(new net.minecraftforge.fluids.FluidStack(contents, max), FluidAction.SIMULATE);
                 if (candidate == null || candidate.isEmpty() || candidate.getAmount() > max
-                        || !FluidStack.isSameFluidSameComponents(contents, candidate)) continue;
+                        || !contents.isFluidEqual(candidate)) continue;
                 int room = capacity.applyAsInt(candidate.copy());
-                if (room > 0 && room <= candidate.getAmount()) return candidate.copyWithAmount(room);
+                if (room > 0 && room <= candidate.getAmount()) return new net.minecraftforge.fluids.FluidStack(candidate, room);
             }
             return FluidStack.EMPTY;
         }, FluidStack.EMPTY);
@@ -99,20 +99,15 @@ final class FluidTransfer {
                        FluidDirection direction, IFluidHandler source, IFluidHandler destination,
                        FluidStack request, boolean world, net.minecraft.world.item.ItemStack module) {
         if (!FluidRemainder.canStart(state) || request.isEmpty() || !FluidRemainder.canRun(module.getCount())) return 0;
-        var lookup = router.nonNullLevel().registryAccess();
-        var template = TransferProbe.read(TransferProbe.Op.RETURN_BALANCE_ENCODING, () -> request.saveOptional(lookup) instanceof CompoundTag tag
-                && !tag.isEmpty() ? tag : null, null);
+        var template = TransferProbe.read(TransferProbe.Op.RETURN_BALANCE_ENCODING, () -> request.writeToNBT(new CompoundTag()), null);
         if (template == null) return 0;
         // Never attach new spendable volume to an item that can be split.
-        if (module.getMaxStackSize() != 1) {
-            module.set(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, 1);
-            router.setChanged();
-        }
+        if (module.getMaxStackSize() != 1) return 0;
         var origin = TransferJournal.origin(router);
-        var result = TransferSettlement.move(request, FluidStack::getAmount, FluidStack::isSameFluidSameComponents,
+        var result = TransferSettlement.move(request, FluidStack::getAmount, FluidStack::isFluidEqual,
                 batch -> source.drain(batch, FluidAction.EXECUTE), batch -> destination.fill(batch, FluidAction.EXECUTE),
                 batch -> world && direction == FluidDirection.IN ? 0 : source.fill(batch, FluidAction.EXECUTE),
-                (stack, amount) -> stack.copyWithAmount(amount.intValue()));
+                (stack, amount) -> new net.minecraftforge.fluids.FluidStack(stack, amount.intValue()));
         int charge = (int) result.quotaCharge();
         if (charge > 0) router.transferredFluid(charge, direction);
         if (result.pending() != null) {
@@ -121,7 +116,7 @@ final class FluidTransfer {
                 FluidRemainder.storeAmount(state, template, (int) pending.amount());
             } else {
                 TransferJournal.settlementFault(router, state, origin, pauseKey, target, direction, "fluid",
-                        result, stack -> stack.saveOptional(lookup));
+                        result, stack -> stack.writeToNBT(new CompoundTag()));
             }
         }
         return (int) result.delivered();

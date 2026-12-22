@@ -9,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 class StockDistributorScreen extends DistributorModuleScreen {
+    protected final net.minecraft.world.item.ItemStack moduleItemStack;
     private final TimingControls timing;
     private final ItemStack directionTarget;
 
@@ -18,6 +19,7 @@ class StockDistributorScreen extends DistributorModuleScreen {
 
     StockDistributorScreen(ModuleMenu menu, Inventory inventory, Component title, ItemStack directionTarget) {
         super(menu, inventory, title);
+        moduleItemStack = menu.getLocator().getModuleStack(inventory.player);
         timing = new TimingControls(menu, moduleItemStack);
         this.directionTarget = directionTarget;
     }
@@ -29,9 +31,9 @@ class StockDistributorScreen extends DistributorModuleScreen {
         else height -= TimingControls.BOTTOM_HEIGHT + TimingControls.GAP;
         try { super.init(); }
         finally { width = screenWidth; height = screenHeight; }
-        timing.init(font, leftPos, topPos, imageWidth, imageHeight, side, getMouseOverHelp(), this::addRenderableWidget);
+        timing.init(font, leftPos, topPos, imageWidth, imageHeight, side, getMouseOverHelp(), this::addWidget);
         // The host covers the arrow and router, but stops before our target icon.
-        TransferDirectionIcons.addHelp(this, true, Component.translatable("gui.mr_more_modules.transfer.target"));
+        TransferDirectionIcons.addHelp(this, true, "gui.mr_more_modules.transfer.target");
     }
 
     @Override protected void renderBg(GuiGraphics graphics, float partial, int mx, int my) {

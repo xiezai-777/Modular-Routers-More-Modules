@@ -3,7 +3,7 @@ package io.github.xieshzai233.routerlogistics.client;
 import io.github.xieshzai233.routerlogistics.integration.Options;
 import io.github.xieshzai233.routerlogistics.integration.PositionModules;
 import me.desht.modularrouters.client.gui.MouseOverHelp;
-import me.desht.modularrouters.client.gui.module.ModuleScreen;
+import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
 import me.desht.modularrouters.client.gui.widgets.button.TexturedToggleButton;
 import me.desht.modularrouters.client.gui.widgets.textfield.TextFieldWidgetMR;
 import me.desht.modularrouters.container.ModuleMenu;
@@ -18,7 +18,8 @@ import io.github.xieshzai233.routerlogistics.integration.Network;
 import java.util.ArrayList;
 import java.util.List;
 
-final class PointScreen extends ModuleScreen {
+final class PointScreen extends AbstractModuleScreen {
+    protected final net.minecraft.world.item.ItemStack moduleItemStack;
     private final boolean light;
     private final TimingControls timing;
     private final TextFieldWidgetMR[] fields = new TextFieldWidgetMR[6];
@@ -31,6 +32,7 @@ final class PointScreen extends ModuleScreen {
 
     PointScreen(ModuleMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
+        moduleItemStack = menu.getLocator().getModuleStack(inventory.player);
         light = moduleItemStack.getItem() instanceof PositionModules.Light;
         timing = light ? null : new TimingControls(menu, moduleItemStack);
         Options.points(moduleItemStack).forEach(t -> points.add(t.gPos.pos()));
@@ -60,10 +62,10 @@ final class PointScreen extends ModuleScreen {
                 if (y == 75 && x <= 45 || y == 93 && x <= 25) b.visible = b.active = false;
             }
         }
-        if (!light) timing.init(font, leftPos, topPos, imageWidth, imageHeight, side, help, this::addRenderableWidget);
+        if (!light) timing.init(font, leftPos, topPos, imageWidth, imageHeight, side, help, this::addWidget);
         for (int i = 0; i < (light ? 3 : 6); i++) {
             boolean fine = i >= 3;
-            var field = addRenderableWidget(new TextFieldWidgetMR(font, leftPos + (fine ? 136 : 78),
+            var field = addWidget(new TextFieldWidgetMR(getOrCreateTextFieldManager(), font, leftPos + (fine ? 136 : 78),
                     topPos + 18 + 17 * (i % 3), fine ? 19 : 55, 14));
             field.setMaxLength(fine ? 2 : 9);
             field.setFilter(t -> t.matches(fine ? "[0-9]{0,2}" : "-?[0-9]{0,8}"));
@@ -100,7 +102,7 @@ final class PointScreen extends ModuleScreen {
         load();
     }
     private void region(int x, int y, int right, int bottom, String key) {
-        help.addHelpRegion(leftPos + x, topPos + y, leftPos + right, topPos + bottom, tr(key));
+        help.addHelpRegion(leftPos + x, topPos + y, leftPos + right, topPos + bottom, "gui.mr_more_modules.point." + key);
     }
     private ExtendedButton button(int x, int y, int width, String text, String tip, Runnable click) {
         var b = addRenderableWidget(new ExtendedButton(leftPos + x, topPos + y, width, 16, Component.literal(text), btn -> click.run()));

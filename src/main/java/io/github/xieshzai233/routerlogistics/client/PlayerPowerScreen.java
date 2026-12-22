@@ -54,7 +54,7 @@ final class PlayerPowerScreen extends Screen implements MenuAccess<ModuleMenu> {
         boolean wasActive = help != null && help.isToggled();
         help = addRenderableWidget(new MouseOverHelp.Button(left + 175, top + 1));
         help.setToggled(wasActive);
-        if (menu.getLocator().routerPos() != null) {
+        if (menu.getLocator().routerPos != null) {
             addRenderableWidget(new BackButton(left + 2, top + 1, b -> onClose()))
                     .setTooltip(Tooltip.create(Component.translatable(KEY + "back")));
         }
@@ -106,8 +106,8 @@ final class PlayerPowerScreen extends Screen implements MenuAccess<ModuleMenu> {
         }
     }
 
-    @Override public void renderBackground(GuiGraphics g, int x, int y, float partial) {
-        super.renderBackground(g, x, y, partial);
+    @Override public void renderBackground(GuiGraphics g) {
+        super.renderBackground(g);
         // Keep the native module border, repeating only blank rows and the centre of the inset.
         g.blit(PANEL, left, top, 0, 0, WIDTH, 15);
         for (int row = 15; row < HEIGHT - 5; row += 10)
@@ -132,6 +132,7 @@ final class PlayerPowerScreen extends Screen implements MenuAccess<ModuleMenu> {
     }
 
     @Override public void render(GuiGraphics g, int x, int y, float partial) {
+        renderBackground(g);
         super.render(g, x, y, partial);
         if (x >= left + 7 && x < left + 185 && y >= top + 17 && y < top + 45) {
             if (help.isToggled()) {
@@ -164,7 +165,7 @@ final class PlayerPowerScreen extends Screen implements MenuAccess<ModuleMenu> {
     }
 
     @Override public void onClose() {
-        if (menu.getLocator().routerPos() != null)
+        if (menu.getLocator().routerPos != null)
             me.desht.modularrouters.network.PacketHandler.NETWORK.sendToServer(OpenGuiMessage.openRouter(menu.getLocator()));
         else if (minecraft != null && minecraft.player != null) minecraft.player.closeContainer();
         else super.onClose();

@@ -28,6 +28,7 @@ import java.util.List;
 
 /** All ordinary inventory modes keep the original screen and settings. */
 public final class PlayerFeedingScreen extends PlayerModuleScreen {
+    protected final net.minecraft.world.item.ItemStack moduleItemStack;
     private static final String KEY = "gui.mr_more_modules.feed.";
     private final List<AbstractWidget> transfer = new ArrayList<>();
     private ExtendedButton modeButton;
@@ -49,6 +50,7 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
 
     public PlayerFeedingScreen(ModuleMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
+        moduleItemStack = menu.getLocator().getModuleStack(inv.player);
         mode = Options.food(moduleItemStack);
     }
 
@@ -98,6 +100,9 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
     @Override protected void setupButtonVisibility() {
         super.setupButtonVisibility();
         if (mode > 0) {
+            var regulatorTextField = children().stream().filter(me.desht.modularrouters.client.gui.widgets.textfield.IntegerTextField.class::isInstance)
+                    .map(me.desht.modularrouters.client.gui.widgets.textfield.IntegerTextField.class::cast).findFirst().orElse(null);
+            if (regulatorTextField == null) return;
             regulatorTextField.setVisible(false);
             for (var child : children()) if (child instanceof AbstractWidget widget
                     && widget.getX() == regulatorTextField.getX() - 16 && widget.getY() == regulatorTextField.getY() - 2)
@@ -118,20 +123,20 @@ public final class PlayerFeedingScreen extends PlayerModuleScreen {
         }
 
         // PlayerModuleScreen always draws a depth-tested router model. Draw just the
-        // ModuleScreen background in feeding mode so the model never enters the depth buffer.
-        var tint = getGuiBackgroundTint();
+        // AbstractModuleScreen background in feeding mode so the model never enters the depth buffer.
+        var tint = RouterPanel.tint(((me.desht.modularrouters.item.module.ModuleItem) moduleItemStack.getItem()).getItemTint());
         g.setColor(tint.getRed() / 255f, tint.getGreen() / 255f, tint.getBlue() / 255f, 1f);
         try {
-            g.blit(GUI_TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
-            g.blit(GUI_TEXTURE, leftPos + 69, topPos + 17, 204, 0, 52, 52);
-            g.blit(GUI_TEXTURE, leftPos + 8, topPos + 17, 204, 0, 52, 52);
+            g.blit(RouterPanel.MODULE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+            g.blit(RouterPanel.MODULE, leftPos + 69, topPos + 17, 204, 0, 52, 52);
+            g.blit(RouterPanel.MODULE, leftPos + 8, topPos + 17, 204, 0, 52, 52);
         } finally {
             g.setColor(1f, 1f, 1f, 1f);
         }
         RouterPanel.centered(g, font, Component.translatable(KEY + "label"), leftPos + 156, topPos + 27, 60, RouterPanel.TEXT);
         for (int i = 0; i < 5; i++) {
             String food = i < (mode == 1 ? 1 : mode == 2 ? 3 : 5) ? "food_full" : "food_empty";
-            g.blitSprite(new ResourceLocation("hud/" + food), leftPos + 134 + i * 9, topPos + 40, 9, 9);
+            g.blit(new ResourceLocation("textures/gui/icons.png"), leftPos + 134 + i * 9, topPos + 40, food.equals("food_full") ? 52 : 16, 27, 9, 9);
         }
     }
 }

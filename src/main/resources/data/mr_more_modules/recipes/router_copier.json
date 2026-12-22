@@ -11,7 +11,7 @@
     }
   ],
   "result": {
-    "id": "mr_more_modules:router_copier",
-    "count": 1
+    "count": 1,
+    "item": "mr_more_modules:router_copier"
   }
 }

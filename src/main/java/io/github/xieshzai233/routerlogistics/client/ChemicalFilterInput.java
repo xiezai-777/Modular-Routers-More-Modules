@@ -4,7 +4,7 @@ import java.util.Optional;
 
 import io.github.xieshzai233.routerlogistics.integration.ChemicalFilterEdit;
 import io.github.xieshzai233.routerlogistics.integration.ChemicalModuleOptions;
-import me.desht.modularrouters.client.gui.module.ModuleScreen;
+import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
 import me.desht.modularrouters.container.FilterSlot;
 import me.desht.modularrouters.logic.filter.Filter;
 import io.github.xieshzai233.routerlogistics.integration.Network;
@@ -12,12 +12,12 @@ import io.github.xieshzai233.routerlogistics.integration.Network;
 final class ChemicalFilterInput {
     private ChemicalFilterInput() {}
 
-    static boolean applies(ModuleScreen screen) {
+    static boolean applies(AbstractModuleScreen screen) {
         return screen.getMenu().getLocator().getModuleStack(net.minecraft.client.Minecraft.getInstance().player)
                 .getItem() instanceof ChemicalModuleOptions;
     }
 
-    static boolean click(ModuleScreen screen, double mouseX, double mouseY, int button) {
+    static boolean click(AbstractModuleScreen screen, double mouseX, double mouseY, int button) {
         if ((button != 0 && button != 1) || !applies(screen)) return false;
         var menu = screen.getMenu();
         double x = mouseX - screen.getGuiLeft(), y = mouseY - screen.getGuiTop();

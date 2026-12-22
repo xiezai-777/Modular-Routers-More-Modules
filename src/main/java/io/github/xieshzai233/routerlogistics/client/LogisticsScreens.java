@@ -35,6 +35,7 @@ public final class LogisticsScreens {
     }
 
     private static void register() {
+        net.minecraft.client.gui.screens.MenuScreens.register(RouterLogistics.FEED_MENU.get(), PlayerFeedingScreen::new);
         if (ModList.get().isLoaded("mekanism")) {
             net.minecraft.client.gui.screens.MenuScreens.register(RouterLogistics.LOGISTICS_MENU.get(), ChemicalDirectionScreen::new);
         }

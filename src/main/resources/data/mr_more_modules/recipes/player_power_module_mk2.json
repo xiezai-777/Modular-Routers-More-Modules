@@ -21,12 +21,10 @@
     }
   },
   "result": {
-    "id": "mr_more_modules:player_power_module_mk2",
     "count": 1,
-    "components": {
-      "minecraft:custom_data": {
-        "routerlogistics_bind_player_power": true
-      }
+    "item": "mr_more_modules:player_power_module_mk2",
+    "nbt": {
+      "routerlogistics_bind_player_power": true
     }
   }
 }

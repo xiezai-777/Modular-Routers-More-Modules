@@ -34,15 +34,27 @@ public final class RouterCopier extends Item {
     public static Component tr(String key, Object... args) {
         return Component.translatable("gui.mr_more_modules.copier." + key, args);
     }
-    public static List<ItemStack> preview(CompoundTag tag, HolderLookup.Provider provider) {
+    public static List<ItemStack> preview(CompoundTag tag, net.minecraft.core.RegistryAccess provider) {
         var result = new ArrayList<ItemStack>();
-        for (int i = 0; i < SLOTS; i++) result.add(ItemStack.parseOptional(provider, tag.getCompound("slot" + i)));
+        for (int i = 0; i < SLOTS; i++) result.add(ItemStack.of(tag.getCompound("slot" + i)));
         return result;
     }
     public static List<ItemStack> augments(ItemStack module) {
-        return module.getOrDefault(ModDataComponents.AUGMENTS.get(), ItemContainerContents.EMPTY).stream().toList();
+        if (!(module.getItem() instanceof ModuleItem)) return List.of();
+        var handler = new me.desht.modularrouters.container.handler.AugmentHandler(module, null);
+        var list = new ArrayList<ItemStack>();
+        for (int i = 0; i < handler.getSlots(); i++) list.add(handler.getStackInSlot(i));
+        return list.stream().allMatch(ItemStack::isEmpty) ? List.of() : list;
     }
-    @Override public void appendHoverText(ItemStack tool, TooltipContext ctx, List<Component> lines, TooltipFlag flags) {
+
+    static void setAugments(ItemStack module, List<ItemStack> items) {
+        var tag = me.desht.modularrouters.util.ModuleHelper.validateNBTForWriting(module);
+        tag.remove("Augments");
+        if (items.isEmpty()) return;
+        var handler = new me.desht.modularrouters.container.handler.AugmentHandler(module, null);
+        for (int i = 0; i < items.size(); i++) handler.setStackInSlot(i, items.get(i).copy());
+    }
+    @Override public void appendHoverText(ItemStack tool, Level ctx, List<Component> lines, TooltipFlag flags) {
         lines.add(tr("usage"));
         var tag = blueprint(tool);
         if (!tag.isEmpty()) lines.add(Component.literal(tag.getString("source")).withStyle(ChatFormatting.AQUA));
@@ -102,9 +114,9 @@ public final class RouterCopier extends Item {
                         copySettings(a, simple);
                         return simple;
                     }).toList();
-                    clean.set(ModDataComponents.AUGMENTS.get(), ItemContainerContents.fromItems(augments));
+                    setAugments(clean, augments);
                 }
-                tag.put("slot" + i, clean.save(player.registryAccess()));
+                tag.put("slot" + i, clean.save(new CompoundTag()));
             }
             if (tag.sizeInBytes() > 524288) { player.sendSystemMessage(tr("large")); return InteractionResult.FAIL; }
             SettingsStore.update(tool, t -> { t.put(KEY, tag); t.remove("clear_until"); });
@@ -112,7 +124,7 @@ public final class RouterCopier extends Item {
         } else {
             var tag = blueprint(tool);
             if (tag.isEmpty()) { player.sendSystemMessage(tr("empty")); return InteractionResult.FAIL; }
-            var targets = preview(tag, player.registryAccess());
+            var targets = preview(tag, player.level().registryAccess());
             for (int i = 0; i < SLOTS; i++) {
                 var stack = targets.get(i);
                 if (stack.isEmpty() ? tag.contains("slot" + i) : !valid(stack, i)) {
@@ -125,7 +137,7 @@ public final class RouterCopier extends Item {
     }
 
     private static boolean valid(ItemStack stack, int slot) {
-        if (slot >= MODULES) return stack.getItem() instanceof UpgradeItem u && stack.getCount() <= u.getInstalledStackLimit();
+        if (slot >= MODULES) return stack.getItem() instanceof UpgradeItem u && stack.getCount() <= u.getStackLimit(slot - MODULES);
         if (!(stack.getItem() instanceof ModuleItem module) || stack.getCount() != 1) return false;
         return compatibleAugments(stack, module);
     }
@@ -144,37 +156,25 @@ public final class RouterCopier extends Item {
         return i < MODULES ? router.getModules().getStackInSlot(i) : router.getUpgrades().getStackInSlot(i - MODULES);
     }
 
-    // Allowlist only configuration components. Owner, security ACL, pickaxe, FE, inventories and runtime NBT stay local.
-    private static boolean setting(DataComponentType<?> type) {
-        var id = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type);
-        if (id == null) return false;
-        if (type == DataComponents.CUSTOM_NAME) return true;
-        if (id.getNamespace().equals("mr_more_modules"))
-            return id.getPath().equals("timing") || id.getPath().equals("player_power_sections");
-        if (!id.getNamespace().equals("modularrouters")) return false;
-        return id.getPath().endsWith("_settings") || switch (id.getPath()) {
-            case "filter", "module_target_list", "ex2_template", "sync_tuning", "camouflage" -> true;
-            default -> false;
-        };
-    }
-    private static <T> void copyComponent(DataComponentType<T> key, ItemStack from, ItemStack to) {
-        if (from.has(key)) to.set(key, from.get(key));
-        else to.remove(key);
-    }
+    // Only settings travel with the blueprint. Physical parts, ownership and pending transfers stay local.
     static void copySettings(ItemStack from, ItemStack to) {
-        var keys = new HashSet<>(to.getComponents().keySet());
-        keys.addAll(from.getComponents().keySet());
-        for (var key : keys) if (setting(key)) copyComponent(key, from, to);
-        var settings = Options.read(from);
-        var legacy = SettingsStore.config(from);
-        if (!settings.isEmpty() || !legacy.isEmpty() || to.has(DataComponents.CUSTOM_DATA)) {
-            SettingsStore.update(to, t -> {
-                t.remove(Options.KEY);
-                t.remove("routerlogistics_config");
-                if (!settings.isEmpty()) t.put(Options.KEY, settings);
-                if (!legacy.isEmpty()) t.put("routerlogistics_config", legacy);
-            });
-        }
+        var source = SettingsStore.root(from);
+        SettingsStore.update(to, dest -> {
+            var mr = source.getCompound("modularrouters").copy();
+            var local = dest.getCompound("modularrouters");
+            for (String key : List.of("Pickaxe", "Augments", "Owner", "Players", "Energy", "Inventory")) {
+                mr.remove(key);
+                if (local.contains(key)) mr.put(key, local.get(key).copy());
+            }
+            if (mr.isEmpty()) dest.remove("modularrouters");
+            else dest.put("modularrouters", mr);
+            for (String key : List.of(Options.KEY, "routerlogistics_config", "mrmm_sections")) {
+                if (source.contains(key)) dest.put(key, source.get(key).copy());
+                else dest.remove(key);
+            }
+        });
+        if (from.hasCustomHoverName()) to.setHoverName(from.getHoverName());
+        else to.resetHoverName();
     }
 
     private static final class Plan {
@@ -214,8 +214,7 @@ public final class RouterCopier extends Item {
                 var stock = pool.get(index);
                 if (stock.isEmpty() || !stock.is(item) || !ModuleDataPolicy.resetAllowed(stock)
                         || !taken.isEmpty() && !ItemStack.isSameItemSameTags(taken, stock)) continue;
-                if (item instanceof SecurityUpgrade security && security.getOwnerProfile(stock)
-                        .filter(profile -> player.getUUID().equals(profile.getId())).isEmpty()) continue;
+                if (item instanceof SecurityUpgrade security && !player.getUUID().equals(security.getOwnerID(stock))) continue;
                 var portion = stock.split(count - taken.getCount());
                 if (taken.isEmpty()) taken = portion;
                 else taken.grow(portion.getCount());
@@ -240,7 +239,7 @@ public final class RouterCopier extends Item {
             }
             if (!complete) { pool = backup; return; }
             copySettings(requested, actual);
-            actual.set(ModDataComponents.AUGMENTS.get(), ItemContainerContents.fromItems(fitted));
+            setAugments(actual, fitted);
             result[i] = actual;
         }
 
@@ -273,12 +272,12 @@ public final class RouterCopier extends Item {
                 for (int i = 0; i < MODULES; i++) {
                     var original = pool.get(i);
                     // Stacked modules carry a set of augments per item. module() splits these one at a time.
-                    if (original.getCount() != 1 || !original.has(ModDataComponents.AUGMENTS.get())) continue;
+                    if (original.getCount() != 1 || !(original.getItem() instanceof ModuleItem)) continue;
                     var parts = augments(original);
                     if (parts.isEmpty()) continue;
                     for (var part : parts) if (!part.isEmpty()) pool.add(part.copy());
                     // A removed default component differs from an empty one during stacking and tier conversion.
-                    copyComponent(ModDataComponents.AUGMENTS.get(), new ItemStack(original.getItem()), original);
+                    setAugments(original, List.of());
                 }
             }
             for (int i = 0; i < SLOTS; i++) {
@@ -322,7 +321,7 @@ public final class RouterCopier extends Item {
             }
             for (int i = MODULES; i < SLOTS; i++) if (result[i].getItem() instanceof UpgradeItem a)
                 for (int j = MODULES; j < i; j++) if (result[j].getItem() instanceof UpgradeItem b
-                        && (a == b || !a.isCompatibleWith(b) || !b.isCompatibleWith(a))) {
+                        && (a == b)) {
                     player.sendSystemMessage(tr("invalid")); return;
                 }
             for (int i = 0; i < pool.size(); i++) {
@@ -358,12 +357,12 @@ public final class RouterCopier extends Item {
                 if (!ItemStack.matches(player.getInventory().items.get(slot), after)) player.getInventory().items.set(slot, after);
             }
             for (int i = 0; i < SLOTS; i++) if (!ItemStack.matches(before[i], result[i])) {
-                if (i < MODULES) router.getModules().setStackInSlot(i, result[i]);
+                if (i < MODULES) ((IItemHandlerModifiable) router.getModules()).setStackInSlot(i, result[i]);
                 else upgrades.setStackInSlot(i - MODULES, result[i]);
             }
             router.setEcoMode(tag.getBoolean("eco"));
             router.setEnergyDirection(ModularRouterBlockEntity.EnergyDirection.forValue(tag.getString("energy")));
-            router.setRedstoneBehaviour(RedstoneBehaviour.forValue(tag.getString("redstone")));
+            router.setRedstoneBehaviour(RouterRedstoneBehaviour.forValue(tag.getString("redstone")));
             router.recompileNeeded(2);
             router.recompileNeeded(1);
             router.setChanged();

@@ -5,9 +5,6 @@ import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.crafting.ICustomIngredient;
-import net.minecraftforge.common.crafting.IngredientType;
-import net.minecraftforge.registries.NeoForgeRegistries;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import net.minecraft.core.registries.Registries;
@@ -29,30 +26,47 @@ public final class RouterLogisticsRecipeTypes {
     public static final Supplier<RecipeSerializer<PrecisionRecipe>> PRECISION =
             SERIALIZERS.register("precision", PrecisionRecipe.Serializer::new);
 
-    private static final DeferredRegister<IngredientType<?>> INGREDIENTS =
-            DeferredRegister.create(NeoForgeRegistries.Keys.INGREDIENT_TYPES, RouterLogistics.ID);
-    private static final Supplier<IngredientType<EmptyEquipment>> EMPTY_EQUIPMENT =
-            INGREDIENTS.register("empty_equipment", () -> new IngredientType<>(
-                    BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").xmap(EmptyEquipment::new, EmptyEquipment::item)));
+    private static final net.minecraft.resources.ResourceLocation EMPTY =
+            new net.minecraft.resources.ResourceLocation(RouterLogistics.ID, "empty_equipment");
+    private static final EmptySerializer SERIALIZER = new EmptySerializer();
 
-    /** Recipes which consume the host and cannot carry its contents must not destroy installed items. */
-    public record EmptyEquipment(Item item) implements ICustomIngredient {
-        @Override public boolean test(ItemStack stack) {
-            return stack != null && stack.is(item) && !stack.has(DataComponents.BLOCK_ENTITY_DATA)
-                    && stack.getOrDefault(ModDataComponents.SAVED_MODULES.get(), ItemContainerContents.EMPTY).nonEmptyStream().findAny().isEmpty()
-                    && stack.getOrDefault(ModDataComponents.SAVED_UPGRADES.get(), ItemContainerContents.EMPTY).nonEmptyStream().findAny().isEmpty()
-                    && stack.getOrDefault(ModDataComponents.AUGMENTS.get(), ItemContainerContents.EMPTY).nonEmptyStream().findAny().isEmpty();
+    private static final class EmptyEquipment extends net.minecraftforge.common.crafting.AbstractIngredient {
+        private final Item item;
+        EmptyEquipment(Item item) {
+            super(Stream.of(new ItemValue(new ItemStack(item))));
+            this.item = item;
         }
-
-        @Override public Stream<ItemStack> getItems() { return Stream.of(new ItemStack(item)); }
+        @Override public boolean test(ItemStack stack) {
+            if (stack == null || !stack.is(item)) return false;
+            var root = SettingsStore.root(stack);
+            return !root.contains("BlockEntityTag") && !root.contains("Modules") && !root.contains("Upgrades")
+                    && RouterCopier.augments(stack).isEmpty() && ModuleDataPolicy.resetAllowed(stack);
+        }
         @Override public boolean isSimple() { return false; }
-        @Override public IngredientType<?> getType() { return EMPTY_EQUIPMENT.get(); }
+        @Override public EmptySerializer getSerializer() { return SERIALIZER; }
+        @Override public com.google.gson.JsonObject toJson() {
+            var json = new com.google.gson.JsonObject();
+            json.addProperty("type", EMPTY.toString());
+            json.addProperty("item", BuiltInRegistries.ITEM.getKey(item).toString());
+            return json;
+        }
     }
 
-    private RouterLogisticsRecipeTypes() {}
+    private static final class EmptySerializer implements net.minecraftforge.common.crafting.IIngredientSerializer<EmptyEquipment> {
+        public EmptyEquipment parse(com.google.gson.JsonObject json) {
+            return new EmptyEquipment(net.minecraft.util.GsonHelper.getAsItem(json, "item"));
+        }
+        public EmptyEquipment parse(net.minecraft.network.FriendlyByteBuf buf) {
+            return new EmptyEquipment(buf.readById(BuiltInRegistries.ITEM));
+        }
+        public void write(net.minecraft.network.FriendlyByteBuf buf, EmptyEquipment value) {
+            buf.writeId(BuiltInRegistries.ITEM, value.item);
+        }
+    }
 
     public static void register(net.minecraftforge.eventbus.api.IEventBus modBus) {
-        INGREDIENTS.register(modBus);
-        RouterLogistics.registerWithLegacyAliases(SERIALIZERS, modBus);
+        SERIALIZERS.register(modBus);
+        modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent event) ->
+                event.enqueueWork(() -> net.minecraftforge.common.crafting.CraftingHelper.register(EMPTY, SERIALIZER)));
     }
 }

@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-/** Keep the original ModuleScreen, including its redstone, termination, back and help buttons. */
+/** Keep the original AbstractModuleScreen, including its redstone, termination, back and help buttons. */
 final class AirModuleScreen extends TankTransferScreen {
     private static final String KEY = "gui.mr_more_modules.air.";
     private final TimingControls timing;
@@ -39,8 +39,8 @@ final class AirModuleScreen extends TankTransferScreen {
 
     @Override public void init() {
         super.init();
-        pressure = addRenderableWidget(new TextFieldWidgetMR(font, leftPos + 137, topPos + 74, 49, 14) {
-            @Override public boolean mouseScrolled(double x, double y, double sx, double sy) {
+        pressure = addWidget(new TextFieldWidgetMR(getOrCreateTextFieldManager(), font, leftPos + 137, topPos + 74, 49, 14) {
+            @Override public boolean mouseScrolled(double x, double y, double sy) {
                 if (!visible || !isMouseOver(x, y) || sy == 0) return false;
                 commitPressure();
                 int step = hasShiftDown() ? 100 : hasControlDown() ? 1 : 10;
@@ -54,12 +54,12 @@ final class AirModuleScreen extends TankTransferScreen {
         pressure.setValue(Options.bar(limit));
         pressure.setTooltip(Tooltip.create(Component.translatable(KEY + "pressure_help")));
         setupButtonVisibility();
-        timing.initInline(font, leftPos, topPos, help, this::addRenderableWidget);
-        boolean ranged = moduleItemStack.getItem() instanceof IRangedModule;
+        timing.initInline(font, leftPos, topPos, help, this::addWidget);
+        boolean ranged = io.github.xieshzai233.routerlogistics.integration.AirSlots.ranged(moduleItemStack);
         help.addHelpRegion(leftPos + 7, topPos + 16, leftPos + 61, topPos + 70,
-                Component.translatable(KEY + "buffer_help"), screen -> !timing.visible());
+                KEY + "buffer_help", screen -> !timing.visible());
         help.addHelpRegion(leftPos + 68, topPos + 16, leftPos + 122, topPos + 70,
-                Component.translatable(KEY + (ranged ? "range_help" : "cross_help")), screen -> !timing.visible());
+                KEY + (ranged ? "range_help" : "cross_help"), screen -> !timing.visible());
         region(6, 74, 62, 92, "filters_help");
         region(44, 92, 62, 110, "termination_help");
         region(77, 74, 113, 110, ranged ? "augments_mk2" : "augments_mk3");
@@ -85,12 +85,15 @@ final class AirModuleScreen extends TankTransferScreen {
 
     @Override protected void setupButtonVisibility() {
         super.setupButtonVisibility();
+        var regulatorTextField = children().stream().filter(me.desht.modularrouters.client.gui.widgets.textfield.IntegerTextField.class::isInstance)
+                .map(me.desht.modularrouters.client.gui.widgets.textfield.IntegerTextField.class::cast).findFirst().orElse(null);
+        if (regulatorTextField == null) return;
         regulatorTextField.setVisible(false);
         // The stock item-count tooltip sits 16 px to the left of the hidden regulator field.
         for (var child : children()) if (child instanceof AbstractWidget widget
                 && widget.getX() == regulatorTextField.getX() - 16 && widget.getY() == regulatorTextField.getY() - 2)
             widget.visible = false;
-        if (pressure != null) pressure.setVisible(augmentCounter.getAugmentCount(ModItems.REGULATOR_AUGMENT) > 0);
+        if (pressure != null) pressure.setVisible(new me.desht.modularrouters.item.augment.AugmentItem.AugmentCounter(moduleItemStack).getAugmentCount(ModItems.REGULATOR_AUGMENT.get()) > 0);
     }
 
     private void region(int x, int y, int endX, int endY, String key) {
@@ -100,7 +103,7 @@ final class AirModuleScreen extends TankTransferScreen {
     @Override protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
         super.renderBg(g, partial, mx, my);
         if (timing.visible()) timing.render(g, font);
-        Component range = moduleItemStack.getItem() instanceof IRangedModule ranged
+        Component range = io.github.xieshzai233.routerlogistics.integration.AirSlots.ranged(moduleItemStack) && moduleItemStack.getItem() instanceof IRangedModule ranged
                 ? Component.translatable(KEY + "range", ranged.getCurrentRange(moduleItemStack))
                 : Component.translatable(KEY + "cross");
         RouterPanel.centered(g, font, range, leftPos + 155, topPos + 25, 60, RouterPanel.TEXT);

@@ -31,7 +31,7 @@ final class CopierScreen extends Screen {
         super(stack.getHoverName());
         var tag = RouterCopier.blueprint(stack);
         source = Component.literal(tag.getString("source"));
-        slots = RouterCopier.preview(tag, Minecraft.getInstance().player.registryAccess());
+        slots = RouterCopier.preview(tag, Minecraft.getInstance().player.level().registryAccess());
         Map<Item, Integer> required = new LinkedHashMap<>();
         for (var part : slots) if (!part.isEmpty()) {
             required.merge(part.getItem(), part.getCount(), Integer::sum);
@@ -45,11 +45,12 @@ final class CopierScreen extends Screen {
         top = (height - 194) / 2;
         question = addRenderableWidget(new MouseOverHelp.Button(left + 159, top + 2));
     }
-    @Override public boolean mouseScrolled(double x, double y, double horizontal, double amount) {
+    @Override public boolean mouseScrolled(double x, double y, double amount) {
         scroll = net.minecraft.util.Mth.clamp(scroll - (int) Math.signum(amount), 0, Math.max(0, materials.size() - 5));
         return true;
     }
     @Override public void render(GuiGraphics g, int mx, int my, float delta) {
+        renderBackground(g);
         super.render(g, mx, my, delta);
         RouterPanel.frame(g, left, top, 194, TintColor.WHITE);
         RouterPanel.centered(g, font, title, left + 83, top + 7, 144, RouterPanel.TEXT);

@@ -22,12 +22,14 @@ import net.minecraftforge.items.SlotItemHandler;
 public final class AirSlots {
     private AirSlots() {}
 
+    public static boolean ranged(ItemStack stack) { return stack.getItem() instanceof TargetedItem item && item.isRangeLimited(); }
+
     public interface Host {}
 
     @SubscribeEvent
     public static void opened(PlayerContainerEvent.Open event) {
         if (!(event.getContainer() instanceof ModuleMenu menu)) return;
-        if (menu.getType() == ModMenuTypes.PLAYER_MENU.get())
+        if (menu.getType() == RouterLogistics.FEED_MENU.get())
             playerFilters(menu, Options.food(menu.getLocator().getModuleStack(event.getEntity())) != 0);
         else if (menu.getType() == RouterLogistics.SOURCE_MENU.get()) disableFilters(menu);
         else if (menu.getType() == RouterLogistics.AIR_MENU.get() || menu.getType() == RouterLogistics.LIGHT_MENU.get())
@@ -95,7 +97,7 @@ public final class AirSlots {
     static boolean allowed(ModuleItem module, ItemStack stack) {
         return stack.is(ModItems.REDSTONE_AUGMENT.get())
                 || module instanceof Host && (stack.is(RouterLogistics.TIMING_AUGMENT.get()) || stack.is(ModItems.REGULATOR_AUGMENT.get()))
-                || module instanceof IRangedModule && (stack.is(ModItems.RANGE_UP_AUGMENT.get())
+                || module instanceof TargetedItem item && item.isRangeLimited() && (stack.is(ModItems.RANGE_UP_AUGMENT.get())
                 || stack.is(ModItems.RANGE_DOWN_AUGMENT.get()));
     }
 }

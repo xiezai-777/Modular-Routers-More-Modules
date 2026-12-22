@@ -143,7 +143,7 @@ public final class Allocation {
     private static void normalizeCarry(long[] carry, List<Integer> active) {
         boolean[] included = new boolean[carry.length];
         long sum = 0;
-        for (int index : active) { included[index] = true; carry[index] = net.minecraft.util.Mth.clamp(carry[index], -32_000_000_000L, 32_000_000_000L); sum += carry[index]; }
+        for (int index : active) { included[index] = true; carry[index] = Math.max(-32_000_000_000L, Math.min(32_000_000_000L, carry[index])); sum += carry[index]; }
         for (int i = 0; i < carry.length; i++) if (!included[i]) carry[i] = 0;
         long mean = Math.floorDiv(sum, active.size());
         for (int index : active) carry[index] -= mean;

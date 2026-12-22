@@ -24,7 +24,7 @@
     }
   },
   "result": {
-    "id": "mr_more_modules:efficiency_upgrade",
-    "count": 1
+    "count": 1,
+    "item": "mr_more_modules:efficiency_upgrade"
   }
 }

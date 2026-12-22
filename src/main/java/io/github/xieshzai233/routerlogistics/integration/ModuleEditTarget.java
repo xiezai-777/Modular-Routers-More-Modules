@@ -27,10 +27,10 @@ public final class ModuleEditTarget {
         var locator = menu.getLocator();
         var router = menu.getRouter();
         if (router == null) {
-            if (locator.hand() == null) return false;
+            if (locator.hand == null) return false;
         } else {
             var pos = router.getBlockPos();
-            if (router.isRemoved() || locator.routerSlot() < 0 || locator.routerSlot() >= router.getModules().getSlots()
+            if (router.isRemoved() || locator.routerSlot < 0 || locator.routerSlot >= router.getModules().getSlots()
                     || router.getLevel() != player.level() || !player.level().isLoaded(pos)
                     || locator.getRouter(player.level()).orElse(null) != router || !router.isPermitted(player)
                     || player.distanceToSqr(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5) > 64) return false;
@@ -42,8 +42,8 @@ public final class ModuleEditTarget {
     public static boolean canClick(ModuleMenu menu, Player player, AugmentHandler handler) {
         var holder = handler.getHolderStack();
         if (!current(menu, player, holder)) return false;
-        var parts = holder.getOrDefault(ModDataComponents.AUGMENTS.get(), ItemContainerContents.EMPTY);
-        return matchesSlots(parts.stream().toList(), handler.getSlots(), handler::getStackInSlot,
+        var parts = RouterCopier.augments(holder);
+        return matchesSlots(parts, handler.getSlots(), handler::getStackInSlot,
                 ItemStack.EMPTY, ItemStack::matches);
     }
 

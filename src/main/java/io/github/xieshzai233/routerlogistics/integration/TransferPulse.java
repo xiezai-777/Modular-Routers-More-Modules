@@ -45,7 +45,7 @@ final class TransferPulse {
             color = 0x800080;
         }
         if (host.mrmm$activity().shouldPulse(end.asLong(), level.getGameTime())) {
-            router.addItemBeam(new BeamData.Builder(start, end, DURATION, color).build());
+            router.addItemBeam(new BeamData(DURATION, end, color));
         }
     }
 }

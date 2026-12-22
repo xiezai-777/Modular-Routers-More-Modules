@@ -1,7 +1,7 @@
 {
-  "neoforge:conditions": [
+  "conditions": [
     {
-      "type": "neoforge:mod_loaded",
+      "type": "forge:mod_loaded",
       "modid": "ars_nouveau"
     }
   ],
@@ -27,7 +27,7 @@
     }
   },
   "result": {
-    "id": "mr_more_modules:source_module",
-    "count": 1
+    "count": 1,
+    "item": "mr_more_modules:source_module"
   }
 }

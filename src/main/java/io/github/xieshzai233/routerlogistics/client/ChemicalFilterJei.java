@@ -7,7 +7,7 @@ import java.util.Optional;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.integration.ChemicalFilterEdit;
 import io.github.xieshzai233.routerlogistics.integration.ChemicalFilterSamples;
-import me.desht.modularrouters.client.gui.module.ModuleScreen;
+import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
 import me.desht.modularrouters.container.FilterSlot;
 import me.desht.modularrouters.logic.filter.Filter;
 import mezz.jei.api.IModPlugin;
@@ -34,7 +34,7 @@ public final class ChemicalFilterJei implements IModPlugin {
         registration.addGhostIngredientHandler(ChemicalDistributorScreen.class, new Ghosts<>());
     }
 
-    private static final class Ghosts<S extends ModuleScreen> implements IGhostIngredientHandler<S> {
+    private static final class Ghosts<S extends AbstractModuleScreen> implements IGhostIngredientHandler<S> {
         @Override public <I> List<Target<I>> getTargetsTyped(S screen, ITypedIngredient<I> ingredient, boolean doStart) {
             var menu = screen.getMenu();
             ResourceLocation id = chemicalId(ingredient.getIngredient());

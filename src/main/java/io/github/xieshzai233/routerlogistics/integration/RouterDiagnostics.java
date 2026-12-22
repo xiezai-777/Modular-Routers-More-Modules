@@ -32,7 +32,7 @@ final class RouterDiagnostics {
         return pulse ? 0 : adaptive > 0 ? adaptive : standard;
     }
 
-    static String runState(RedstoneBehaviour mode, boolean powered, boolean active) {
+    static String runState(RouterRedstoneBehaviour mode, boolean powered, boolean active) {
         return switch (mode) {
             case NEVER -> "disabled";
             case PULSE -> active ? "active" : "pulse";
@@ -43,11 +43,11 @@ final class RouterDiagnostics {
     static CompoundTag snapshot(ModularRouterBlockEntity router) {
         var data = new CompoundTag();
         var mode = router.getRedstoneBehaviour();
-        boolean powered = (mode == RedstoneBehaviour.LOW || mode == RedstoneBehaviour.HIGH) && router.getRedstonePower() > 0;
+        boolean powered = (mode == RouterRedstoneBehaviour.LOW || mode == RouterRedstoneBehaviour.HIGH) && router.getRedstonePower() > 0;
         boolean active = router instanceof RouterActivity.Host host && host.mrmm$active();
         int adaptive = router instanceof AdaptiveStatus.Metrics metrics
                 && router.getUpgradeCount(RouterLogistics.ADAPTIVE.get()) > 0 ? metrics.mrmm$get(1) : 0;
-        int rate = interval(mode == RedstoneBehaviour.PULSE, router.getTickRate(), adaptive);
+        int rate = interval(mode == RouterRedstoneBehaviour.PULSE, router.getTickRate(), adaptive);
         data.putString("run", runState(mode, powered, active));
         data.putInt("interval", rate);
         int energy = router.getEnergyStorage().getEnergyStored();
@@ -135,26 +135,27 @@ final class RouterDiagnostics {
         }
     }
 
-    private static boolean targetsBlocked(ModularRouterBlockEntity router, ItemStack stack, ITargetedModule module,
+    private static boolean targetsBlocked(ModularRouterBlockEntity router, ItemStack stack, ModuleItem module,
                                           AugmentCounter augments, CompoundTag state, CompoundTag row, long now) {
         var points = Options.points(stack);
         if (points.isEmpty()) return warn(row, "unbound");
         if (!(router.getLevel() instanceof ServerLevel origin)) return false;
-        double range = module instanceof IRangedModule ranged
+        boolean limited = !(module instanceof TargetedItem item) || item.isRangeLimited();
+        double range = limited && module instanceof IRangedModule ranged
                 ? ranged.getCurrentRange(augments.getAugmentCount(ModItems.RANGE_UP_AUGMENT.get())
                         - augments.getAugmentCount(ModItems.RANGE_DOWN_AUGMENT.get())) : -1;
-        boolean checkDimension = !module.isRangeLimited() || module instanceof AirSlots.Host;
+        boolean checkDimension = !limited || module instanceof AirSlots.Host;
         boolean checkRetry = module instanceof ChemicalModuleOptions || module instanceof LogisticsModule;
         var targets = new Targets();
-        int count = Math.min(points.size(), module.getMaxTargets());
+        int count = Math.min(points.size(), 16);
         for (int i = 0; i < count; i++) {
             var target = points.get(i);
             if (range >= 0 && (!target.isSameWorld(origin)
                     || router.getBlockPos().distSqr(target.gPos.pos()) > range * range)) continue;
             targets.inRange = true;
             var dimension = target.gPos.dimension();
-            if (checkDimension && (!module.canOperateInDimension(dimension)
-                    || !module.canOperateInDimension(origin.dimension()))) continue;
+            if (checkDimension && module instanceof TargetedItem bound && (!bound.canOperateInDimension(dimension)
+                    || !bound.canOperateInDimension(origin.dimension()))) continue;
             var remote = origin.getServer().getLevel(dimension);
             if (remote == null) continue;
             targets.dimensionAvailable = true;
@@ -173,7 +174,7 @@ final class RouterDiagnostics {
         if (fault(state, row, now)) return;
         if (stack.getCount() != 1) { warn(row, "single"); return; }
         if (module instanceof PlayerPowerModule power) {
-            if (power.getOwnerProfile(stack).isEmpty()) warn(row, "unbound");
+            if (power.getOwnerID(stack) == null) warn(row, "unbound");
             else if (PlayerPowerSettings.active(stack) == 0) row.putString("status", "disabled");
             else if (router.getEnergyCapacity() == 0) warn(row, "upgrade");
             else if (energy == 0) warn(row, "energy");
@@ -189,10 +190,10 @@ final class RouterDiagnostics {
                     ? StockRouting.settings(stack).direction() : TankRouting.direction(stack);
             row.putString("direction", direction == FluidDirection.IN ? "in" : "out");
         }
-        if (module instanceof ITargetedModule targeted) {
-            if (targetsBlocked(router, stack, targeted, augments, state, row, now)) return;
+        if (!module.isDirectional()) {
+            if (targetsBlocked(router, stack, module, augments, state, row, now)) return;
         } else if (module.isDirectional()) {
-            var face = ModuleItem.getCommonSettings(stack).facing();
+            var face = me.desht.modularrouters.util.ModuleHelper.getRelativeDirection(stack);
             if (face == RelativeDirection.NONE) { warn(row, "face"); return; }
             if (chemical) {
                 var dir = router.getAbsoluteFacing(face);
@@ -208,8 +209,8 @@ final class RouterDiagnostics {
         }
         // Only air and position modules explicitly ignore saved redstone settings without an augment.
         if ((!air && !point) || augments.getAugmentCount(ModItems.REDSTONE_AUGMENT.get()) > 0) {
-            var control = ModuleItem.getRedstoneBehaviour(stack);
-            boolean powered = (control == RedstoneBehaviour.HIGH || control == RedstoneBehaviour.LOW)
+            var control = me.desht.modularrouters.util.ModuleHelper.getRedstoneBehaviour(stack);
+            boolean powered = (control == RouterRedstoneBehaviour.HIGH || control == RouterRedstoneBehaviour.LOW)
                     && router.getRedstonePower() > 0;
             if (!control.shouldRun(powered, false)) {
                 row.putString("status", runState(control, powered, false));

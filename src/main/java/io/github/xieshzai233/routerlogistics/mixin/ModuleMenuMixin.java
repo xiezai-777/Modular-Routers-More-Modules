@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ModuleMenuMixin {
     @Shadow @Final private AugmentHandler augmentHandler;
 
-    @Inject(method = "clicked", at = @At("HEAD"), cancellable = true)
+    @Inject(method = {"clicked", "m_150399_"}, at = @At("HEAD"), cancellable = true)
     private void mrmm$guard(int slot, int button, ClickType type, Player player, CallbackInfo ci) {
         var menu = (ModuleMenu) (Object) this;
         var stack = augmentHandler.getHolderStack();

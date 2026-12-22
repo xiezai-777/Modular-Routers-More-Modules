@@ -1,6 +1,6 @@
 package io.github.xieshzai233.routerlogistics.client;
 
-import me.desht.modularrouters.client.gui.module.ModuleScreen;
+import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
 import me.desht.modularrouters.core.ModBlocks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,7 +22,7 @@ final class TransferDirectionIcons {
                 .map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 
-    static void addHelp(ModuleScreen screen, boolean targetOnly, Component description) {
+    static void addHelp(AbstractModuleScreen screen, boolean targetOnly, String description) {
         int left = screen.getGuiLeft(), top = screen.getGuiTop();
         int x = left + BUTTON_X, y = top + BUTTON_Y;
         screen.getMouseOverHelp().addHelpRegion(x + (targetOnly ? ICON_STEP : -ICON_STEP) - 2, y - 2,

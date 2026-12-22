@@ -1,7 +1,7 @@
 {
-  "neoforge:conditions": [
+  "conditions": [
     {
-      "type": "neoforge:mod_loaded",
+      "type": "forge:mod_loaded",
       "modid": "mekanism"
     }
   ],
@@ -25,7 +25,7 @@
     }
   ],
   "result": {
-    "id": "mr_more_modules:chemical_module_mk3",
-    "count": 1
+    "count": 1,
+    "item": "mr_more_modules:chemical_module_mk3"
   }
 }

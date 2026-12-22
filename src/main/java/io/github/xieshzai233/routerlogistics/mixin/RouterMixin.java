@@ -34,7 +34,7 @@ abstract class RouterMixin implements AdaptiveStatus.Metrics, RouterActivity.Hos
     @Unique private ModularRouterBlockEntity mrmm$self() { return (ModularRouterBlockEntity) (Object) this; }
 
     // The only two calls are the eligibility check and the successful operation's fee.
-    @Redirect(method = "runAllModules", at = @At(value = "INVOKE",
+    @Redirect(method = "executeModules", at = @At(value = "INVOKE",
             target = "Lme/desht/modularrouters/logic/compiled/CompiledModule;getEnergyCost()I"), require = 2)
     private int mrmm$fee(CompiledModule module) {
         return RouterRates.cost(module.getEnergyCost(), mrmm$self().getUpgradeCount(RouterLogistics.EFFICIENCY.get()));
@@ -47,15 +47,15 @@ abstract class RouterMixin implements AdaptiveStatus.Metrics, RouterActivity.Hos
         mrmm$observations = null;
     }
 
-    @Inject(method = "runAllModules", at = @At("HEAD"))
-    private void mrmm$begin(boolean powered, boolean pulsed, CallbackInfoReturnable<Boolean> result) {
+    @Inject(method = "executeModules", at = @At("HEAD"))
+    private void mrmm$begin(boolean pulsed, CallbackInfo result) {
         ManagedLight.beginPass(mrmm$self());
     }
 
-    @Inject(method = "runAllModules", at = @At("RETURN"))
-    private void mrmm$ran(boolean powered, boolean pulsed, CallbackInfoReturnable<Boolean> result) {
+    @Inject(method = "executeModules", at = @At("RETURN"))
+    private void mrmm$ran(boolean pulsed, CallbackInfo result) {
         mrmm$pulse |= pulsed;
-        if (result.getReturnValueZ() || pulsed) mrmm$idle = 0;
+        if (active || pulsed) mrmm$idle = 0;
     }
 
     @Redirect(method = "serverTick", at = @At(value = "INVOKE",

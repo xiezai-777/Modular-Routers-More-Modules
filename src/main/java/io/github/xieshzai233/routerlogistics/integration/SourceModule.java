@@ -1,9 +1,7 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
 import com.hollingsworth.arsnouveau.common.block.tile.SourceJarTile;
-import com.hollingsworth.arsnouveau.common.items.data.BlockFillContents;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
-import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.SourceTransfer;
 import java.util.List;
@@ -52,8 +50,13 @@ public final class SourceModule extends TargetedItem implements IRangedModule, I
 
     private static boolean ordinaryItem(ItemStack stack) {
         return stack.getCount() == 1 && stack.is(BlockRegistry.SOURCE_JAR.get().asItem())
-                // A command-created legacy block entity payload could override or carry conflicting contents.
-                && !stack.has(DataComponents.BLOCK_ENTITY_DATA);
+                && (!stack.hasTag() || !stack.getTag().contains("BlockEntityTag")
+                    || stack.getTag().contains("BlockEntityTag", net.minecraft.nbt.Tag.TAG_COMPOUND));
+    }
+
+    private static int contents(ItemStack stack) {
+        var tag = stack.getTagElement("BlockEntityTag");
+        return tag == null ? 0 : tag.getInt("source");
     }
 
     private static final class Logic extends BaseLogic {
@@ -87,7 +90,7 @@ public final class SourceModule extends TargetedItem implements IRangedModule, I
                 RouterActivity.record(router, moduleStack, RouterActivity.Outcome.CONTAINER, 0);
                 return false;
             }
-            int buffered = BlockFillContents.get(original), stored = tile.getSource(), capacity = tile.getMaxSource();
+            int buffered = contents(original), stored = tile.getSource(), capacity = tile.getMaxSource();
             // Both ends are the same ordinary jar type; its default capacity is 10,000 in the pinned Ars version.
             int itemCapacity = 10_000;
             int senderBefore = inbound ? stored : buffered, receiverBefore = inbound ? buffered : stored;
@@ -99,13 +102,15 @@ public final class SourceModule extends TargetedItem implements IRangedModule, I
             }
             int newBufferAmount = inbound ? move.receiverAfter() : move.senderAfter();
             var updated = original.copy();
-            if (newBufferAmount == 0) updated.remove(DataComponentRegistry.BLOCK_FILL_CONTENTS);
-            else updated.set(DataComponentRegistry.BLOCK_FILL_CONTENTS, new BlockFillContents(newBufferAmount));
+            var data = updated.getOrCreateTagElement("BlockEntityTag");
+            if (newBufferAmount == 0) data.remove("source");
+            else data.putInt("source", newBufferAmount);
+            if (data.isEmpty()) updated.removeTagKey("BlockEntityTag");
             SourceTransfer.Port buffer = new SourceTransfer.Port() {
                 private ItemStack expected = original;
                 @Override public boolean at(int amount) {
                     return !router.isRemoved() && router.getBufferItemStack() == expected && ordinaryItem(expected)
-                            && BlockFillContents.get(expected) == amount;
+                            && contents(expected) == amount;
                 }
                 @Override public void set(int amount) {
                     expected = amount == buffered ? original : updated;

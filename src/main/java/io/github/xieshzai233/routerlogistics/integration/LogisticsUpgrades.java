@@ -13,7 +13,7 @@ public final class LogisticsUpgrades {
     private LogisticsUpgrades() {}
 
     public static final class Efficiency extends UpgradeItem {
-        @Override public int getInstalledStackLimit() { return 4; }
+        @Override public int getStackLimit(int slot) { return 4; }
         @Override protected void addExtraInformation(ItemStack stack, List<Component> lines) {
             lines.add(Component.translatable("item.mr_more_modules.efficiency_upgrade.info"));
         }
@@ -30,7 +30,7 @@ public final class LogisticsUpgrades {
                     AirTransfer.BONUS_PER_UPGRADE, AirTransfer.MAX_UPGRADES));
         }
 
-        @Override public int getInstalledStackLimit() { return AirTransfer.MAX_UPGRADES; }
+        @Override public int getStackLimit(int slot) { return AirTransfer.MAX_UPGRADES; }
     }
 
     public static final class ChemicalTransfer extends UpgradeItem {
@@ -39,7 +39,6 @@ public final class LogisticsUpgrades {
         }
 
         @Override public TintColor getItemTint() { return TintColor.WHITE; }
-        @Override public int getInstalledStackLimit() { return 35; }
-        @Override public boolean isCompatibleWith(UpgradeItem other) { return true; }
+        @Override public int getStackLimit(int slot) { return 35; }
     }
 }

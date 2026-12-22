@@ -21,7 +21,7 @@
     }
   },
   "result": {
-    "id": "mr_more_modules:timing_augment",
-    "count": 1
+    "count": 1,
+    "item": "mr_more_modules:timing_augment"
   }
 }

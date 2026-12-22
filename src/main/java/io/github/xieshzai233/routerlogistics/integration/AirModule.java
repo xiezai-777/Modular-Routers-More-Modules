@@ -53,12 +53,17 @@ class AirModule extends TargetedItem implements IPositionProvider, TransferModul
         return crossDimension ? costs.senderModule3EnergyCost.get() : costs.senderModule2EnergyCost.get();
     }
 
+    private static me.desht.pneumaticcraft.api.tileentity.IAirHandlerMachine machine(Level level,
+            net.minecraft.core.BlockPos pos, net.minecraft.core.Direction side) {
+        var tile = level.getBlockEntity(pos);
+        return tile == null ? null : tile.getCapability(PNCCapabilities.AIR_HANDLER_MACHINE_CAPABILITY, side).orElse(null);
+    }
+
     @Override public boolean isValidTarget(UseOnContext context) {
         var level = context.getLevel();
         var pos = context.getClickedPos();
         return level.isLoaded(pos) && canOperateInDimension(level.dimension())
-                && TransferProbe.read(TransferProbe.Op.AIR_TARGET, () -> level.getCapability(
-                PNCCapabilities.AIR_HANDLER_MACHINE, pos, context.getClickedFace()) != null, false);
+                && TransferProbe.read(TransferProbe.Op.AIR_TARGET, () -> machine(level, pos, context.getClickedFace()) != null, false);
     }
 
     @Override public String getRegulatorTranslationKey(ItemStack stack) {
@@ -130,8 +135,8 @@ class AirModule extends TargetedItem implements IPositionProvider, TransferModul
                 // A failed probe must supersede the previous transfer, even when a capability throws.
                 RouterActivity.record(router, moduleStack, RouterActivity.Outcome.UNAVAILABLE, 0);
                 var prepared = TransferProbe.read(TransferProbe.Op.AIR_TARGET, () -> {
-                    var tank = updated.getCapability(PNCCapabilities.AIR_HANDLER_ITEM);
-                    var machine = level.getCapability(PNCCapabilities.AIR_HANDLER_MACHINE, pos, target.face);
+                    var tank = updated.getCapability(PNCCapabilities.AIR_HANDLER_ITEM_CAPABILITY).orElse(null);
+                    var machine = machine(level, pos, target.face);
                     if (tank == null || machine == null) {
                         RouterActivity.record(router, moduleStack,
                                 tank == null ? RouterActivity.Outcome.CONTAINER : RouterActivity.Outcome.TARGET, 0);
@@ -163,7 +168,7 @@ class AirModule extends TargetedItem implements IPositionProvider, TransferModul
                         private ItemStack expected = original;
                         @Override public boolean at(int amount) {
                             if (router.isRemoved() || router.getBufferItemStack() != expected || expected.getCount() != 1) return false;
-                            var current = expected.getCapability(PNCCapabilities.AIR_HANDLER_ITEM);
+                            var current = expected.getCapability(PNCCapabilities.AIR_HANDLER_ITEM_CAPABILITY).orElse(null);
                             return current != null && current.getAir() == amount;
                         }
                         @Override public void set(int amount) {
@@ -173,8 +178,7 @@ class AirModule extends TargetedItem implements IPositionProvider, TransferModul
                     };
                     SourceTransfer.Port world = new SourceTransfer.Port() {
                         @Override public boolean at(int amount) {
-                            return level.isLoaded(pos) && level.getCapability(PNCCapabilities.AIR_HANDLER_MACHINE,
-                                    pos, target.face) == machine && machine.getAir() == amount
+                            return level.isLoaded(pos) && machine(level, pos, target.face) == machine && machine.getAir() == amount
                                     && (amount != stored || machine.getPressure() == measured)
                                     && machine.getVolume() == volume && machine.getDangerPressure() == danger
                                     && (inbound || AirTransfer.capacity(machine.getVolume(), machine.getDangerPressure())

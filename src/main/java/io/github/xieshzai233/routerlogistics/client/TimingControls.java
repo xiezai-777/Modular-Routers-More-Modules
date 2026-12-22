@@ -3,7 +3,7 @@ package io.github.xieshzai233.routerlogistics.client;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.integration.TimingEdit;
 import io.github.xieshzai233.routerlogistics.integration.TimingSettings;
-import me.desht.modularrouters.client.ModularRoutersClient;
+import me.desht.modularrouters.client.ClientSetup;
 import me.desht.modularrouters.client.gui.MouseOverHelp;
 import me.desht.modularrouters.client.gui.widgets.textfield.IntegerTextField;
 import me.desht.modularrouters.client.util.ClientUtil;
@@ -77,15 +77,15 @@ final class TimingControls {
         // The host retains regions on resize. Only the current pair of fields can show help.
         int version = ++layoutVersion;
         help.addHelpRegion(delayLeft, delayTop, delayLeft + 82, delayTop + 24,
-                text("delay.hint"), screen -> visible && layoutVersion == version);
+                "gui.mr_more_modules.timing.delay.hint", screen -> visible && layoutVersion == version);
         help.addHelpRegion(cooldownLeft, cooldownTop, cooldownLeft + 82, cooldownTop + 24,
-                text("cooldown.hint"), screen -> visible && layoutVersion == version);
+                "gui.mr_more_modules.timing.cooldown.hint", screen -> visible && layoutVersion == version);
         OPEN.put(menu.containerId, this);
         refreshVisibility();
     }
 
     private static IntegerTextField field(Font font, int x, int y, String name, int value) {
-        var field = new IntegerTextField(font, x, y, 59, 13, Range.of(0, TimingSettings.MAX_TICKS));
+        var field = new IntegerTextField(((me.desht.modularrouters.client.gui.module.AbstractModuleScreen) net.minecraft.client.Minecraft.getInstance().screen).getOrCreateTextFieldManager(), font, x, y, 59, 13, Range.between(0, TimingSettings.MAX_TICKS));
         field.setValue(value);
         field.setIncr(1, 10);
         field.setMessage(text(name));
@@ -118,7 +118,7 @@ final class TimingControls {
 
     private boolean menuStillOpen() {
         var screen = net.minecraft.client.Minecraft.getInstance().screen;
-        return screen instanceof me.desht.modularrouters.client.gui.module.ModuleScreen moduleScreen
+        return screen instanceof me.desht.modularrouters.client.gui.module.AbstractModuleScreen moduleScreen
                 && moduleScreen.getMenu().containerId == menu.containerId;
     }
 
@@ -141,7 +141,7 @@ final class TimingControls {
     static void receive(TimingEdit.Rejected rejected) {
         OPEN.entrySet().removeIf(entry -> {
             var screen = net.minecraft.client.Minecraft.getInstance().screen;
-            return !(screen instanceof me.desht.modularrouters.client.gui.module.ModuleScreen moduleScreen)
+            return !(screen instanceof me.desht.modularrouters.client.gui.module.AbstractModuleScreen moduleScreen)
                     || moduleScreen.getMenu().containerId != entry.getKey();
         });
         var controls = OPEN.get(rejected.menuId());
@@ -166,7 +166,7 @@ final class TimingControls {
 
     void beforeKey(int key) {
         if (key == GLFW.GLFW_KEY_ESCAPE || ClientUtil.isInvKey(key)
-                || ModularRoutersClient.keybindConfigure.getKey().getValue() == key) flush();
+                || ClientSetup.keybindConfigure.getKey().getValue() == key) flush();
     }
 
     boolean contains(double mx, double my) { return visible && mx >= x && mx < x + width && my >= y && my < y + height; }

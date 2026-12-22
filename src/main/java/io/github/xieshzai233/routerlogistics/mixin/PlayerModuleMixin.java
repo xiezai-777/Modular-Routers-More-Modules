@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.*;
 
 @Mixin(value = CompiledPlayerModule.class, remap = false)
 abstract class PlayerModuleMixin {
+    @Shadow @Final private java.util.UUID playerId;
     @Unique private int mrmm$feeding;
     @Inject(method = "<init>", at = @At("RETURN"))
     private void mrmm$mode(ModularRouterBlockEntity router, ItemStack stack, CallbackInfo ci) {
@@ -19,6 +20,6 @@ abstract class PlayerModuleMixin {
     @Inject(method = "execute", at = @At("HEAD"), cancellable = true)
     private void mrmm$feed(ModularRouterBlockEntity router, CallbackInfoReturnable<Boolean> ci) {
         if (mrmm$feeding != 0)
-            ci.setReturnValue(Feeding.tryFeed(router, ((CompiledPlayerModule) (Object) this).getPlayerId(), mrmm$feeding));
+            ci.setReturnValue(Feeding.tryFeed(router, playerId, mrmm$feeding));
     }
 }

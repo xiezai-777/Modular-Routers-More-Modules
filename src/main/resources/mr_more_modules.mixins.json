@@ -6,10 +6,9 @@
   "mixins": [
     "RouterMixin",
     "PlayerModuleMixin",
-    "ModuleMenuMixin"
-  ],
-  "client": [
-    "PlayerScreenRegistrationMixin"
+    "ModuleMenuMixin",
+    "PlayerMenuMixin",
+    "RouterMenuMixin"
   ],
   "injectors": {
     "defaultRequire": 1
