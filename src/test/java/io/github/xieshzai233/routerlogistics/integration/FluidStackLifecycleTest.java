@@ -45,7 +45,7 @@ class FluidStackLifecycleTest {
     private static CompoundTag roundTrip(CompoundTag state) throws IOException {
         var bytes = new ByteArrayOutputStream();
         NbtIo.writeCompressed(state, bytes);
-        return NbtIo.readCompressed(new ByteArrayInputStream(bytes.toByteArray()), NbtAccounter.unlimitedHeap());
+        return NbtIo.readCompressed(new ByteArrayInputStream(bytes.toByteArray()));
     }
 
     private static CompoundTag water(int amount) {

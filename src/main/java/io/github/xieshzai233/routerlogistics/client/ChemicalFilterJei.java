@@ -57,14 +57,7 @@ public final class ChemicalFilterJei implements IModPlugin {
         private static ResourceLocation chemicalId(Object ingredient) {
             if (!ModList.get().isLoaded("mekanism")) return null;
             if (ingredient instanceof ItemStack stack) return ChemicalFilterSamples.idFromContainer(stack);
-            if (ingredient == null || !ingredient.getClass().getName().equals("mekanism.api.chemical.ChemicalStack")) return null;
-            try {
-                if ((boolean) ingredient.getClass().getMethod("isRadioactive").invoke(ingredient)) return null;
-                Object id = ingredient.getClass().getMethod("getTypeRegistryName").invoke(ingredient);
-                return id instanceof ResourceLocation location ? location : null;
-            } catch (ReflectiveOperationException | RuntimeException ignored) {
-                return null;
-            }
+            return ChemicalFilterSamples.sampleId(ingredient);
         }
 
         @Override public void onComplete() {}

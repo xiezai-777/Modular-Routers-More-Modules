@@ -8,11 +8,11 @@ import org.junit.jupiter.api.Test;
 
 class TankTransportPackagingTest {
     @Test void coreIsNotDeclaredAsARuntimeDependency() throws Exception {
-        assertFalse(text("META-INF/neoforge.mods.toml").contains("routerupgradecore"));
+        assertFalse(text("META-INF/mods.toml").contains("routerupgradecore"));
     }
 
     @Test void retiredUpgradeHasNoCraftingRecipe() {
-        assertNull(getClass().getResource("/data/mr_more_modules/recipe/chemical_mode_upgrade.json"));
+        assertNull(getClass().getResource("/data/mr_more_modules/recipes/chemical_mode_upgrade.json"));
     }
 
     @Test void eachTransportModuleShipsWithVisualsAndRecipe() throws Exception {
@@ -20,7 +20,7 @@ class TankTransportPackagingTest {
                 "chemical_distribution_module", "fluid_module_mk3")) {
             assertTrue(text("assets/mr_more_modules/models/item/" + id + ".json").contains("mr_more_modules:item/" + id));
             assertNotNull(getClass().getResource("/assets/mr_more_modules/textures/item/" + id + ".png"));
-            assertTrue(text("data/mr_more_modules/recipe/" + id + ".json").contains("mr_more_modules:" + id));
+            assertTrue(text("data/mr_more_modules/recipes/" + id + ".json").contains("mr_more_modules:" + id));
         }
     }
 
@@ -29,15 +29,15 @@ class TankTransportPackagingTest {
     }
 
     @Test void mekanismIsOptionalAndOnlyChemicalRecipesRequireIt() throws Exception {
-        assertTrue(text("META-INF/neoforge.mods.toml").contains("modId=\"mekanism\"\ntype=\"optional\""));
+        assertTrue(text("META-INF/mods.toml").contains("modId=\"mekanism\"\nmandatory=false"));
         for (String id : List.of("chemical_module_mk1", "chemical_module_mk2", "chemical_module_mk3",
                 "chemical_distribution_module")) {
-            String recipe = text("data/mr_more_modules/recipe/" + id + ".json");
-            assertTrue(recipe.contains("\"neoforge:conditions\"") && recipe.contains("\"neoforge:mod_loaded\"")
+            String recipe = text("data/mr_more_modules/recipes/" + id + ".json");
+            assertTrue(recipe.contains("\"conditions\"") && recipe.contains("\"forge:mod_loaded\"")
                     && recipe.contains("\"modid\": \"mekanism\""), id);
         }
         for (String id : List.of("fluid_module_mk3", "fluid_distribution_module", "timing_augment")) {
-            assertFalse(text("data/mr_more_modules/recipe/" + id + ".json").contains("mekanism"), id);
+            assertFalse(text("data/mr_more_modules/recipes/" + id + ".json").contains("mekanism"), id);
         }
     }
 

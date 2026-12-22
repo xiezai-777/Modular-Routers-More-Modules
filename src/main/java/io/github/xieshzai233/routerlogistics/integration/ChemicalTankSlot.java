@@ -1,99 +1,99 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
-import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.TransferProbe;
-import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import io.github.xieshzai233.routerlogistics.logic.TransferSettlement;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import mekanism.api.Action;
 import mekanism.api.chemical.ChemicalStack;
+import mekanism.api.chemical.ChemicalType;
 import mekanism.api.chemical.IChemicalHandler;
+import mekanism.api.chemical.gas.GasStack;
+import mekanism.api.chemical.gas.attribute.GasAttributes;
+import mekanism.common.capabilities.Capabilities;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.capabilities.BlockCapability;
-import net.minecraftforge.capabilities.ItemCapability;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.common.capabilities.ICapabilityProvider;
 
-/** The installed container is the inventory; this adapter never stores a separate chemical stack. */
-public final class ChemicalTankSlot {
-    private static final ResourceLocation ID = new ResourceLocation("mekanism", "chemical_handler");
-    /**
-     * Mekanism owns this capability name. Creation is guarded so a mismatched registration degrades to
-     * "no chemical support" instead of failing class initialisation and taking the mod down with it.
-     */
-    public static final ItemCapability<IChemicalHandler, Void> ITEM = createItem();
-    public static final BlockCapability<IChemicalHandler, Direction> BLOCK = createBlock();
+/** Mekanism 10.4 exposes one capability per chemical family. Only scan order is shared. */
+final class ChemicalTankSlot {
+    private record Tank(IChemicalHandler<?, ?> handler, int index) {}
+    private final List<Tank> tanks = new ArrayList<>();
+    private final EnumMap<ChemicalType, IChemicalHandler<?, ?>> handlers = new EnumMap<>(ChemicalType.class);
+    private final BooleanSupplier current;
 
-    private ChemicalTankSlot() {}
-
-    private static ItemCapability<IChemicalHandler, Void> createItem() {
-        try {
-            return ItemCapability.createVoid(ID, IChemicalHandler.class);
-        } catch (RuntimeException | LinkageError failure) {
-            RouterLogistics.LOGGER.error("Chemical item capability {} is unavailable", ID, failure);
-            return null;
-        }
+    private ChemicalTankSlot(ICapabilityProvider provider, Direction side, BooleanSupplier current) {
+        this.current = current;
+        provider.getCapability(Capabilities.GAS_HANDLER, side).ifPresent(h -> add(ChemicalType.GAS, h));
+        provider.getCapability(Capabilities.INFUSION_HANDLER, side).ifPresent(h -> add(ChemicalType.INFUSION, h));
+        provider.getCapability(Capabilities.PIGMENT_HANDLER, side).ifPresent(h -> add(ChemicalType.PIGMENT, h));
+        provider.getCapability(Capabilities.SLURRY_HANDLER, side).ifPresent(h -> add(ChemicalType.SLURRY, h));
     }
 
-    private static BlockCapability<IChemicalHandler, Direction> createBlock() {
-        try {
-            return BlockCapability.createSided(ID, IChemicalHandler.class);
-        } catch (RuntimeException | LinkageError failure) {
-            RouterLogistics.LOGGER.error("Chemical block capability {} is unavailable", ID, failure);
-            return null;
-        }
+    private void add(ChemicalType family, IChemicalHandler<?, ?> handler) {
+        handlers.put(family, handler);
+        int count = handler.getTanks();
+        for (int i = 0; i < count; i++) tanks.add(new Tank(handler, i));
     }
 
-    public static IChemicalHandler installed(ModularRouterBlockEntity router) {
-        if (ITEM == null) return null;
+    private ChemicalTankSlot available() {
+        return tanks.isEmpty() || !current.getAsBoolean() ? null : this;
+    }
+
+    static ChemicalTankSlot at(Level level, BlockPos pos, Direction face) {
+        var block = level.getBlockEntity(pos);
+        return block == null ? null : new ChemicalTankSlot(block, face,
+                () -> !block.isRemoved() && level.isLoaded(pos) && level.getBlockEntity(pos) == block).available();
+    }
+
+    static ChemicalTankSlot installed(ModularRouterBlockEntity router) {
         return TransferProbe.read(TransferProbe.Op.INSTALLED_CHEMICAL_TANK, () -> {
             ItemStack stack = router.getBufferItemStack();
             if (stack.isEmpty() || stack.getCount() != 1) return null;
-            var handler = router.getBufferCapability(ITEM);
-            BooleanSupplier current = () -> !router.isRemoved() && router.getBufferItemStack() == stack && stack.getCount() == 1;
-            return handler == null || !current.getAsBoolean() ? null : new Installed(handler, current);
+            return new ChemicalTankSlot(stack, null, () -> !router.isRemoved()
+                    && router.getBufferItemStack() == stack && stack.getCount() == 1).available();
         }, null);
     }
 
-    // Preserve the item's own multi-tank insertion policy, including its simulated offers.
-    private record Installed(IChemicalHandler tank, BooleanSupplier current) implements IChemicalHandler {
-        private ChemicalStack invoke(Action action, Supplier<ChemicalStack> operation, ChemicalStack rejected) {
-            if (action.execute()) return TransferSettlement.guardedWrite(current, operation, rejected);
-            return current.getAsBoolean() ? operation.get() : rejected;
-        }
-
-        @Override public int getChemicalTanks() { return current.getAsBoolean() ? tank.getChemicalTanks() : 0; }
-        @Override public ChemicalStack getChemicalInTank(int slot) {
-            return current.getAsBoolean() ? tank.getChemicalInTank(slot) : ChemicalStack.EMPTY;
-        }
-        @Override public long getChemicalTankCapacity(int slot) {
-            return current.getAsBoolean() ? tank.getChemicalTankCapacity(slot) : 0;
-        }
-        @Override public boolean isValid(int slot, ChemicalStack stack) {
-            return current.getAsBoolean() && tank.isValid(slot, stack);
-        }
-        @Override public void setChemicalInTank(int slot, ChemicalStack stack) {
-            if (!TransferSettlement.guardedWrite(current, () -> {
-                tank.setChemicalInTank(slot, stack);
-                return true;
-            }, false)) throw new IllegalStateException("Chemical tank removed");
-        }
-        @Override public ChemicalStack extractChemical(int slot, long amount, Action action) {
-            return invoke(action, () -> tank.extractChemical(slot, amount, action), ChemicalStack.EMPTY);
-        }
-        @Override public ChemicalStack insertChemical(int slot, ChemicalStack stack, Action action) {
-            return invoke(action, () -> tank.insertChemical(slot, stack, action), stack);
-        }
-        @Override public ChemicalStack insertChemical(ChemicalStack stack, Action action) {
-            return invoke(action, () -> tank.insertChemical(stack, action), stack);
-        }
+    static ChemicalTankSlot onCopy(ItemStack copy) {
+        return TransferProbe.read(TransferProbe.Op.STAGED_CHEMICAL_TANK, () -> copy.isEmpty() || copy.getCount() != 1
+                ? null : new ChemicalTankSlot(copy, null, () -> true).available(), null);
     }
 
-    /** Obtain an isolated item-backed handler for planning; never commit a simulation to the router. */
-    public static IChemicalHandler onCopy(ItemStack copy) {
-        if (ITEM == null) return null;
-        return TransferProbe.read(TransferProbe.Op.STAGED_CHEMICAL_TANK, () -> copy.isEmpty() || copy.getCount() != 1
-                ? null : copy.getCapability(ITEM), null);
+    int getChemicalTanks() { return current.getAsBoolean() ? tanks.size() : 0; }
+    ChemicalStack<?> getChemicalInTank(int slot) {
+        Tank tank = tanks.get(slot);
+        return tank.handler.getChemicalInTank(tank.index);
+    }
+
+    private ChemicalStack<?> invoke(Action action, Supplier<ChemicalStack<?>> operation, ChemicalStack<?> rejected) {
+        if (action.execute()) return TransferSettlement.guardedWrite(current, operation, rejected);
+        return current.getAsBoolean() ? operation.get() : rejected;
+    }
+
+    ChemicalStack<?> extractChemical(int slot, long amount, Action action) {
+        Tank tank = tanks.get(slot);
+        return invoke(action, () -> tank.handler.extractChemical(tank.index, amount, action), GasStack.EMPTY);
+    }
+
+    // Java cannot express the link between a chemical family enum and the handler's stack parameter.
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    ChemicalStack<?> insertChemical(ChemicalStack<?> stack, Action action) {
+        IChemicalHandler handler = handlers.get(ChemicalType.getTypeFor(stack));
+        return handler == null ? stack : invoke(action, () -> handler.insertChemical(stack, action), stack);
+    }
+
+    static boolean radioactive(ChemicalStack<?> stack) { return stack.has(GasAttributes.Radiation.class); }
+    static boolean same(ChemicalStack<?> a, ChemicalStack<?> b) { return a.getType() == b.getType(); }
+    static ChemicalStack<?> sized(ChemicalStack<?> stack, long amount) {
+        var copy = stack.copy();
+        copy.setAmount(amount);
+        return copy;
     }
 }

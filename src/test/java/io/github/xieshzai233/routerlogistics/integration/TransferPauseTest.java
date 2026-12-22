@@ -20,7 +20,7 @@ class TransferPauseTest {
     private static CompoundTag reload(CompoundTag state) throws IOException {
         var bytes = new ByteArrayOutputStream();
         NbtIo.writeCompressed(state, bytes);
-        return NbtIo.readCompressed(new ByteArrayInputStream(bytes.toByteArray()), NbtAccounter.unlimitedHeap());
+        return NbtIo.readCompressed(new ByteArrayInputStream(bytes.toByteArray()));
     }
 
     @Test void airPauseRetainsCrossDimensionEvidenceThroughReload() throws IOException {

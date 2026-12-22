@@ -20,7 +20,6 @@ import me.desht.modularrouters.logic.ModuleTarget;
 import me.desht.modularrouters.logic.compiled.CompiledModule;
 import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import mekanism.api.chemical.ChemicalStack;
-import mekanism.api.chemical.IChemicalHandler;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
@@ -68,7 +67,7 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
         return stack.isEmpty() || ChemicalFilterSamples.idFromContainer(stack) != null;
     }
 
-    public static ChemicalStack chemicalFrom(ItemStack stack) {
+    public static ChemicalStack<?> chemicalFrom(ItemStack stack) {
         var handler = ChemicalTankSlot.onCopy(stack.copyWithCount(1));
         if (handler == null) return null;
         return TransferProbe.read(TransferProbe.Op.CHEMICAL_FILTER_SAMPLE, () -> {
@@ -91,9 +90,9 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
             return !ModularRouters.getDimensionBlacklist().test(dimension.location());
         }
         @Override public boolean isValidTarget(UseOnContext context) {
-            return ChemicalTankSlot.BLOCK != null && context.getLevel().isLoaded(context.getClickedPos())
+            return context.getLevel().isLoaded(context.getClickedPos())
                     && TransferProbe.read(TransferProbe.Op.CHEMICAL_MODULE_BINDING,
-                    () -> context.getLevel().getCapability(ChemicalTankSlot.BLOCK, context.getClickedPos(),
+                    () -> ChemicalTankSlot.at(context.getLevel(), context.getClickedPos(),
                             context.getClickedFace()) != null, false);
         }
     }
@@ -112,7 +111,7 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
         private final Variant variant;
         private boolean executing;
         /** Filter samples are fixed while compiled; a filter edit recompiles the module. Null until read successfully. */
-        private List<ChemicalStack> samples;
+        private List<ChemicalStack<?>> samples;
 
         Logic(ModularRouterBlockEntity router, ItemStack stack, Variant variant) {
             super(router, stack);
@@ -153,8 +152,8 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
             }
             if (SettingsStore.quarantine(state, null).active()) SettingsStore.storeQuarantine(state, null, Quarantine.CLEAR);
             boolean whitelist = !getFilter().isBlacklist();
-            Predicate<ChemicalStack> filter = stack -> !stack.isRadioactive()
-                    && SampleFilter.allows(samples, whitelist, sample -> ChemicalStack.isSameChemical(sample, stack));
+            Predicate<ChemicalStack<?>> filter = stack -> !ChemicalTankSlot.radioactive(stack)
+                    && SampleFilter.allows(samples, whitelist, sample -> ChemicalTankSlot.same(sample, stack));
             int batchMultiplier = 1 << Math.min(3, getAugmentCount(RouterLogistics.CHEMICAL_TRANSFER_AUGMENT::get));
             int base = (int) Math.min(ChemicalRates.MODULE_CAP, (long) UNIT_RATE * getItemsPerTick(router) * batchMultiplier);
             int upgrades = router.getUpgradeCount(RouterLogistics.CHEMICAL_TRANSFER_UPGRADE.get());
@@ -197,7 +196,7 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
             }
         }
 
-        private List<ChemicalStack> filterSamples() {
+        private List<ChemicalStack<?>> filterSamples() {
             if (samples != null) return samples;
             var raw = getFilter().getRawStacks();
             var read = raw.stream().map(ChemicalModule::chemicalFrom).filter(java.util.Objects::nonNull).toList();
@@ -206,10 +205,10 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
             return samples;
         }
 
-        private int transfer(ModularRouterBlockEntity router, CompoundTag state, ChemicalBudget.Pass pass, IChemicalHandler source, IChemicalHandler dest,
+        private int transfer(ModularRouterBlockEntity router, CompoundTag state, ChemicalBudget.Pass pass, ChemicalTankSlot source, ChemicalTankSlot dest,
                              String key, FluidDirection direction, ChemicalTransfer.Candidate candidate, int limit) {
             int simulatedCapacity = ChemicalTransfer.capacity(dest,
-                    candidate.sample().copyWithAmount(Math.min(limit, candidate.sample().getAmount())));
+                    ChemicalTankSlot.sized(candidate.sample(), Math.min(limit, candidate.sample().getAmount())));
             if (simulatedCapacity <= 0) return 0;
             var origin = TransferJournal.origin(router);
             var result = ChemicalTransfer.move(source, dest, candidate, limit, simulatedCapacity);
@@ -217,7 +216,7 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
             if (result.pending() != null) {
                 var lookup = router.nonNullLevel().registryAccess();
                 TransferJournal.settlementFault(router, state, origin, key, key, direction, "chemical",
-                        result, stack -> stack.saveOptional(lookup));
+                        result, stack -> stack.write(new CompoundTag()));
                 router.setChanged();
             } else if (result.extracted() > 0) {
                 router.setChanged();
@@ -226,8 +225,8 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
             return (int) result.delivered();
         }
 
-        private int gatherOrSend(ModularRouterBlockEntity router, CompoundTag state, ChemicalBudget.Pass pass, IChemicalHandler tank, IChemicalHandler remote,
-                                 String key, int limit, Predicate<ChemicalStack> filter, boolean pull) {
+        private int gatherOrSend(ModularRouterBlockEntity router, CompoundTag state, ChemicalBudget.Pass pass, ChemicalTankSlot tank, ChemicalTankSlot remote,
+                                 String key, int limit, Predicate<ChemicalStack<?>> filter, boolean pull) {
             var source = pull ? remote : tank;
             var dest = pull ? tank : remote;
             var direction = pull ? FluidDirection.IN : FluidDirection.OUT;
@@ -242,8 +241,8 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
             return 0;
         }
 
-        private int route(ModularRouterBlockEntity router, CompoundTag state, ChemicalBudget.Pass pass, IChemicalHandler tank,
-                          Predicate<ChemicalStack> filter, int limit,
+        private int route(ModularRouterBlockEntity router, CompoundTag state, ChemicalBudget.Pass pass, ChemicalTankSlot tank,
+                          Predicate<ChemicalStack<?>> filter, int limit,
                           io.github.xieshzai233.routerlogistics.integration.StockRouting.DistributorSettings settings) {
             var targets = LogisticsModule.orderedTargets(getTargets());
             long now = router.nonNullLevel().getGameTime();

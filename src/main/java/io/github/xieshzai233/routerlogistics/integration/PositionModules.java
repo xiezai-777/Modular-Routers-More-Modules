@@ -127,13 +127,13 @@ public final class PositionModules {
             if (executing || !(router.getLevel() instanceof ServerLevel level)) return false;
             var state = SettingsStore.state(stack);
             if (state.contains("drop_return")) {
-                var held = ItemStack.parseOptional(level.registryAccess(), state.getCompound("drop_return"));
+                var held = ItemStack.of(state.getCompound("drop_return"));
                 if (held.isEmpty()) return false;
                 executing = true;
                 try {
                     var rest = router.insertBuffer(held);
                     if (rest.isEmpty()) state.remove("drop_return");
-                    else state.put("drop_return", rest.save(level.registryAccess()));
+                    else state.put("drop_return", rest.save(new net.minecraft.nbt.CompoundTag()));
                     SettingsStore.saveState(stack, state);
                     router.setChanged();
                     return false;
@@ -158,7 +158,8 @@ public final class PositionModules {
                         buffered.copyWithCount(count));
                 entity.setDeltaMovement(Vec3.ZERO);
                 entity.setPickUpDelay(getAugmentCount(ModItems.PICKUP_DELAY_AUGMENT) * PickupDelayAugment.TICKS_PER_AUGMENT);
-                if (!level.hasChunksAt(BlockPos.containing(entity.getBoundingBox().getMinPosition()), BlockPos.containing(entity.getBoundingBox().getMaxPosition())) || !level.noCollision(entity)
+                var box = entity.getBoundingBox();
+                if (!level.hasChunksAt(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ)) || !level.noCollision(entity)
                         || router.getBufferItemStack() != buffered) return false;
                 var debit = router.extractBuffer(count);
                 if (debit.isEmpty()) return false;
@@ -167,7 +168,7 @@ public final class PositionModules {
                     var rest = router.insertBuffer(debit);
                     if (!rest.isEmpty()) {
                         // Keep a refused drop on the module instead of discarding it on a reentrant slot change.
-                        state.put("drop_return", rest.save(level.registryAccess()));
+                        state.put("drop_return", rest.save(new net.minecraft.nbt.CompoundTag()));
                     }
                     return false;
                 }

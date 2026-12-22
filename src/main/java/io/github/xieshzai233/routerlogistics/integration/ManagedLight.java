@@ -43,7 +43,7 @@ public final class ManagedLight extends Block {
 
     private ManagedLight() {
         super(BlockBehaviour.Properties.of().noCollission().noOcclusion().replaceable().noLootTable()
-                .noTerrainParticles().lightLevel(s -> s.getValue(LIGHT)));
+                .lightLevel(s -> s.getValue(LIGHT)));
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(LIGHT); }
     @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
@@ -149,7 +149,7 @@ public final class ManagedLight extends Block {
         var snapshot = BlockSnapshot.create(level.dimension(), level, pos);
         if (!level.setBlock(pos, BLOCK.get().defaultBlockState().setValue(LIGHT, light), UPDATE_CLIENTS)) return false;
         if (ForgeEventFactory.onBlockPlace(router.getFakePlayer(), snapshot, Direction.UP)) {
-            if (level.getBlockState(pos).is(BLOCK.get())) snapshot.restore();
+            if (level.getBlockState(pos).is(BLOCK.get())) snapshot.restore(true, true);
             return false;
         }
         return level.getBlockState(pos).is(BLOCK.get());

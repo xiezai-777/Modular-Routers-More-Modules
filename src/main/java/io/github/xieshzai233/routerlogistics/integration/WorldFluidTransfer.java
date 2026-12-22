@@ -161,7 +161,7 @@ final class WorldFluidTransfer {
             try {
                 for (int i = snapshots.size() - 1; i >= 0; i--) {
                     var snapshot = snapshots.get(i);
-                    if (!loaded(level, snapshot.getPos()) || !snapshot.restore(Block.UPDATE_ALL)) {
+                    if (!loaded(level, snapshot.getPos()) || !snapshot.restore(true, true)) {
                         throw new IllegalStateException("World fluid placement rollback could not be confirmed");
                     }
                 }

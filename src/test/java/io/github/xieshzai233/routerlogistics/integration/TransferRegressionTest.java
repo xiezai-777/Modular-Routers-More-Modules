@@ -11,7 +11,7 @@ class TransferRegressionTest {
     @Test void refusedRefundBlocksFurtherDebitsUntilFullyReturned() {
         var state = new CompoundTag();
         var template = new CompoundTag();
-        template.putString("id", "minecraft:water");
+        template.putString("FluidName", "minecraft:water");
         template.putInt("amount", 1000);
         long debited = 0;
         for (int amount : new int[]{250, 100}) {
@@ -24,12 +24,12 @@ class TransferRegressionTest {
         }
         assertEquals(250, debited);
         var balance = state.getCompound(FluidRemainder.RETURN_ONLY);
-        assertEquals(debited, balance.getInt("amount"));
+        assertEquals(debited, balance.getInt("Amount"));
         assertEquals(1000, template.getInt("amount"));
-        var partial = FluidPass.refund(balance.getInt("amount"), n -> n, n -> 210);
+        var partial = FluidPass.refund(balance.getInt("Amount"), n -> n, n -> 210);
         FluidRemainder.storeAmount(state, balance, partial.remaining());
         assertFalse(FluidRemainder.canStart(state));
-        assertEquals(40, state.getCompound(FluidRemainder.RETURN_ONLY).getInt("amount"));
+        assertEquals(40, state.getCompound(FluidRemainder.RETURN_ONLY).getInt("Amount"));
         FluidRemainder.storeAmount(state, balance, 0);
         assertTrue(FluidRemainder.canStart(state));
     }
@@ -38,11 +38,11 @@ class TransferRegressionTest {
         var sample = new CompoundTag();
         sample.putInt("amount", 1000);
         sample.putLong("Amount", 40);
-        sample.putString("id", "minecraft:water");
+        sample.putString("FluidName", "minecraft:water");
         var normalized = FluidRemainder.forDecoding(sample);
-        assertEquals(40, normalized.getInt("amount"));
-        assertFalse(normalized.contains("Amount"));
-        assertEquals("minecraft:water", normalized.getString("id"));
+        assertEquals(40, normalized.getInt("Amount"));
+        assertFalse(normalized.contains("amount"));
+        assertEquals("minecraft:water", normalized.getString("FluidName"));
         assertEquals(1000, sample.getInt("amount"));
         sample.putLong("Amount", Long.MAX_VALUE);
         assertNull(FluidRemainder.forDecoding(sample));

@@ -18,12 +18,12 @@ class JadeDiagnosticsTest {
         assertEquals(0, RouterDiagnostics.interval(true, 20, 80));
         assertEquals(80, RouterDiagnostics.interval(false, 2, 80));
         assertEquals(40, RouterDiagnostics.interval(false, 40, 0));
-        assertEquals("pulse", RouterDiagnostics.runState(RedstoneBehaviour.PULSE, true, false));
-        assertEquals("active", RouterDiagnostics.runState(RedstoneBehaviour.PULSE, false, true));
-        assertEquals("signal", RouterDiagnostics.runState(RedstoneBehaviour.LOW, true, true));
-        assertEquals("signal", RouterDiagnostics.runState(RedstoneBehaviour.HIGH, false, false));
-        assertEquals("disabled", RouterDiagnostics.runState(RedstoneBehaviour.NEVER, false, true));
-        assertEquals("idle", RouterDiagnostics.runState(RedstoneBehaviour.ALWAYS, false, false));
+        assertEquals("pulse", RouterDiagnostics.runState(RouterRedstoneBehaviour.PULSE, true, false));
+        assertEquals("active", RouterDiagnostics.runState(RouterRedstoneBehaviour.PULSE, false, true));
+        assertEquals("signal", RouterDiagnostics.runState(RouterRedstoneBehaviour.LOW, true, true));
+        assertEquals("signal", RouterDiagnostics.runState(RouterRedstoneBehaviour.HIGH, false, false));
+        assertEquals("disabled", RouterDiagnostics.runState(RouterRedstoneBehaviour.NEVER, false, true));
+        assertEquals("idle", RouterDiagnostics.runState(RouterRedstoneBehaviour.ALWAYS, false, false));
     }
 
     @Test void inspectionDoesNotAdvanceDelayOrCooldown() {
