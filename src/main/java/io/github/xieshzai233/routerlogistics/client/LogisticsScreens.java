@@ -1,10 +1,10 @@
 package io.github.xieshzai233.routerlogistics.client;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
-import io.github.xieshzai233.routerlogistics.upgrade.AdaptiveStatus;
+import io.github.xieshzai233.routerlogistics.integration.AdaptiveStatus;
 import io.github.xieshzai233.routerlogistics.integration.ChemicalModuleOptions;
-import io.github.xieshzai233.routerlogistics.transfer.StockRouting;
-import io.github.xieshzai233.routerlogistics.upgrade.TimingEdit;
+import io.github.xieshzai233.routerlogistics.integration.StockRouting;
+import io.github.xieshzai233.routerlogistics.integration.TimingEdit;
 import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,7 +37,6 @@ public final class LogisticsScreens {
     }
 
     private static void register() {
-        net.minecraft.client.gui.screens.MenuScreens.register(RouterLogistics.NBT_MENU.get(), NbtFilterScreen::new);
         net.minecraft.client.gui.screens.MenuScreens.register(RouterLogistics.FEED_MENU.get(), PlayerFeedingScreen::new);
         if (ModList.get().isLoaded("mekanism")) {
             net.minecraft.client.gui.screens.MenuScreens.register(RouterLogistics.LOGISTICS_MENU.get(), ChemicalDirectionScreen::new);

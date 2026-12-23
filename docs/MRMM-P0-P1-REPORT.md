@@ -68,12 +68,20 @@
 |---|---|---|---|
 | 基线 | 原 Forge 代码、Java 17、编译和测试 | 作为原行为对照 | [基线 Actions](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51337157149) |
 | P0-01 | 模拟源/目标空满、写入前后故障、错资源、非法回报。以调用方处理 250/80/30 并执行两次 NBT 重载 | 余 140，扣 80，未知写入只记录，继续调度不重复抽取 | [退避重放回归失败](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51337732332)，[修复后复测通过](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51338259719)，最终 Forge 构建与测试由本轮 Actions 报告 |
-| P0-02 | 读取固定版本 JAR 的实际必需依赖和侧别，按组合隔离，检查公共入口方法字节码签名 | 无意外缺项，缺本体负例有明确清单 | [加入 JEI 后发现缺 Mezz Config](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51358616472)，已按 JEI 元数据加入测试前置，最终 Actions 见本报告交付记录 |
+| P0-02 | 读取固定版本 JAR 的实际必需依赖和侧别，按组合隔离，检查公共入口方法字节码签名 | 无意外缺项，缺本体负例有明确清单 | [加入 JEI 后发现缺 Mezz Config](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51358616472)，按 JEI 元数据加入测试前置，最终 34 项矩阵解析成功 |
 | P0-03 | Forge LazyOptional 写前与写中失效、所有者移除/替换、维度实例丢失后刷新模拟 | 原引用无法继续写入，写入中失效按未知处理 | `CapabilityLeaseTest`，真实区块、维度和设备补验见下节 |
 | P1-01 | NBT 真值表、耐久、无字段、默认值与异常枚举、编解码 | 新模式可显式选择，旧行为保持 | `NbtSampleMatchTest`，游戏界面交互待实测 |
 | P1-02 | 直接加载示例 TOML，检查默认和非法值、限值、费率取整、跨维开关及预算 | 旧配置补默认，保持旧吞吐，零限制正确 | `ServerPolicyTest`，旧档升级与实际跨维缺电待实测 |
 | P1-03 | Python 汇总器的缺列、缺轮、P95、零基数、GC 和唤醒检查；编译独立采样器 | 工具可用，合成数据仅用于单测 | 无真实负载与唤醒数据，云端只验证工具 |
 | P1-04 | 三批迁移后一起构建，检查每个 Java 类、Mixin 和资源是否在重映射 JAR 内 | 原资源键可继续解析 | `verifyDistribution`，实际旧档装载仍待验收 |
+
+### 最终 CI 产物与结果
+
+- 任务分支：`ci/mrmm-p0-p1-forge-1201`，提交 `5a0781131c82e938d89dedf2f3a410076173ba32`。
+- [Actions 构建、175 项 Forge/JUnit 测试和检查](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51362500104) 全部成功，JUnit 175 项通过，0 失败、0 跳过。Gradle `build` 还执行 Python 工具测试、依赖清单、JAR 类资源核对、重映射和独立采样器构建。
+- 分发文件 [modular-routers-more-modules-0.7.2-forge.jar](../build/libs/modular-routers-more-modules-0.7.2-forge.jar)，SHA-256 `1a01a2736b5d99e51535bfd567e601f545aaa51ec33c26b678d650354194a685`。验证 JAR 包含 Forge `[47.4.10,)`、Minecraft `[1.20.1]`、MR `[12.1.1,)` 元数据与 Java 17 Mixin 配置。候选保持版本号 0.7.2。
+- 依赖矩阵 34 份客户端／服务端条目均成功解析，含 JEI 必需的 Mezz Config 和 Ars 必需的 Curios / GeckoLib，缺失本体为有意负例。`startup=unverified`，因此不代表各模组完成启动、进世界或联机。
+- JAR 仅从上述 CI 下载并校验，工作树没有运行 Gradle 或游戏测试。该产物尚未上传正式 Release，也未在 Forge 正式分支提交。
 
 <!-- FINAL_CI_EVIDENCE -->
 

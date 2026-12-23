@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Optional;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
-import io.github.xieshzai233.routerlogistics.compat.mekanism.ChemicalFilterEdit;
-import io.github.xieshzai233.routerlogistics.compat.mekanism.ChemicalFilterSamples;
+import io.github.xieshzai233.routerlogistics.integration.ChemicalFilterEdit;
+import io.github.xieshzai233.routerlogistics.integration.ChemicalFilterSamples;
 import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
 import me.desht.modularrouters.container.FilterSlot;
 import me.desht.modularrouters.logic.filter.Filter;

@@ -1,27 +1,24 @@
 package io.github.xieshzai233.routerlogistics;
 
-import io.github.xieshzai233.routerlogistics.module.world.PositionModules;
-import io.github.xieshzai233.routerlogistics.module.world.ManagedLight;
-import io.github.xieshzai233.routerlogistics.copier.RouterCopier;
+import io.github.xieshzai233.routerlogistics.integration.PositionModules;
+import io.github.xieshzai233.routerlogistics.integration.ManagedLight;
+import io.github.xieshzai233.routerlogistics.integration.RouterCopier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
-import io.github.xieshzai233.routerlogistics.filter.NbtFilter;
-import io.github.xieshzai233.routerlogistics.filter.NbtFilterMenu;
-import me.desht.modularrouters.util.MFLocator;
 
 import com.mojang.logging.LogUtils;
 import io.github.xieshzai233.routerlogistics.integration.AirSlots;
-import io.github.xieshzai233.routerlogistics.compat.ars.ArsNouveauIntegration;
-import io.github.xieshzai233.routerlogistics.compat.pneumaticcraft.PneumaticIntegration;
-import io.github.xieshzai233.routerlogistics.upgrade.LogisticsAugments;
-import io.github.xieshzai233.routerlogistics.upgrade.LogisticsUpgrades;
-import io.github.xieshzai233.routerlogistics.module.fluid.LogisticsModule;
-import io.github.xieshzai233.routerlogistics.compat.mekanism.MekanismIntegration;
+import io.github.xieshzai233.routerlogistics.integration.ArsNouveauIntegration;
+import io.github.xieshzai233.routerlogistics.integration.PneumaticIntegration;
+import io.github.xieshzai233.routerlogistics.integration.LogisticsAugments;
+import io.github.xieshzai233.routerlogistics.integration.LogisticsUpgrades;
+import io.github.xieshzai233.routerlogistics.integration.LogisticsModule;
+import io.github.xieshzai233.routerlogistics.integration.MekanismIntegration;
 import net.minecraftforge.fml.ModList;
-import io.github.xieshzai233.routerlogistics.module.fluid.FluidModule3;
+import io.github.xieshzai233.routerlogistics.integration.FluidModule3;
 import io.github.xieshzai233.routerlogistics.integration.RouterLogisticsRecipeTypes;
-import io.github.xieshzai233.routerlogistics.module.player.PlayerPowerModule;
+import io.github.xieshzai233.routerlogistics.integration.PlayerPowerModule;
 import me.desht.modularrouters.container.ModuleMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -42,9 +39,7 @@ public final class RouterLogistics {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
-    public static final Supplier<MenuType<NbtFilterMenu>> NBT_MENU = MENUS.register("nbt_filter",
-            () -> IForgeMenuType.create((id, inv, buf) -> new NbtFilterMenu(id, inv, MFLocator.fromBuffer(buf))));
-    public static final Supplier<MenuType<ModuleMenu>> LOGISTICS_MENU = !ModList.get().isLoaded("mekanism") ? () -> null : MENUS.register("logistics_module",
+    public static final Supplier<MenuType<ModuleMenu>> LOGISTICS_MENU = MENUS.register("logistics_module",
             () -> IForgeMenuType.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(singleMenuType(), id, inv, buf))));
     public static final Supplier<MenuType<ModuleMenu>> DISTRIBUTION_MENU = MENUS.register("logistics_distribution",
             () -> IForgeMenuType.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(distributionMenuType(), id, inv, buf))));
@@ -55,11 +50,11 @@ public final class RouterLogistics {
     public static final Supplier<MenuType<ModuleMenu>> PLAYER_POWER_MENU = MENUS.register("player_power",
             () -> IForgeMenuType.create((id, inv, buf) -> new ModuleMenu(playerPowerMenuType(), id, inv, buf)));
 
-    public static final Supplier<MenuType<ModuleMenu>> AIR_MENU = !ModList.get().isLoaded("pneumaticcraft") ? () -> null : MENUS.register("air_module",
+    public static final Supplier<MenuType<ModuleMenu>> AIR_MENU = MENUS.register("air_module",
             () -> IForgeMenuType.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(airMenuType(), id, inv, buf))));
     private static MenuType<ModuleMenu> airMenuType() { return AIR_MENU.get(); }
 
-    public static final Supplier<MenuType<ModuleMenu>> SOURCE_MENU = !ModList.get().isLoaded("ars_nouveau") ? () -> null : MENUS.register("source_module",
+    public static final Supplier<MenuType<ModuleMenu>> SOURCE_MENU = MENUS.register("source_module",
             () -> IForgeMenuType.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(sourceMenuType(), id, inv, buf))));
 
     private static MenuType<ModuleMenu> sourceMenuType() { return SOURCE_MENU.get(); }
@@ -86,20 +81,17 @@ public final class RouterLogistics {
 
     private static final Supplier<FluidModule3> FLUID_MK3 = ITEMS.register("fluid_module_mk3", FluidModule3::new);
     public static final Supplier<LogisticsAugments.Timing> TIMING_AUGMENT = ITEMS.register("timing_augment", LogisticsAugments.Timing::new);
-    // Saved upgrade stacks still need their IDs when Mekanism is removed.
     public static final Supplier<LogisticsAugments.ChemicalTransfer> CHEMICAL_TRANSFER_AUGMENT = ITEMS.register("chemical_transfer_augment", LogisticsAugments.ChemicalTransfer::new);
     public static final Supplier<LogisticsUpgrades.ChemicalTransfer> CHEMICAL_TRANSFER_UPGRADE = ITEMS.register("chemical_transfer_upgrade", LogisticsUpgrades.ChemicalTransfer::new);
     private static final List<Supplier<? extends Item>> BASE_ITEMS = List.of(
             ITEMS.register("fluid_distribution_module", LogisticsModule::new), FLUID_MK3, TIMING_AUGMENT,
             ITEMS.register("player_power_module_mk1", () -> new PlayerPowerModule(false)),
             ITEMS.register("player_power_module_mk2", () -> new PlayerPowerModule(true)),
-            PRECISION, LIGHT, EFFICIENCY, ADAPTIVE, COPIER, ITEMS.register("nbt_filter", NbtFilter::new));
+            PRECISION, LIGHT, EFFICIENCY, ADAPTIVE, COPIER);
 
     public RouterLogistics() {
-        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
-                net.minecraftforge.fml.config.ModConfig.Type.SERVER, ServerPolicy.SPEC);
         IEventBus modBus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
-        // Optional menu suppliers return null when absent so generic menu type checks remain safe.
+        // Chemical-only items stay out of the creative tab when Mekanism is absent.
         List<Supplier<? extends Item>> chemicalItems = new ArrayList<>();
         if (ModList.get().isLoaded("mekanism")) {
             chemicalItems.addAll(MekanismIntegration.registerModules(ITEMS));

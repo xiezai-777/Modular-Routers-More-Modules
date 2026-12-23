@@ -1,8 +1,5 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
-import io.github.xieshzai233.routerlogistics.module.fluid.FluidModule3;
-import io.github.xieshzai233.routerlogistics.module.world.PositionModules;
-
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import me.desht.modularrouters.container.FilterSlot;
 import me.desht.modularrouters.container.ModuleMenu;
@@ -104,13 +101,13 @@ public final class AirSlots {
 
     // Non-air logistics modules rely on MR's handler for all other augments.
     // Restrict the exact stock types so third-party augments keep their own rules.
-    public static boolean allowedTargeted(Class<? extends TargetedItem> module, Class<? extends Item> augment) {
+    static boolean allowedTargeted(Class<? extends TargetedItem> module, Class<? extends Item> augment) {
         if (augment == RegulatorAugment.class) return module == FluidModule3.class;
         if (augment == StackAugment.class) return ChemicalModuleOptions.class.isAssignableFrom(module);
         return augment != FilterRoundRobinAugment.class;
     }
 
-    public static boolean allowed(ModuleItem module, ItemStack stack) {
+    static boolean allowed(ModuleItem module, ItemStack stack) {
         if (module instanceof TargetedItem targeted && !(module instanceof Host))
             return allowedTargeted(targeted.getClass(), stack.getItem().getClass());
         if (!(module instanceof Host || module instanceof PositionModules.Light)) return true;

@@ -16,29 +16,13 @@ public final class RouterRates {
         return fee <= 0 ? 0 : (int) (((long) fee * (100 - savings(count)) + 99) / 100);
     }
     public static int interval(int base, int idle, boolean synced) {
-        return adaptive(base, idle, synced, 80);
-    }
-    public static int remoteCost(int discounted, boolean remote, double multiplier) {
-        if (!remote || discounted <= 0) return Math.max(0, discounted);
-        if (!Double.isFinite(multiplier) || multiplier < 0) return Integer.MAX_VALUE;
-        if (multiplier == 1) return discounted;
-        // Decimal TOML rates (e.g. 1.1 × 100) must not round up a floating-point artifact.
-        var scaled = java.math.BigDecimal.valueOf(multiplier).multiply(java.math.BigDecimal.valueOf(discounted));
-        return scaled.min(java.math.BigDecimal.valueOf(Integer.MAX_VALUE))
-                .setScale(0, java.math.RoundingMode.CEILING).intValueExact();
-    }
-    public static int adaptive(int base, int idle, boolean synced, int maximum) {
-        int stage = idle >= 3600 ? maximum : idle >= 1200 ? 40 : idle >= 300 ? 20
-                : idle >= 100 ? 10 : idle >= 40 ? 4 : 0;
-        int interval = Math.max(base, Math.min(maximum, stage));
+        int interval = Math.max(base, idle >= 3600 ? 80 : idle >= 1200 ? 40 : idle >= 300 ? 20
+                : idle >= 100 ? 10 : idle >= 40 ? 4 : 0);
         return synced && base > 0 ? (interval / base) * base : interval;
     }
     /** Respect MR's eco interval while keeping synchronized routers on their original phase. */
     public static int interval(int base, int idle, boolean synced, int hostInterval) {
-        return interval(base, idle, synced, hostInterval, 80);
-    }
-    public static int interval(int base, int idle, boolean synced, int hostInterval, int maximum) {
-        int adaptive = adaptive(base, idle, synced, maximum);
+        int adaptive = interval(base, idle, synced);
         if (adaptive >= hostInterval) return adaptive;
         if (!synced || base <= 0) return hostInterval;
         long aligned = ((long) hostInterval + base - 1) / base * base;

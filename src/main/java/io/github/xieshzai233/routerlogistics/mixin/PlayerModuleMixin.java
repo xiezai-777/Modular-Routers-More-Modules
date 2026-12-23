@@ -1,7 +1,6 @@
 package io.github.xieshzai233.routerlogistics.mixin;
 
-import io.github.xieshzai233.routerlogistics.ServerPolicy;
-import io.github.xieshzai233.routerlogistics.module.player.Feeding;
+import io.github.xieshzai233.routerlogistics.integration.Feeding;
 import io.github.xieshzai233.routerlogistics.integration.Options;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.logic.compiled.CompiledPlayerModule;
@@ -28,6 +27,6 @@ abstract class PlayerModuleMixin {
     @Inject(method = "execute", at = @At("HEAD"), cancellable = true)
     private void mrmm$feed(ModularRouterBlockEntity router, CallbackInfoReturnable<Boolean> ci) {
         if (mrmm$feeding != 0)
-            ci.setReturnValue(ServerPolicy.enabled("feeding") && Feeding.tryFeed(router, playerId, mrmm$feeding));
+            ci.setReturnValue(Feeding.tryFeed(router, playerId, mrmm$feeding));
     }
 }

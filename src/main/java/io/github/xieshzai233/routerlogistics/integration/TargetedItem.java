@@ -23,10 +23,10 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 /** The native TargetedModule constructor is package-private in MR 12. Only ranged tiers implement IRangedModule. */
-public abstract class TargetedItem extends ModuleItem implements IPositionProvider {
+abstract class TargetedItem extends ModuleItem implements IPositionProvider {
     private static final String MESSAGE = "modularrouters.chatText.misc.";
 
-    protected TargetedItem(BiFunction<ModularRouterBlockEntity, ItemStack, ? extends BaseLogic> compiler) {
+    TargetedItem(BiFunction<ModularRouterBlockEntity, ItemStack, ? extends BaseLogic> compiler) {
         super(ModItems.defaultProps().stacksTo(1), compiler);
     }
 

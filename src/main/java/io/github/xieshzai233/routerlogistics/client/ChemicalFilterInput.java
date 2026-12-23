@@ -2,7 +2,7 @@ package io.github.xieshzai233.routerlogistics.client;
 
 import java.util.Optional;
 
-import io.github.xieshzai233.routerlogistics.compat.mekanism.ChemicalFilterEdit;
+import io.github.xieshzai233.routerlogistics.integration.ChemicalFilterEdit;
 import io.github.xieshzai233.routerlogistics.integration.ChemicalModuleOptions;
 import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
 import me.desht.modularrouters.container.FilterSlot;

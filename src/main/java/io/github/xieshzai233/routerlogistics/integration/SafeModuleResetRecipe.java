@@ -1,11 +1,5 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
-import io.github.xieshzai233.routerlogistics.transfer.ModuleDataPolicy;
-
-import io.github.xieshzai233.routerlogistics.module.player.PlayerPowerModule;
-
-import io.github.xieshzai233.routerlogistics.copier.RouterCopier;
-
 import me.desht.modularrouters.recipe.ResetModuleRecipe;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;

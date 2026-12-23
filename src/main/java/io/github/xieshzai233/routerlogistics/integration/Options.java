@@ -1,9 +1,5 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
-import io.github.xieshzai233.routerlogistics.transfer.SettingsStore;
-
-import io.github.xieshzai233.routerlogistics.module.world.PositionModules;
-
 import io.github.xieshzai233.routerlogistics.logic.AirTransfer;
 import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.item.module.PlayerModule;
@@ -19,11 +15,11 @@ import java.util.List;
 import java.util.Locale;
 
 public final class Options {
-    public static final String KEY = "mrmm_options";
+    static final String KEY = "mrmm_options";
     public static final int PRESSURE = 0, FOOD = 1, BRIGHTNESS = 2, OFFSET = 3, POSITION = 4, DELETE = 5, CLEAR = 6, HIT = 7;
     private Options() {}
 
-    public static CompoundTag read(ItemStack stack) {
+    static CompoundTag read(ItemStack stack) {
         return SettingsStore.root(stack).getCompound(KEY);
     }
 

@@ -21,6 +21,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Attribution: the direct handler-to-handler chemical transfer used in
-io.github.xieshzai233.routerlogistics.compat.mekanism.ChemicalTransfer follows the
+io.github.xieshzai233.routerlogistics.integration.ChemicalTransfer follows the
 approach of Mekanistic Routers (https://github.com/MatyrobbrtMods/MekanisticRouters),
 re-implemented with additional validation and filter/radiation checks.

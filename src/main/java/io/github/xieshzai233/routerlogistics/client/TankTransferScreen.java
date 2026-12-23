@@ -1,10 +1,9 @@
 package io.github.xieshzai233.routerlogistics.client;
 
-import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.AirTransfer;
-import io.github.xieshzai233.routerlogistics.transfer.TankRouting;
+import io.github.xieshzai233.routerlogistics.integration.TankRouting;
 import me.desht.modularrouters.client.gui.MouseOverHelp;
 import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
 import me.desht.modularrouters.client.gui.widgets.button.TexturedToggleButton;
@@ -33,7 +32,7 @@ class TankTransferScreen extends AbstractModuleScreen {
         direction = TankRouting.direction(moduleItemStack);
         air = menu.getType() == RouterLogistics.AIR_MENU.get();
         prefix = air ? "gui.mr_more_modules.air." : "gui.mr_more_modules.source.";
-        rate = air ? ServerPolicy.Rate.AIR.cap(AirTransfer.PER_RUN) : ServerPolicy.Rate.SOURCE.cap(TankRouting.PER_RUN);
+        rate = air ? AirTransfer.PER_RUN : TankRouting.PER_RUN;
         preview = air ? AirModuleScreen.icon(io.github.xieshzai233.routerlogistics.integration.AirSlots.ranged(moduleItemStack)
                 ? "air_canister" : "reinforced_air_canister") : SourceJarPreview.create();
     }
