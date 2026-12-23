@@ -119,7 +119,7 @@ class InterruptedTransferTest {
                 int moved = FluidTransfer.settle(saved, template, r::move,
                         result -> TransferJournal.appendPending(saved, TransferJournal.describeSettlement(
                                 "test/123/up", TransferDirection.FROM_ROUTER, "fluid", result, n -> template, 10)),
-                        charges::add);
+                        charges::add, CompoundTag::new);
                 assertEquals(pass == 0 && (stage == Stage.REFUND_REFUSED || stage == Stage.REFUND_UNKNOWN) ? 80 : 0, moved);
                 assertTrue(ModuleDataPolicy.hasProtectedState(saved));
                 state = reload(state);
@@ -129,6 +129,7 @@ class InterruptedTransferTest {
                     java.util.List.of(stage == Stage.DELIVERY_UNKNOWN ? 250 : 80), charges);
             if (stage == Stage.REFUND_REFUSED) {
                 long outstanding = FluidRemainder.storedAmount(state.getCompound(FluidRemainder.RETURN_ONLY));
+                assertEquals("REFUND_REFUSED", state.getCompound(FluidRemainder.RETURN_ONLY).getString("stage"));
                 assertEquals(140, outstanding);
                 assertEquals(500, r.source + r.target + outstanding);
                 assertFalse(TransferJournal.hasRecords(state));
@@ -144,6 +145,48 @@ class InterruptedTransferTest {
             var result = TransferSettlement.move(250, Integer::longValue, Integer::equals,
                     n -> answer, n -> fail("wrong batch"), n -> fail("unverified debit"), (n,v) -> v.intValue());
             assertEquals(Stage.DRAIN_UNKNOWN, result.pending().stage());
+        }
+    }
+
+    @Test void chemicalJournalBlocksAllTargetsAcrossTwoReloadsWithoutMintingABalance() throws IOException {
+        for (var stage : Stage.values()) {
+            var state = new CompoundTag();
+            var r = new Reservoirs();
+            r.capacity = 80;
+            r.refundRoom = 30;
+            r.fault = stage;
+            r.after = true;
+            var charges = new java.util.ArrayList<Integer>();
+            for (int i = 0; i < 3; i++) {
+                var current = state;
+                TransferJournal.settle(current, r::move, result -> TransferJournal.appendPending(current,
+                        TransferJournal.describeSettlement("nether/42/up", TransferDirection.FROM_ROUTER,
+                                "chemical", result, amount -> {
+                                    var tag = new CompoundTag();
+                                    tag.putString("id", "mekanism:oxygen");
+                                    tag.putLong("amount", amount);
+                                    return tag;
+                                }, 10)), charges::add);
+                state = reload(current);
+            }
+            assertEquals(1, r.drains);
+            assertFalse(state.contains(FluidRemainder.RETURN_ONLY));
+            var entries = TransferJournal.identifiedPending(state);
+            assertEquals(1, entries.size());
+            var entry = entries.getCompound(0);
+            assertEquals(stage.name(), entry.getString("stage"));
+            assertEquals(stage == Stage.REFUND_REFUSED, entry.getBoolean("confirmed_remainder"));
+            assertEquals(stage == Stage.DRAIN_UNKNOWN ? 0 : 1, charges.size());
+            if (stage == Stage.REFUND_REFUSED) {
+                assertEquals(140, entry.getLong("amount"));
+                assertEquals(80, entry.getLong("quota"));
+                assertEquals(500, r.source + r.target + entry.getLong("amount"));
+            }
+            assertTrue(TransferPause.resolve(state, entry.getUUID("id"), TransferPause.Decision.ARCHIVE,
+                    UUID.randomUUID(), 200));
+            assertFalse(TransferJournal.blocked(reload(state)));
+            assertFalse(state.contains(FluidRemainder.RETURN_ONLY));
+            assertEquals(1, r.drains);
         }
     }
 }

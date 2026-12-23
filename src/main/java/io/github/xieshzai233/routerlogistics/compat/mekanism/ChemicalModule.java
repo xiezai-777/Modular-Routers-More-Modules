@@ -221,18 +221,19 @@ public class ChemicalModule extends ModuleItem implements ChemicalModuleOptions 
                     candidate.sample().copyWithAmount(Math.min(limit, candidate.sample().getAmount())));
             if (simulatedCapacity <= 0) return 0;
             var origin = TransferJournal.origin(router);
-            var result = ChemicalTransfer.move(source, dest, candidate, limit, simulatedCapacity);
-            if (result.pending() != null) {
+            return TransferJournal.settle(state, () -> {
+                var result = ChemicalTransfer.move(source, dest, candidate, limit, simulatedCapacity);
+                if (result.pending() == null && result.extracted() > 0) {
+                    router.setChanged();
+                    if (result.delivered() > 0) SettingsStore.storeQuarantine(state, key, Quarantine.CLEAR);
+                }
+                return result;
+            }, result -> {
                 var lookup = router.nonNullLevel().registryAccess();
                 TransferJournal.settlementFault(router, state, origin, key, key, direction, "chemical",
                         result, stack -> stack.saveOptional(lookup));
                 router.setChanged();
-            } else if (result.extracted() > 0) {
-                router.setChanged();
-                if (result.delivered() > 0) SettingsStore.storeQuarantine(state, key, Quarantine.CLEAR);
-            }
-            pass.charge((int) result.quotaCharge());
-            return (int) result.delivered();
+            }, pass::charge);
         }
 
         private int gatherOrSend(ModularRouterBlockEntity router, CompoundTag state, ChemicalBudget.Pass pass, IChemicalHandler tank, IChemicalHandler remote,

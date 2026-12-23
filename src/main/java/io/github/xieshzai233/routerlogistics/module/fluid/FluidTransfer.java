@@ -114,22 +114,34 @@ public final class FluidTransfer {
                 batch -> world && direction == TransferDirection.TO_ROUTER ? 0 : source.fill(batch, FluidAction.EXECUTE),
                 (stack, amount) -> stack.copyWithAmount(amount.intValue())),
                 result -> TransferJournal.settlementFault(router, state, origin, pauseKey, target, direction, "fluid",
-                        result, stack -> stack.saveOptional(lookup)), charge -> router.transferredFluid(charge, direction));
+                        result, stack -> stack.saveOptional(lookup)), charge -> router.transferredFluid(charge, direction),
+                () -> {
+                    var facts = origin.get();
+                    facts.putString("target", target == null ? "" : target);
+                    facts.putString("direction", direction.name());
+                    facts.putLong("tick", router.nonNullLevel().getGameTime());
+                    return facts;
+                });
     }
 
     public static <S> int settle(CompoundTag state, CompoundTag template, Supplier<TransferSettlement.Result<S>> operation,
-                          Consumer<TransferSettlement.Result<S>> journal, java.util.function.IntConsumer charge) {
+                          Consumer<TransferSettlement.Result<S>> journal, java.util.function.IntConsumer charge,
+                          Supplier<CompoundTag> origin) {
         if (!FluidRemainder.canStart(state)) return 0;
-        var result = operation.get();
-        if (result.pending() != null) {
+        return TransferJournal.settle(state, operation, result -> {
             var pending = result.pending();
             if (pending.stage() == TransferSettlement.Stage.REFUND_REFUSED) {
                 FluidRemainder.storeAmount(state, template, (int) pending.amount());
+                var balance = state.getCompound(FluidRemainder.RETURN_ONLY);
+                balance.putString("stage", pending.stage().name());
+                balance.putLong("extracted", result.extracted());
+                balance.putLong("delivered", result.delivered());
+                balance.putLong("initial_refund", result.refunded());
+                balance.putLong("quota", result.quotaCharge());
+                balance.put("origin", origin.get());
             } else {
                 journal.accept(result);
             }
-        }
-        if (result.quotaCharge() > 0) charge.accept((int) result.quotaCharge());
-        return (int) result.delivered();
+        }, charge);
     }
 }

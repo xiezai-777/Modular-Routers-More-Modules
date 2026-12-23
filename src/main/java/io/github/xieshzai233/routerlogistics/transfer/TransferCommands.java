@@ -104,7 +104,10 @@ public final class TransferCommands {
             if (state.contains(FluidRemainder.RETURN_ONLY)) {
                 var balance = state.getCompound(FluidRemainder.RETURN_ONLY);
                 source.sendSystemMessage(Component.translatable("item.mr_more_modules.fluid_distribution_module.return_balance",
-                        FluidRemainder.storedAmount(balance), balance.getString("id")));
+                        FluidRemainder.storedAmount(balance), balance.getString("id")).withStyle(style ->
+                                style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(
+                                        balance.getString("stage") + " " + balance.getCompound("origin")
+                                                + " / " + balance.getLong("delivered") + " mB")))));
             }
             if (!TransferJournal.validLists(state) || state.contains(TransferJournal.UNREADABLE)) {
                 source.sendSystemMessage(Component.translatable(PREFIX + "unreadable").withStyle(ChatFormatting.YELLOW));

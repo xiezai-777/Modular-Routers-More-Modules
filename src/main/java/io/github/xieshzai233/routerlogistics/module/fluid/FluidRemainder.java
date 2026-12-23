@@ -44,7 +44,8 @@ public final class FluidRemainder {
         long amount = storedAmount(sample);
         if (amount <= 0 || amount > Integer.MAX_VALUE) return null;
         var normalized = sample.copy();
-        normalized.remove("Amount");
+        for (String key : new String[]{"Amount", "stage", "extracted", "delivered", "initial_refund", "quota", "origin"})
+            normalized.remove(key);
         normalized.putInt("amount", (int) amount);
         return normalized;
     }

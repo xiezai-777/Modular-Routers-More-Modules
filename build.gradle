@@ -88,3 +88,32 @@ tasks.register('verifyDistribution') {
     }
 }
 tasks.named('check') { dependsOn 'verifyDistribution' }
+
+// Development-only dependency closure. No test fixture is included on the mod's runtime classpath.
+if (project.hasProperty('matrix') || System.getenv('GITHUB_REF_NAME')?.startsWith('ci/')) {
+    configurations { matrixFixtures { transitive = false } }
+    dependencies {
+        matrixFixtures 'maven.modrinth:geckolib:k7D9pAsm'
+        (configurations.implementation.dependencies + configurations.compileOnly.dependencies).each {
+            if (it.group in ['maven.modrinth', 'mekanism', 'top.theillusivec4.curios'])
+                add('matrixFixtures', it.copy())
+        }
+    }
+    tasks.register('checkModMatrix', Exec) {
+        dependsOn tasks.named('jar')
+        def run = layout.buildDirectory.dir("matrix/" + UUID.randomUUID()).get().asFile
+        doFirst {
+            def deps = new File(run, 'deps')
+            copy { from configurations.matrixFixtures; into deps }
+            def output = new File(run, 'instances')
+            commandLine 'python3', '-B', 'tools/matrix.py', deps, tasks.jar.archiveFile.get().asFile, output
+        }
+        doLast {
+            copy {
+                from new File(run, 'instances/matrix.json')
+                into layout.buildDirectory.dir('test-results/matrix')
+            }
+        }
+    }
+    tasks.named('check') { dependsOn 'checkModMatrix' }
+}

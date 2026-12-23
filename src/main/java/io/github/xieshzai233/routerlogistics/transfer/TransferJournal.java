@@ -74,6 +74,17 @@ public final class TransferJournal {
         return entry;
     }
 
+    /** Close the scheduler gate before invoking a third-party handler, even after quarantine expires. */
+    public static <S> int settle(CompoundTag state, Supplier<TransferSettlement.Result<S>> operation,
+                                 java.util.function.Consumer<TransferSettlement.Result<S>> onPending,
+                                 java.util.function.IntConsumer charge) {
+        if (blocked(state)) return 0;
+        var result = operation.get();
+        if (result.pending() != null) onPending.accept(result);
+        if (result.quotaCharge() > 0) charge.accept((int) result.quotaCharge());
+        return (int) result.delivered();
+    }
+
     public static <S> void settlementFault(ModularRouterBlockEntity router, CompoundTag state, Supplier<CompoundTag> origin,
                                     String pauseKey, String remote, TransferDirection direction, String kind,
                                     TransferSettlement.Result<S> result, Function<S, Tag> encode) {

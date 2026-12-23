@@ -72,6 +72,7 @@ class ServerPolicyTest {
         assertEquals(7, RouterRates.remoteCost(7, false, 0));
         assertEquals(0, RouterRates.remoteCost(7, true, 0));
         assertEquals(0, RouterRates.remoteCost(0, true, 1000));
+        assertEquals(110, RouterRates.remoteCost(100, true, 1.1));
         assertEquals(4, RouterRates.remoteCost(7, true, .5));
         assertEquals(Integer.MAX_VALUE, RouterRates.remoteCost(Integer.MAX_VALUE, true, 1000));
         assertEquals(20, RouterRates.interval(20, 3600, false, 1));

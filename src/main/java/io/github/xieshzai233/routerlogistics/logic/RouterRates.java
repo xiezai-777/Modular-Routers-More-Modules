@@ -21,7 +21,11 @@ public final class RouterRates {
     public static int remoteCost(int discounted, boolean remote, double multiplier) {
         if (!remote || discounted <= 0) return Math.max(0, discounted);
         if (!Double.isFinite(multiplier) || multiplier < 0) return Integer.MAX_VALUE;
-        return (int) Math.min(Integer.MAX_VALUE, Math.ceil(discounted * multiplier));
+        if (multiplier == 1) return discounted;
+        // Decimal TOML rates (e.g. 1.1 × 100) must not round up a floating-point artifact.
+        var scaled = java.math.BigDecimal.valueOf(multiplier).multiply(java.math.BigDecimal.valueOf(discounted));
+        return scaled.min(java.math.BigDecimal.valueOf(Integer.MAX_VALUE))
+                .setScale(0, java.math.RoundingMode.CEILING).intValueExact();
     }
     public static int interval(int base, int idle, boolean synced, int maximum) {
         int stage = idle >= 3600 ? maximum : idle >= 1200 ? 40 : idle >= 300 ? 20
