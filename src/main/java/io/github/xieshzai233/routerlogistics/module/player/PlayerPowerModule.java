@@ -1,7 +1,7 @@
 package io.github.xieshzai233.routerlogistics.module.player;
 
-import io.github.xieshzai233.routerlogistics.integration.SettingsStore;
-import io.github.xieshzai233.routerlogistics.integration.TransferModule;
+import io.github.xieshzai233.routerlogistics.transfer.SettingsStore;
+import io.github.xieshzai233.routerlogistics.transfer.TransferModule;
 
 import java.util.List;
 

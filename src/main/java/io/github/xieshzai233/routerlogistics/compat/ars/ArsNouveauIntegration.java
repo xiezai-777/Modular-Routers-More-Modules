@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.compat.ars;
 
 import java.util.function.Supplier;
 import net.minecraft.world.item.Item;

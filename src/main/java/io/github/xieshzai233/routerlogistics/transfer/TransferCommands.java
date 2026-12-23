@@ -1,4 +1,7 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.transfer;
+
+import io.github.xieshzai233.routerlogistics.integration.ChemicalModuleOptions;
+import io.github.xieshzai233.routerlogistics.integration.Options;
 
 import io.github.xieshzai233.routerlogistics.module.fluid.FluidRemainder;
 import io.github.xieshzai233.routerlogistics.module.fluid.LogisticsModule;
@@ -11,7 +14,7 @@ import static net.minecraft.commands.Commands.literal;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
-import io.github.xieshzai233.routerlogistics.integration.TransferPause.Decision;
+import io.github.xieshzai233.routerlogistics.transfer.TransferPause.Decision;
 import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;

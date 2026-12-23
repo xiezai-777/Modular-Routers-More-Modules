@@ -1,22 +1,11 @@
 package io.github.xieshzai233.routerlogistics.module.fluid;
 
-import io.github.xieshzai233.routerlogistics.integration.StockRouting;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.xieshzai233.routerlogistics.logic.TransferSettlement;
-import me.desht.modularrouters.logic.compiled.CompiledDistributorModule.DistributionStrategy;
-import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import org.junit.jupiter.api.Test;
 
 class StockWorldFluidTest {
-    @Test void legacyDirectionSurvivesButOldStrategyValuesAreNotReinterpreted() {
-        assertEquals(FluidDirection.IN, StockRouting.legacy(true).direction());
-        assertEquals(FluidDirection.OUT, StockRouting.legacy(false).direction());
-        assertEquals(DistributionStrategy.ROUND_ROBIN, StockRouting.legacy(true).strategy());
-        assertEquals(DistributionStrategy.ROUND_ROBIN, StockRouting.legacy(false).strategy());
-    }
-
     @Test void worldOperationsRequireAWholeBucketOfAllowance() {
         assertFalse(WorldFluidTransfer.wholeBucketFits(999));
         assertTrue(WorldFluidTransfer.wholeBucketFits(1000));

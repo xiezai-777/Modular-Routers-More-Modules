@@ -1,9 +1,9 @@
 package io.github.xieshzai233.routerlogistics.copier;
 
 import io.github.xieshzai233.routerlogistics.integration.AirSlots;
-import io.github.xieshzai233.routerlogistics.integration.ModuleDataPolicy;
+import io.github.xieshzai233.routerlogistics.transfer.ModuleDataPolicy;
 import io.github.xieshzai233.routerlogistics.integration.Options;
-import io.github.xieshzai233.routerlogistics.integration.SettingsStore;
+import io.github.xieshzai233.routerlogistics.transfer.SettingsStore;
 
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.item.augment.AugmentItem;

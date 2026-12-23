@@ -1,6 +1,6 @@
 package io.github.xieshzai233.routerlogistics.module.fluid;
 
-import io.github.xieshzai233.routerlogistics.integration.TransferJournal;
+import io.github.xieshzai233.routerlogistics.transfer.TransferJournal;
 
 import java.util.function.Consumer;
 import java.util.function.Predicate;

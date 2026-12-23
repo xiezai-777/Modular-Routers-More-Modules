@@ -1,11 +1,11 @@
 package io.github.xieshzai233.routerlogistics.module.fluid;
 
 import io.github.xieshzai233.routerlogistics.integration.BaseLogic;
-import io.github.xieshzai233.routerlogistics.integration.SettingsStore;
-import io.github.xieshzai233.routerlogistics.integration.TankRouting;
+import io.github.xieshzai233.routerlogistics.transfer.SettingsStore;
+import io.github.xieshzai233.routerlogistics.transfer.TankRouting;
 import io.github.xieshzai233.routerlogistics.integration.TargetedItem;
-import io.github.xieshzai233.routerlogistics.integration.TransferJournal;
-import io.github.xieshzai233.routerlogistics.integration.TransferModule;
+import io.github.xieshzai233.routerlogistics.transfer.TransferJournal;
+import io.github.xieshzai233.routerlogistics.transfer.TransferModule;
 
 import io.github.xieshzai233.routerlogistics.diagnostics.RouterActivity;
 import io.github.xieshzai233.routerlogistics.upgrade.TimingSettings;

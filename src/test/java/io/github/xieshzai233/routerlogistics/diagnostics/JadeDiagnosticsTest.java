@@ -1,11 +1,11 @@
 package io.github.xieshzai233.routerlogistics.diagnostics;
 
 import io.github.xieshzai233.routerlogistics.module.fluid.FluidRemainder;
-import io.github.xieshzai233.routerlogistics.integration.JournalFixture;
-import io.github.xieshzai233.routerlogistics.integration.SettingsStore;
+import io.github.xieshzai233.routerlogistics.transfer.JournalFixture;
+import io.github.xieshzai233.routerlogistics.transfer.SettingsStore;
 import io.github.xieshzai233.routerlogistics.upgrade.TimingSettings;
-import io.github.xieshzai233.routerlogistics.integration.TransferJournal;
-import io.github.xieshzai233.routerlogistics.integration.TransferPause;
+import io.github.xieshzai233.routerlogistics.transfer.TransferJournal;
+import io.github.xieshzai233.routerlogistics.transfer.TransferPause;
 
 import static org.junit.jupiter.api.Assertions.*;
 

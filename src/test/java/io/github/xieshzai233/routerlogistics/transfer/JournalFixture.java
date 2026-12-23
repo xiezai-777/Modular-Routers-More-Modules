@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.transfer;
 
 import net.minecraft.nbt.CompoundTag;
 

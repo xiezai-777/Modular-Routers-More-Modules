@@ -1,6 +1,6 @@
 package io.github.xieshzai233.routerlogistics.upgrade;
 
-import io.github.xieshzai233.routerlogistics.integration.SettingsStore;
+import io.github.xieshzai233.routerlogistics.transfer.SettingsStore;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

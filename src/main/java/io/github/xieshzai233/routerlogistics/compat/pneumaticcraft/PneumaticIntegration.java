@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.compat.pneumaticcraft;
 
 import io.github.xieshzai233.routerlogistics.upgrade.LogisticsUpgrades;
 

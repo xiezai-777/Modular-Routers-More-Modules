@@ -1,5 +1,8 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.transfer.ModuleDataPolicy;
+import io.github.xieshzai233.routerlogistics.transfer.SettingsStore;
+
 import io.github.xieshzai233.routerlogistics.copier.RouterCopier;
 
 import java.util.function.Supplier;

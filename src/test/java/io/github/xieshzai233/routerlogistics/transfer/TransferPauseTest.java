@@ -1,8 +1,8 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.transfer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import io.github.xieshzai233.routerlogistics.integration.TransferPause.Decision;
+import io.github.xieshzai233.routerlogistics.transfer.TransferPause.Decision;
 import io.github.xieshzai233.routerlogistics.logic.PlayerPowerTransfer;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;

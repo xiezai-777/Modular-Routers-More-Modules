@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.compat.mekanism;
 
 import io.github.xieshzai233.routerlogistics.transfer.CapabilityLease;
 import io.github.xieshzai233.routerlogistics.logic.TransferProbe;

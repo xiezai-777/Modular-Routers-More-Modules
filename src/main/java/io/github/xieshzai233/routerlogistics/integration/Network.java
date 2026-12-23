@@ -1,5 +1,7 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.compat.mekanism.ChemicalFilterEdit;
+
 import io.github.xieshzai233.routerlogistics.module.player.PlayerPowerEdit;
 
 import io.github.xieshzai233.routerlogistics.upgrade.AdaptiveStatus;

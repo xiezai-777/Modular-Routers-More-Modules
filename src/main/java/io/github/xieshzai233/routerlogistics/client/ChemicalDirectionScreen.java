@@ -1,6 +1,6 @@
 package io.github.xieshzai233.routerlogistics.client;
 
-import io.github.xieshzai233.routerlogistics.integration.StockRouting;
+import io.github.xieshzai233.routerlogistics.transfer.StockRouting;
 import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
 import me.desht.modularrouters.client.gui.widgets.button.TexturedToggleButton;
 import me.desht.modularrouters.client.util.XYPoint;

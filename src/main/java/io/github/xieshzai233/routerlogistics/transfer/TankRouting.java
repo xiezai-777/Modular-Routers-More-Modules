@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.transfer;
 
 import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.world.item.ItemStack;

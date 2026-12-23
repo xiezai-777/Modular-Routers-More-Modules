@@ -1,7 +1,7 @@
 package io.github.xieshzai233.routerlogistics.module.fluid;
 
-import io.github.xieshzai233.routerlogistics.integration.SettingsStore;
-import io.github.xieshzai233.routerlogistics.integration.TransferJournal;
+import io.github.xieshzai233.routerlogistics.transfer.SettingsStore;
+import io.github.xieshzai233.routerlogistics.transfer.TransferJournal;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;

@@ -1,4 +1,12 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.compat.mekanism;
+
+import io.github.xieshzai233.routerlogistics.integration.BaseLogic;
+import io.github.xieshzai233.routerlogistics.integration.ChemicalCursor;
+import io.github.xieshzai233.routerlogistics.integration.ChemicalModuleOptions;
+import io.github.xieshzai233.routerlogistics.transfer.SettingsStore;
+import io.github.xieshzai233.routerlogistics.transfer.StockRouting;
+import io.github.xieshzai233.routerlogistics.integration.TargetedItem;
+import io.github.xieshzai233.routerlogistics.transfer.TransferJournal;
 
 import io.github.xieshzai233.routerlogistics.module.fluid.LogisticsModule;
 
@@ -248,7 +256,7 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
 
         private int route(ModularRouterBlockEntity router, CompoundTag state, ChemicalBudget.Pass pass, ChemicalTankSlot tank,
                           Predicate<ChemicalStack<?>> filter, int limit,
-                          io.github.xieshzai233.routerlogistics.integration.StockRouting.DistributorSettings settings) {
+                          io.github.xieshzai233.routerlogistics.transfer.StockRouting.DistributorSettings settings) {
             var targets = ServerPolicy.scheduled(LogisticsModule.orderedTargets(getTargets()));
             long now = router.nonNullLevel().getGameTime();
             boolean pull = settings.direction() == FluidDirection.IN;

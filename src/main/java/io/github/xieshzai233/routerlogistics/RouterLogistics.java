@@ -12,12 +12,12 @@ import me.desht.modularrouters.util.MFLocator;
 
 import com.mojang.logging.LogUtils;
 import io.github.xieshzai233.routerlogistics.integration.AirSlots;
-import io.github.xieshzai233.routerlogistics.integration.ArsNouveauIntegration;
-import io.github.xieshzai233.routerlogistics.integration.PneumaticIntegration;
+import io.github.xieshzai233.routerlogistics.compat.ars.ArsNouveauIntegration;
+import io.github.xieshzai233.routerlogistics.compat.pneumaticcraft.PneumaticIntegration;
 import io.github.xieshzai233.routerlogistics.upgrade.LogisticsAugments;
 import io.github.xieshzai233.routerlogistics.upgrade.LogisticsUpgrades;
 import io.github.xieshzai233.routerlogistics.module.fluid.LogisticsModule;
-import io.github.xieshzai233.routerlogistics.integration.MekanismIntegration;
+import io.github.xieshzai233.routerlogistics.compat.mekanism.MekanismIntegration;
 import net.minecraftforge.fml.ModList;
 import io.github.xieshzai233.routerlogistics.module.fluid.FluidModule3;
 import io.github.xieshzai233.routerlogistics.integration.RouterLogisticsRecipeTypes;

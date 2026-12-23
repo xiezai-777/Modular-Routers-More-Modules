@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.compat.curios;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.items.IItemHandler;

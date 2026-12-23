@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.transfer;
 
 import io.github.xieshzai233.routerlogistics.logic.TransferSettlement;
 import java.nio.charset.StandardCharsets;

@@ -2,8 +2,8 @@ package io.github.xieshzai233.routerlogistics.module.world;
 
 import io.github.xieshzai233.routerlogistics.integration.BaseLogic;
 import io.github.xieshzai233.routerlogistics.integration.Options;
-import io.github.xieshzai233.routerlogistics.integration.SettingsStore;
-import io.github.xieshzai233.routerlogistics.integration.TransferModule;
+import io.github.xieshzai233.routerlogistics.transfer.SettingsStore;
+import io.github.xieshzai233.routerlogistics.transfer.TransferModule;
 
 import io.github.xieshzai233.routerlogistics.upgrade.TimingSettings;
 import io.github.xieshzai233.routerlogistics.diagnostics.TransferPulse;

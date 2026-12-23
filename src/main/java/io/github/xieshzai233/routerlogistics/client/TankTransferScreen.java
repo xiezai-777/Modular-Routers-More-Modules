@@ -4,7 +4,7 @@ import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.AirTransfer;
-import io.github.xieshzai233.routerlogistics.integration.TankRouting;
+import io.github.xieshzai233.routerlogistics.transfer.TankRouting;
 import me.desht.modularrouters.client.gui.MouseOverHelp;
 import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
 import me.desht.modularrouters.client.gui.widgets.button.TexturedToggleButton;
