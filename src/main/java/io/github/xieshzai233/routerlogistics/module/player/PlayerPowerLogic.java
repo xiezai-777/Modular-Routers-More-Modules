@@ -27,7 +27,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.energy.IEnergyStorage;
-import net.minecraftforge.items.IItemHandler;
 
 final class PlayerPowerLogic extends BaseLogic {
     // Server-thread-only. Weak keys avoid retaining unloaded router block entities.
@@ -79,9 +78,9 @@ final class PlayerPowerLogic extends BaseLogic {
         if (budget.available(now, limit) <= 0 || source.extractEnergy(Math.min(base, budget.available(now, limit)), true) <= 0) return false;
         var inventory = player.getInventory();
         int mask = PlayerPowerSettings.active(moduleStack);
-        IItemHandler curios = (mask & PlayerPowerSettings.CURIOS) != 0
+        var curios = (mask & PlayerPowerSettings.CURIOS) != 0
                 ? TransferProbe.read(TransferProbe.Op.PLAYER_POWER_CURIOS, () -> PlayerPowerCurios.equipped(player), null) : null;
-        int equipped = curios == null ? 0 : TransferProbe.read(TransferProbe.Op.PLAYER_POWER_CURIOS, curios::getSlots, 0);
+        int equipped = curios == null ? 0 : TransferProbe.read(TransferProbe.Op.PLAYER_POWER_CURIOS, curios.inventory()::getSlots, 0);
         int total = inventory.getContainerSize();
         if (equipped > 0 && equipped <= Integer.MAX_VALUE - total) total += equipped;
         if (total == 0) return false;
@@ -145,21 +144,23 @@ final class PlayerPowerLogic extends BaseLogic {
         router.setChanged();
     }
 
-    private Candidate candidate(Inventory inventory, IItemHandler curios, int slot, int mask, int allowance) {
+    private Candidate candidate(Inventory inventory, PlayerPowerCurios.Equipped curios, int slot, int mask, int allowance) {
         int vanillaSlots = inventory.getContainerSize();
         int section = slot < Inventory.getSelectionSize() ? PlayerPowerSettings.HOTBAR
                 : slot < inventory.items.size() ? PlayerPowerSettings.BACKPACK
                 : slot < vanillaSlots ? PlayerPowerSettings.EQUIPMENT : PlayerPowerSettings.CURIOS;
         if ((mask & section) == 0) return null;
         java.util.function.Supplier<ItemStack> currentItem = slot < vanillaSlots
-                ? () -> inventory.getItem(slot) : () -> curios.getStackInSlot(slot - vanillaSlots);
+                ? () -> inventory.getItem(slot)
+                : () -> curios.current().getAsBoolean() ? curios.inventory().getStackInSlot(slot - vanillaSlots) : ItemStack.EMPTY;
         var item = currentItem.get();
         int count = item.getCount();
-        var player = inventory.player;
-        var level = player.level();
+        var player = (ServerPlayer) inventory.player;
+        var level = player.serverLevel();
         if (item.isEmpty() || item.is(net.minecraft.tags.ItemTags.create(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("modularrouters", "player_module_blacklist")))) return null;
         var lease = CapabilityLease.bind(item.getCapability(ForgeCapabilities.ENERGY),
                 () -> !player.isRemoved() && player.level() == level && player.isAlive()
+                        && level.getServer().getPlayerList().getPlayer(player.getUUID()) == player
                         && currentItem.get() == item && item.getCount() == count);
         if (lease == null) return null;
         BooleanSupplier current = () -> TransferProbe.read(TransferProbe.Op.PLAYER_POWER_ITEM, lease::current, false);

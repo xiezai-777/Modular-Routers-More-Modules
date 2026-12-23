@@ -6,6 +6,7 @@ import me.desht.modularrouters.container.AbstractInvSmartFilterMenu;
 import me.desht.modularrouters.container.handler.BaseModuleHandler.ModuleFilterHandler;
 import me.desht.modularrouters.item.smartfilter.SmartFilterItem;
 import me.desht.modularrouters.util.MFLocator;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -35,7 +36,10 @@ public final class NbtFilterMenu extends AbstractInvSmartFilterMenu {
 
     public NbtSampleMatch rules() {
         int bits = flags.get();
-        return new NbtSampleMatch(NbtSampleMatch.Mode.values()[bits & 3], (bits & 4) != 0, (bits & 8) != 0);
+        var modes = NbtSampleMatch.Mode.values();
+        int mode = bits & 3;
+        return new NbtSampleMatch(mode < modes.length ? modes[mode] : NbtSampleMatch.Mode.ALL,
+                (bits & 4) != 0, (bits & 8) != 0);
     }
 
     public static Component label(NbtSampleMatch rules) {
@@ -66,10 +70,13 @@ public final class NbtFilterMenu extends AbstractInvSmartFilterMenu {
         var data = NbtFilter.data(expected).copy();
         if (item.isEmpty()) data.remove("sample");
         else {
-            var sample = item.copyWithCount(1).save(new CompoundTag());
-            sample.remove("ForgeCaps");
-            if (sample.sizeInBytes() > 16384 || !NbtFilter.safe(sample, 0)) return;
-            data.put("sample", sample);
+            var sample = new CompoundTag();
+            sample.putString("id", BuiltInRegistries.ITEM.getKey(item.getItem()).toString());
+            sample.putByte("Count", (byte) 1);
+            var tag = item.getTag();
+            if (tag != null) sample.put("tag", tag);
+            if (!NbtFilter.safe(sample, 0) || sample.sizeInBytes() > 16384) return;
+            data.put("sample", sample.copy());
         }
         save(player, data);
     }

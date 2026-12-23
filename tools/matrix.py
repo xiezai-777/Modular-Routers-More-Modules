@@ -12,7 +12,7 @@ from pathlib import Path
 
 ADDON = "mr_more_modules"
 BASE = {"modularrouters", ADDON}
-OPTIONAL = {"mekanism", "ars_nouveau", "pneumaticcraft", "curios", "jade"}
+OPTIONAL = {"mekanism", "ars_nouveau", "pneumaticcraft", "curios", "jade", "jei"}
 
 
 def combinations():

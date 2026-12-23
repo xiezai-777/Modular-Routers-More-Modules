@@ -1,14 +1,14 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.transfer;
 
 /** Bounded source cursors in the module state. Keep the existing buffer key across upgrades. */
-final class ChemicalCursor {
-    static final int TARGETS = 8;
+public final class ChemicalCursor {
+    public static final int TARGETS = 8;
     private static final String BUFFER = "chemical_slot_cursor";
     private static final String INPUT = "chemical_input_cursor_";
 
     private ChemicalCursor() {}
 
-    static String key(int input) {
+    public static String key(int input) {
         if (input < 0) return BUFFER;
         if (input >= TARGETS) throw new IllegalArgumentException("Unknown distributor input");
         return INPUT + input;

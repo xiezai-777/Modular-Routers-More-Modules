@@ -1,5 +1,7 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.transfer.ChemicalCursor;
+
 import io.github.xieshzai233.routerlogistics.compat.mekanism.ChemicalModule;
 import io.github.xieshzai233.routerlogistics.transfer.ModuleDataPolicy;
 import io.github.xieshzai233.routerlogistics.compat.ars.SourceModule;

@@ -1,7 +1,7 @@
 package io.github.xieshzai233.routerlogistics.compat.mekanism;
 
 import io.github.xieshzai233.routerlogistics.integration.BaseLogic;
-import io.github.xieshzai233.routerlogistics.integration.ChemicalCursor;
+import io.github.xieshzai233.routerlogistics.transfer.ChemicalCursor;
 import io.github.xieshzai233.routerlogistics.integration.ChemicalModuleOptions;
 import io.github.xieshzai233.routerlogistics.transfer.SettingsStore;
 import io.github.xieshzai233.routerlogistics.transfer.StockRouting;

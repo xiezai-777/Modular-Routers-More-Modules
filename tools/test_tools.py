@@ -36,7 +36,10 @@ class ToolsTest(unittest.TestCase):
         mods, missing = matrix.resolve(index, {"ars_nouveau"}, "client")
         self.assertIn("curios", mods)
         self.assertEqual(["geckolib"], missing)
-        self.assertEqual(15, len(list(matrix.combinations())))
+        groups = {name: (client, server) for name, client, server in matrix.combinations()}
+        self.assertEqual(({"jei"}, {"jei"}), groups["only-jei"])
+        self.assertIn("jei", groups["full"][0])
+        self.assertNotIn("jei", groups["minus-jei"][1])
 
     def test_pause_overlap_and_wakeups(self):
         from join_ticks import combine

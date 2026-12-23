@@ -57,7 +57,7 @@ tasks.register('verifyDistribution') {
             }
             def root = file('src/main/java').toPath()
             fileTree('src/main/java').matching { include '**/*.java' }.each {
-                requireEntry(root.relativize(it.toPath()).toString().replace('\\', '/').replaceAll(/\.java$/, '.class'))
+                requireEntry(root.relativize(it.toPath()).collect { part -> part.toString() }.join('/').replaceAll(/\.java$/, '.class'))
             }
             def mixins = new groovy.json.JsonSlurper().parse(file('src/main/resources/mr_more_modules.mixins.json'))
             (mixins.mixins + (mixins.client ?: [])).each {
@@ -73,7 +73,7 @@ tasks.register('verifyDistribution') {
 tasks.named('check') { dependsOn 'verifyDistribution' }
 
 // Development-only dependency closure. No test fixture is included on the mod's runtime classpath.
-if (project.hasProperty('matrix') || System.getenv('GITHUB_REF_NAME')?.startsWith('ci/')) {
+if (project.hasProperty('matrix') || System.getenv('GITHUB_ACTIONS') == 'true') {
     configurations { matrixFixtures { transitive = false } }
     dependencies {
         matrixFixtures 'maven.modrinth:modular-routers:3QDNtJUd'
@@ -118,7 +118,7 @@ tasks.register('tickSamplerJar', Jar) {
     archiveFileName = 'mrmm-development-sampler.jar'
     destinationDirectory = layout.buildDirectory.dir('probe')
 }
-if (project.hasProperty('checkTools') || System.getenv('GITHUB_REF_NAME')?.startsWith('ci/')) {
+if (project.hasProperty('checkTools') || System.getenv('GITHUB_ACTIONS') == 'true') {
     reobf { tickSamplerJar {} }
     tasks.register('collectSampler', Copy) {
         dependsOn 'reobfTickSamplerJar'

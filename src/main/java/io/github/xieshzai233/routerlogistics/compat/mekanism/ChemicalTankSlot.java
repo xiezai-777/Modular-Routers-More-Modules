@@ -77,12 +77,14 @@ final class ChemicalTankSlot {
     int getChemicalTanks() { return current.getAsBoolean() ? tanks.size() : 0; }
     ChemicalStack<?> getChemicalInTank(int slot) {
         Tank tank = tanks.get(slot);
-        return current.getAsBoolean() ? tank.handler.getChemicalInTank(tank.index) : GasStack.EMPTY;
+        return invoke(Action.SIMULATE, () -> tank.handler.getChemicalInTank(tank.index), GasStack.EMPTY);
     }
 
     private ChemicalStack<?> invoke(Action action, Supplier<ChemicalStack<?>> operation, ChemicalStack<?> rejected) {
         if (action.execute()) return TransferSettlement.guardedWrite(current, operation, rejected);
-        return current.getAsBoolean() ? operation.get() : rejected;
+        if (!current.getAsBoolean()) return rejected;
+        var result = operation.get();
+        return current.getAsBoolean() ? result : rejected;
     }
 
     ChemicalStack<?> extractChemical(int slot, long amount, Action action) {
