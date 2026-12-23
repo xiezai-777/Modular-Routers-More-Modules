@@ -10,14 +10,10 @@ import io.github.xieshzai233.routerlogistics.logic.RouterRates;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import net.neoforged.fml.config.IConfigSpec;
+import net.neoforged.fml.config.TestConfigLoader;
 import org.junit.jupiter.api.Test;
 
 class ServerPolicyTest {
-    private record FileConfig(CommentedConfig config) implements IConfigSpec.ILoadedConfig {
-        public void save() {}
-    }
-
     @Test void actualTomlAndDefaults() throws Exception {
         var config = new TomlParser().parse(Files.readString(Path.of("docs/mr_more_modules-server.toml")));
         var spec = ServerPolicy.SPEC;
@@ -25,7 +21,7 @@ class ServerPolicyTest {
         assertEquals(0, spec.correct(config, (action, path, old, updated) -> fail(path.toString())));
         assertTrue(spec.isCorrect(config));
         try {
-            spec.acceptConfig(new FileConfig(config));
+            spec.acceptConfig(TestConfigLoader.loaded(config));
             assertFalse(ServerPolicy.cross());
             assertEquals(2, ServerPolicy.multiplier());
             assertEquals(40, ServerPolicy.sleep());
@@ -47,7 +43,7 @@ class ServerPolicyTest {
 
             var old = CommentedConfig.inMemory();
             spec.correct(old);
-            spec.acceptConfig(new FileConfig(old));
+            spec.acceptConfig(TestConfigLoader.loaded(old));
             assertTrue(ServerPolicy.cross());
             assertEquals(1, ServerPolicy.multiplier());
             assertEquals(80, ServerPolicy.sleep());
@@ -58,7 +54,7 @@ class ServerPolicyTest {
             old.set("distributionTargets", 1);
             old.set("modules.fluid_module_mk3", false);
             old.set("rates.airML", 0);
-            spec.acceptConfig(new FileConfig(old));
+            spec.acceptConfig(TestConfigLoader.loaded(old));
             assertFalse(ServerPolicy.enabled("fluid_module_mk3"));
             assertEquals(List.of(1), ServerPolicy.scheduled(targets));
             assertNull(AirTransfer.regulated(true, 0, 10000, 5000, 1000, 5, 35, 450, ServerPolicy.Rate.AIR.maximum()));
