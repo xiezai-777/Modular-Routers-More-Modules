@@ -22,21 +22,21 @@ final class FluidTransfer {
         var handle = net.minecraftforge.fluids.FluidUtil.getFluidHandler(original);
         var item = handle.orElse(null);
         if (item == null || original.isEmpty() || router.isRemoved() || original != router.getBufferItemStack()) return null;
-        var thisSlot = new BufferSlot<>(original, () -> router.isRemoved() || !handle.isPresent() ? null : router.getBufferItemStack(),
+        var slot = new BufferSlot<>(original, () -> router.isRemoved() || !handle.isPresent() ? null : router.getBufferItemStack(),
                 item::getContainer, router::setBufferItemStack);
         return new IFluidHandler() {
-            public int getTanks() { return thisSlot.current() ? item.getTanks() : 0; }
-            public FluidStack getFluidInTank(int slot) { return thisSlot.current() ? item.getFluidInTank(slot) : FluidStack.EMPTY; }
-            public int getTankCapacity(int slot) { return thisSlot.current() ? item.getTankCapacity(slot) : 0; }
-            public boolean isFluidValid(int slot, FluidStack stack) { return thisSlot.current() && item.isFluidValid(slot, stack); }
+            public int getTanks() { return slot.current() ? item.getTanks() : 0; }
+            public FluidStack getFluidInTank(int index) { return slot.current() ? item.getFluidInTank(index) : FluidStack.EMPTY; }
+            public int getTankCapacity(int index) { return slot.current() ? item.getTankCapacity(index) : 0; }
+            public boolean isFluidValid(int index, FluidStack stack) { return slot.current() && item.isFluidValid(index, stack); }
             public int fill(FluidStack stack, FluidAction action) {
-                return thisSlot.invoke(action.execute(), () -> item.fill(stack, action), 0);
+                return slot.invoke(action.execute(), () -> item.fill(stack, action), 0);
             }
             public FluidStack drain(FluidStack stack, FluidAction action) {
-                return thisSlot.invoke(action.execute(), () -> item.drain(stack, action), FluidStack.EMPTY);
+                return slot.invoke(action.execute(), () -> item.drain(stack, action), FluidStack.EMPTY);
             }
             public FluidStack drain(int max, FluidAction action) {
-                return thisSlot.invoke(action.execute(), () -> item.drain(max, action), FluidStack.EMPTY);
+                return slot.invoke(action.execute(), () -> item.drain(max, action), FluidStack.EMPTY);
             }
         };
     }

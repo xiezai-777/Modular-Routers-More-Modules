@@ -1,4 +1,7 @@
 {
+  "transfer.mr_more_modules.disabled": "Disabled by server policy",
+  "transfer.mr_more_modules.targets": "Server limit %s of %s targets. Bindings kept.",
+  "transfer.mr_more_modules.local": "Same dimension only on this server",
   "item.mr_more_modules.air_transfer_upgrade": "Air Transfer Upgrade",
   "item.mr_more_modules.air_transfer_upgrade.info": "Adds %s mL per air module transfer. Install up to %s in the router.",
   "gui.mr_more_modules.air.range": "%s blocks",

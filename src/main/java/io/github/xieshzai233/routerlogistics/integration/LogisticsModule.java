@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import java.util.Comparator;
 import java.util.List;
 
@@ -87,6 +88,7 @@ public final class LogisticsModule extends TargetedItem implements TransferModul
                     FluidRemainder.tryReturn(router, level, stack, state);
                     return false;
                 }
+                if (!ServerPolicy.enabled(stack.getItem())) return false;
                 boolean timing = getAugmentCount(RouterLogistics.TIMING_AUGMENT::get) > 0;
                 if (timing && !SettingsStore.timingReady(state, now, TimingSettings.read(stack))) return false;
                 boolean moved = route(router, level, state);
@@ -101,7 +103,7 @@ public final class LogisticsModule extends TargetedItem implements TransferModul
         private boolean route(ModularRouterBlockEntity router, ServerLevel level, CompoundTag state) {
             var settings = StockRouting.settings(stack);
             var direction = settings.direction();
-            int limit = router.getCurrentFluidTransferAllowance(direction);
+            int limit = ServerPolicy.Rate.FLUID.cap(router.getCurrentFluidTransferAllowance(direction));
             if (limit <= 0) {
                 RouterActivity.record(router, stack, RouterActivity.Outcome.LIMIT, 0);
                 return false;
@@ -111,7 +113,7 @@ public final class LogisticsModule extends TargetedItem implements TransferModul
                 RouterActivity.record(router, stack, RouterActivity.Outcome.CONTAINER, 0);
                 return false;
             }
-            var targets = orderedTargets(getTargets());
+            var targets = ServerPolicy.scheduled(orderedTargets(getTargets()));
             long now = level.getGameTime();
             for (var target : StockRouting.candidates(router, targets, settings.strategy(), state.getInt("cursor"))) {
                 String key = targetKey(target);

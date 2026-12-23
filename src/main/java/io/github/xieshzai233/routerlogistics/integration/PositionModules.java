@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.TransferProbe;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
@@ -97,7 +98,7 @@ public final class PositionModules {
             ManagedLight.attach(router, stack, getTargets());
         }
         @Override public void cleanup(ModularRouterBlockEntity router) { ManagedLight.detach(router, stack); }
-        @Override public boolean execute(ModularRouterBlockEntity router) { return ManagedLight.select(router, stack); }
+        @Override public boolean execute(ModularRouterBlockEntity router) { return ServerPolicy.enabled("light_module") && ManagedLight.select(router, stack); }
         @Override public boolean shouldRun(boolean powered, boolean pulsed) {
             return getAugmentCount(ModItems.REDSTONE_AUGMENT) == 0 || super.shouldRun(powered, pulsed);
         }
@@ -142,6 +143,7 @@ public final class PositionModules {
                     return false;
                 } finally { executing = false; }
             }
+            if (!ServerPolicy.enabled(stack.getItem())) return false;
             var target = getTarget();
             if (target == null) return false;
             BlockPos pos = target.gPos.pos();

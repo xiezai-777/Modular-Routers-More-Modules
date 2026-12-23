@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.core.ModItems;
@@ -116,7 +117,7 @@ public final class ManagedLight extends Block {
         var sources = SOURCES.get(router);
         if (sources == null) return;
         boolean powered = router.getRedstonePower() > 0;
-        boolean enabled = !router.isRemoved() && router.getUpgradeCount(ModItems.ENERGY_UPGRADE.get()) > 0
+        boolean enabled = ServerPolicy.enabled("light_module") && !router.isRemoved() && router.getUpgradeCount(ModItems.ENERGY_UPGRADE.get()) > 0
                 && router.getRedstoneBehaviour().shouldRun(powered, pulse);
         for (var s : List.copyOf(sources)) {
             if (!s.selected || !enabled || s.brightness == 0 || !s.control.shouldRun(powered, pulse)) {
@@ -130,8 +131,9 @@ public final class ManagedLight extends Block {
     private static void update(ModularRouterBlockEntity router, ServerLevel level, Source s) {
         if (!s.payment.begin(level.getGameTime())) return;
         var energy = router.getEnergyStorage();
+        int allowed = ServerPolicy.lightTargets();
         for (BlockPos pos : s.positions) {
-            if (s.stack.isEmpty() || router.isRemoved() || !level.isLoaded(pos) || !level.getWorldBorder().isWithinBounds(pos)
+            if (allowed-- <= 0 || s.stack.isEmpty() || router.isRemoved() || !level.isLoaded(pos) || !level.getWorldBorder().isWithinBounds(pos)
                     || !level.mayInteract(router.getFakePlayer(), pos) || energy.extractEnergy(COST, true) != COST) {
                 unclaim(level, s, pos);
                 continue;

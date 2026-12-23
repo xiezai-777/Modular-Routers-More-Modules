@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import io.github.xieshzai233.routerlogistics.transfer.CapabilityLease;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.PlayerPowerTransfer;
@@ -49,7 +50,7 @@ final class PlayerPowerLogic extends BaseLogic {
     }
 
     @Override public boolean execute(ModularRouterBlockEntity router) {
-        if (router.isRemoved() || moduleStack.getCount() != 1 || !(router.getLevel() instanceof ServerLevel level)
+        if (!ServerPolicy.enabled(powerModule) || router.isRemoved() || moduleStack.getCount() != 1 || !(router.getLevel() instanceof ServerLevel level)
                 || router.getUpgradeCount(ModItems.ENERGY_UPGRADE.get()) <= 0) return false;
         var state = SettingsStore.state(moduleStack);
         if (TransferJournal.blocked(state) || TransferPause.POWER.active(state)) return false;
@@ -58,16 +59,16 @@ final class PlayerPowerLogic extends BaseLogic {
         ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
         if (player == null || !player.isAlive() || player.isSpectator() || player.isRemoved()) return false;
         var denied = ModularRouters.getDimensionBlacklist();
-        if ((!powerModule.crossDimension() && player.level() != level) || denied.test(level.dimension().location())
+        if (((!powerModule.crossDimension() || !ServerPolicy.cross()) && player.level() != level) || denied.test(level.dimension().location())
                 || denied.test(player.level().dimension().location())) return false;
 
         IEnergyStorage source = router.getEnergyStorage();
         int base = router.getEnergyXferRate();
-        int limit = PlayerPowerTransfer.batchLimit(base, router.getUpgradeCount(ModItems.SPEED_UPGRADE.get()));
+        int limit = ServerPolicy.Rate.POWER.cap(PlayerPowerTransfer.batchLimit(base, router.getUpgradeCount(ModItems.SPEED_UPGRADE.get())));
         if (limit <= 0 || source.getEnergyStored() <= 0) return false;
         long now = level.getGameTime();
         var budget = BUDGETS.computeIfAbsent(router, unused -> new PlayerPowerTransfer.Budget());
-        if (budget.available(now, limit) <= 0 || source.extractEnergy(base, true) <= 0) return false;
+        if (budget.available(now, limit) <= 0 || source.extractEnergy(Math.min(base, budget.available(now, limit)), true) <= 0) return false;
         var inventory = player.getInventory();
         int mask = PlayerPowerSettings.active(moduleStack);
         IItemHandler curios = (mask & PlayerPowerSettings.CURIOS) != 0

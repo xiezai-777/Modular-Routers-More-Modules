@@ -1,4 +1,7 @@
 {
+  "transfer.mr_more_modules.disabled": "服务器已停用此模块",
+  "transfer.mr_more_modules.targets": "服务器仅调度 %s 个目标，已保留全部 %s 个绑定。",
+  "transfer.mr_more_modules.local": "服务器仅允许同维度传输",
   "item.mr_more_modules.air_transfer_upgrade": "空气传输升级",
   "item.mr_more_modules.air_transfer_upgrade.info": "每件使空气模块单次传输上限增加 %s mL。每台路由器最多安装 %s 件。",
   "gui.mr_more_modules.air.range": "%s 格",

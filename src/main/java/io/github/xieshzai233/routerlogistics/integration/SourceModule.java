@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import com.hollingsworth.arsnouveau.common.block.tile.SourceJarTile;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
@@ -37,7 +38,7 @@ public final class SourceModule extends TargetedItem implements IRangedModule, I
         for (var target : Targets.read(stack)) lines.add(target.getTextComponent());
         lines.add(Component.translatable("gui.mr_more_modules.source." +
                 (TankRouting.direction(stack) == FluidDirection.IN ? "input" : "output")));
-        lines.add(Component.translatable("gui.mr_more_modules.source.rate", TankRouting.PER_RUN));
+        lines.add(Component.translatable("gui.mr_more_modules.source.rate", ServerPolicy.Rate.SOURCE.cap(TankRouting.PER_RUN)));
     }
 
     private static SourceJarTile jar(Level level, BlockPos pos) {
@@ -74,6 +75,7 @@ public final class SourceModule extends TargetedItem implements IRangedModule, I
                     || ModularRouters.getDimensionBlacklist().test(level.dimension().location())) return false;
             var state = SettingsStore.state(moduleStack);
             if (TransferJournal.blocked(state) || TransferPause.SOURCE.active(state)) return false;
+            if (!ServerPolicy.enabled(moduleStack.getItem())) return false;
             var target = getTarget();
             if (target == null || !target.isSameWorld(level)) return false;
             BlockPos pos = target.gPos.pos();
@@ -93,7 +95,7 @@ public final class SourceModule extends TargetedItem implements IRangedModule, I
             int itemCapacity = 10_000;
             int senderBefore = inbound ? stored : buffered, receiverBefore = inbound ? buffered : stored;
             var move = SourceTransfer.plan(senderBefore, inbound ? capacity : itemCapacity,
-                    receiverBefore, inbound ? itemCapacity : capacity, TankRouting.PER_RUN);
+                    receiverBefore, inbound ? itemCapacity : capacity, ServerPolicy.Rate.SOURCE.cap(TankRouting.PER_RUN));
             if (move == null) {
                 RouterActivity.record(router, moduleStack, RouterActivity.Outcome.IDLE, 0);
                 return false;

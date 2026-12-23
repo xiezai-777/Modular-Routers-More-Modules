@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.AirTransfer;
 import io.github.xieshzai233.routerlogistics.logic.RouterRates;
@@ -140,6 +141,8 @@ final class RouterDiagnostics {
                                           AugmentCounter augments, CompoundTag state, CompoundTag row, long now) {
         var points = Options.points(stack);
         if (points.isEmpty()) return warn(row, "unbound");
+        if (module instanceof LogisticsModule || module instanceof ChemicalModuleOptions c && c.isDistribution())
+            points = ServerPolicy.scheduled(LogisticsModule.orderedTargets(points));
         if (!(router.getLevel() instanceof ServerLevel origin)) return false;
         boolean limited = !(module instanceof TargetedItem item) || item.isRangeLimited();
         double range = limited && module instanceof IRangedModule ranged
@@ -148,13 +151,14 @@ final class RouterDiagnostics {
         boolean checkDimension = !limited || module instanceof AirSlots.Host;
         boolean checkRetry = module instanceof ChemicalModuleOptions || module instanceof LogisticsModule;
         var targets = new Targets();
-        int count = Math.min(points.size(), 16);
+        int count = Math.min(points.size(), module instanceof PositionModules.Light ? ServerPolicy.lightTargets() : 16);
         for (int i = 0; i < count; i++) {
             var target = points.get(i);
             if (range >= 0 && (!target.isSameWorld(origin)
                     || router.getBlockPos().distSqr(target.gPos.pos()) > range * range)) continue;
             targets.inRange = true;
             var dimension = target.gPos.dimension();
+            if (!target.isSameWorld(origin) && !ServerPolicy.cross()) continue;
             if (checkDimension && module instanceof TargetedItem bound && (!bound.canOperateInDimension(dimension)
                     || !bound.canOperateInDimension(origin.dimension()))) continue;
             var remote = origin.getServer().getLevel(dimension);
@@ -173,6 +177,7 @@ final class RouterDiagnostics {
         long now = router.nonNullLevel().getGameTime();
         var state = SettingsStore.state(stack);
         if (fault(state, row, now)) return;
+        if (!ServerPolicy.enabled(module)) { row.putString("status", "disabled"); return; }
         if (stack.getCount() != 1) { warn(row, "single"); return; }
         if (module instanceof PlayerPowerModule power) {
             if (power.getOwnerID(stack) == null) warn(row, "unbound");
@@ -221,7 +226,7 @@ final class RouterDiagnostics {
         if (module instanceof PositionModules.Light) {
             int lit = ManagedLight.litCount(router, stack);
             row.putInt("value", lit);
-            row.putInt("total", Math.min(LightBudget.POINTS, Options.points(stack).size()));
+            row.putInt("total", Math.min(ServerPolicy.lightTargets(), Options.points(stack).size()));
             if (Options.brightness(stack) == 0) row.putString("status", "disabled");
             else if (router.getEnergyCapacity() == 0) warn(row, "upgrade");
             else if (lit == 0 && energy < LightBudget.COST) warn(row, "energy");
@@ -229,6 +234,8 @@ final class RouterDiagnostics {
             return;
         }
         int cost = RouterRates.cost(module.getEnergyCost(ItemStack.EMPTY), router.getUpgradeCount(RouterLogistics.EFFICIENCY.get()));
+        if (ServerPolicy.remoteFee(module) && !Options.points(stack).isEmpty())
+            cost = RouterRates.remoteCost(cost, !Options.points(stack).get(0).isSameWorld(router.nonNullLevel()), ServerPolicy.multiplier());
         if (energy < cost) { warn(row, "energy"); return; }
         var buffer = router.getBufferItemStack();
         if (buffer.isEmpty()) { row.putString("status", "empty"); return; }

@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.mixin;
 
+import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.integration.AdaptiveStatus;
 import io.github.xieshzai233.routerlogistics.integration.RouterActivity;
@@ -36,7 +37,7 @@ abstract class RouterMixin implements AdaptiveStatus.Metrics, RouterActivity.Hos
     @Redirect(method = "executeModules", at = @At(value = "INVOKE",
             target = "Lme/desht/modularrouters/logic/compiled/CompiledModule;getEnergyCost()I"), require = 2)
     private int mrmm$fee(CompiledModule module) {
-        return RouterRates.cost(module.getEnergyCost(), mrmm$self().getUpgradeCount(RouterLogistics.EFFICIENCY.get()));
+        return ServerPolicy.fee(mrmm$self(), module);
     }
 
     @Inject(method = "compile", at = @At("RETURN"))
@@ -72,7 +73,7 @@ abstract class RouterMixin implements AdaptiveStatus.Metrics, RouterActivity.Hos
         mrmm$power = power;
         mrmm$energy = energy;
         mrmm$idle = Math.min(655340, mrmm$idle + 1);
-        mrmm$rate = RouterRates.interval(tickRate, mrmm$idle, tunedSyncValue >= 0, router.getTickRate());
+        mrmm$rate = RouterRates.interval(tickRate, mrmm$idle, tunedSyncValue >= 0, router.getTickRate(), ServerPolicy.sleep());
         // If woken mid-period, resume on the next synchronized phase, not the wake tick.
         if (tunedSyncValue >= 0 && counter > mrmm$rate && counter % tickRate != 0)
             counter %= tickRate;

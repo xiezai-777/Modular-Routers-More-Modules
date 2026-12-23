@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import io.github.xieshzai233.routerlogistics.transfer.CapabilityLease;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.AirTransfer;
@@ -104,12 +105,13 @@ class AirModule extends TargetedItem implements IPositionProvider, TransferModul
         @Override public boolean execute(ModularRouterBlockEntity router) {
             if (executing || router.isRemoved() || moduleStack.getCount() != 1
                     || !(router.getLevel() instanceof ServerLevel origin)) return false;
+            if (!ServerPolicy.enabled(moduleStack.getItem())) return false;
             var original = router.getBufferItemStack();
             if (original.isEmpty()) return false;
             var id = BuiltInRegistries.ITEM.getKey(original.getItem());
             if (!AirTransfer.accepts(id.getNamespace(), id.getPath(), original.getCount())) return false;
             var target = getTarget();
-            if (target == null || target.face == null
+            if (target == null || !ServerPolicy.permits(router, this, target) || target.face == null
                     || (!crossDimension && !target.isSameWorld(origin))) return false;
             var dimension = target.gPos.dimension();
             var denied = ModularRouters.getDimensionBlacklist();
@@ -157,7 +159,8 @@ class AirModule extends TargetedItem implements IPositionProvider, TransferModul
                         return null;
                     }
                     var move = AirTransfer.regulated(inbound, buffered, AirTransfer.capacity(tank.getVolume(), tank.maxPressure()),
-                            stored, volume, danger, router.getUpgradeCount(PneumaticIntegration.airUpgrade()), pressure);
+                            stored, volume, danger, router.getUpgradeCount(PneumaticIntegration.airUpgrade()), pressure,
+                            ServerPolicy.Rate.AIR.maximum());
                     if (move == null) {
                         RouterActivity.transferred(router, moduleStack, 0);
                         return null;

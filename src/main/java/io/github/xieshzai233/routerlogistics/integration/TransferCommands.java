@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -31,6 +32,19 @@ public final class TransferCommands {
     public static void tooltip(ItemTooltipEvent event) {
         var stack = event.getItemStack();
         if (!(stack.getItem() instanceof TransferModule)) return;
+        var item = stack.getItem();
+        if (!ServerPolicy.enabled(item)) {
+            event.getToolTip().add(Component.translatable(PREFIX + "disabled").withStyle(ChatFormatting.RED));
+        }
+        if (item instanceof LogisticsModule || item instanceof PositionModules.Light
+                || item instanceof ChemicalModuleOptions c && c.isDistribution()) {
+            int limit = item instanceof PositionModules.Light ? ServerPolicy.lightTargets() : ServerPolicy.distributionTargets();
+            int count = Options.points(stack).size();
+            if (count > limit) event.getToolTip().add(Component.translatable(PREFIX + "targets", limit, count)
+                    .withStyle(ChatFormatting.YELLOW));
+        }
+        if (!ServerPolicy.cross() && (ServerPolicy.remoteFee(item) || item instanceof PlayerPowerModule power && power.crossDimension()))
+            event.getToolTip().add(Component.translatable(PREFIX + "local").withStyle(ChatFormatting.YELLOW));
         var state = SettingsStore.state(stack);
         for (var pause : TransferPause.values()) {
             if (pause.active(state)) {

@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -130,6 +131,7 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
             var state = SettingsStore.state(moduleStack);
             var before = state.copy();
             if (TransferJournal.blocked(state) || SettingsStore.quarantine(state, null).blocked(now)) return false;
+            if (!ServerPolicy.enabled(moduleStack.getItem())) return false;
             var tank = ChemicalTankSlot.installed(router);
             if (tank == null) {
                 RouterActivity.record(router, moduleStack, RouterActivity.Outcome.CONTAINER, 0);
@@ -155,7 +157,7 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
             int base = (int) Math.min(ChemicalRates.MODULE_CAP, (long) UNIT_RATE * getItemsPerTick(router) * batchMultiplier);
             int upgrades = router.getUpgradeCount(RouterLogistics.CHEMICAL_TRANSFER_UPGRADE.get());
             var pass = new ChemicalBudget.Pass(router, base, upgrades);
-            int limit = pass.allowance();
+            int limit = ServerPolicy.Rate.CHEMICAL.cap(pass.allowance());
             if (limit <= 0) {
                 RouterActivity.record(router, moduleStack, RouterActivity.Outcome.LIMIT, 0);
                 return false;
@@ -169,7 +171,7 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
                     moved = route(router, state, pass, tank, filter, limit, settings);
                 } else {
                     var bound = variant == Variant.ADJACENT ? adjacentTarget(router, level) : getTarget();
-                    if (bound == null) return false;
+                    if (bound == null || !ServerPolicy.permits(router, this, bound)) return false;
                     String key = LogisticsModule.targetKey(bound);
                     if (SettingsStore.quarantine(state, key).blocked(now)) return false;
                     var remote = ChemicalTargets.resolve(router, bound, variant == Variant.CROSS_DIMENSION);
@@ -241,7 +243,7 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
         private int route(ModularRouterBlockEntity router, CompoundTag state, ChemicalBudget.Pass pass, ChemicalTankSlot tank,
                           Predicate<ChemicalStack<?>> filter, int limit,
                           io.github.xieshzai233.routerlogistics.integration.StockRouting.DistributorSettings settings) {
-            var targets = LogisticsModule.orderedTargets(getTargets());
+            var targets = ServerPolicy.scheduled(LogisticsModule.orderedTargets(getTargets()));
             long now = router.nonNullLevel().getGameTime();
             boolean pull = settings.direction() == FluidDirection.IN;
             for (var target : StockRouting.candidates(router, targets, settings.strategy(), state.getInt("cursor"))) {

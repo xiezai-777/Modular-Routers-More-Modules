@@ -90,6 +90,8 @@ public final class RouterLogistics {
             PRECISION, LIGHT, EFFICIENCY, ADAPTIVE, COPIER);
 
     public RouterLogistics() {
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
+                net.minecraftforge.fml.config.ModConfig.Type.SERVER, ServerPolicy.SPEC);
         IEventBus modBus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         // Optional menu suppliers return null when absent so generic menu type checks remain safe.
         List<Supplier<? extends Item>> chemicalItems = new ArrayList<>();

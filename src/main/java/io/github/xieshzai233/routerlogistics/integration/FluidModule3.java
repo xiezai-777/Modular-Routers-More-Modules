@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.Quarantine;
 import io.github.xieshzai233.routerlogistics.logic.TransferProbe;
@@ -107,10 +108,11 @@ public final class FluidModule3 extends TargetedItem implements IPositionProvide
                     FluidRemainder.tryReturn(router, origin, moduleStack, state);
                     return false;
                 }
+                if (!ServerPolicy.enabled(moduleStack.getItem())) return false;
                 boolean useTiming = getAugmentCount(RouterLogistics.TIMING_AUGMENT::get) > 0;
                 if (useTiming && !SettingsStore.timingReady(state, now, TimingSettings.read(moduleStack))) return false;
                 var target = getTarget();
-                if (target == null) return false;
+                if (target == null || !ServerPolicy.permits(router, this, target)) return false;
                 var blacklist = ModularRouters.getDimensionBlacklist();
                 if (blacklist.test(origin.dimension().location()) || blacklist.test(target.gPos.dimension().location())) return false;
                 var remote = origin.getServer().getLevel(target.gPos.dimension());
@@ -125,7 +127,7 @@ public final class FluidModule3 extends TargetedItem implements IPositionProvide
                     return false;
                 }
                 var direction = TankRouting.direction(moduleStack);
-                int limit = Math.min(getMaxTransfer(), router.getCurrentFluidTransferAllowance(direction));
+                int limit = ServerPolicy.Rate.FLUID.cap(Math.min(getMaxTransfer(), router.getCurrentFluidTransferAllowance(direction)));
                 if (limit <= 0) {
                     RouterActivity.record(router, moduleStack, RouterActivity.Outcome.LIMIT, 0);
                     return false;

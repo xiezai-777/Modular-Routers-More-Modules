@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.client;
 
+import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.AirTransfer;
@@ -32,7 +33,7 @@ class TankTransferScreen extends AbstractModuleScreen {
         direction = TankRouting.direction(moduleItemStack);
         air = menu.getType() == RouterLogistics.AIR_MENU.get();
         prefix = air ? "gui.mr_more_modules.air." : "gui.mr_more_modules.source.";
-        rate = air ? AirTransfer.PER_RUN : TankRouting.PER_RUN;
+        rate = air ? ServerPolicy.Rate.AIR.cap(AirTransfer.PER_RUN) : ServerPolicy.Rate.SOURCE.cap(TankRouting.PER_RUN);
         preview = air ? AirModuleScreen.icon(io.github.xieshzai233.routerlogistics.integration.AirSlots.ranged(moduleItemStack)
                 ? "air_canister" : "reinforced_air_canister") : SourceJarPreview.create();
     }
