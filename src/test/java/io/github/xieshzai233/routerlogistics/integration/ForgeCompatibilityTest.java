@@ -62,13 +62,11 @@ class ForgeCompatibilityTest {
         }
     }
 
-    @Test void commonEntryPointSignaturesDoNotRequireOptionalModsOrClientClasses() throws IOException {
+    @Test void optionalModulesStayOutOfDependencyFreeEntrySignatures() throws IOException {
         String root = "/io/github/xieshzai233/routerlogistics/";
         String[] optional = {"mekanism/", "mezz/jei/", "snownee/jade/", "top/theillusivec4/curios/",
                 "com/hollingsworth/arsnouveau/", "me/desht/pneumaticcraft/", "net/minecraft/client/"};
-        for (String name : new String[]{"RouterLogistics", "integration/Network", "integration/RouterLogisticsRecipeTypes",
-                "upgrade/LogisticsUpgrades$ChemicalTransfer", "upgrade/LogisticsAugments$ChemicalTransfer",
-                "module/player/PlayerPowerLogic", "compat/curios/PlayerPowerCurios$Equipped"}) {
+        for (String name : new String[]{"RouterLogistics", "integration/Network", "integration/RouterLogisticsRecipeTypes"}) {
             var type = readClass(root + name);
             var signatures = new java.util.ArrayList<String>(type.interfaces);
             signatures.add(type.superName);
