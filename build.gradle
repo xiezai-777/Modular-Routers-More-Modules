@@ -81,6 +81,7 @@ if (project.hasProperty('matrix') || System.getenv('GITHUB_ACTIONS') == 'true') 
         matrixFixtures 'maven.modrinth:ars-nouveau:Hw2aD01e'
         matrixFixtures 'maven.modrinth:mekanism:uxe1WQp4'
         matrixFixtures 'maven.modrinth:jei:8v3RFqan'
+        matrixFixtures 'maven.modrinth:mezzconfig:toOvLp8Y' // JEI runtime requirement in the matrix only
         matrixFixtures 'maven.modrinth:curios:IPQlZkz1'
         matrixFixtures 'maven.modrinth:jade:Fsg63VLw'
         matrixFixtures 'maven.modrinth:geckolib:l8N3pwg6'

@@ -62,7 +62,7 @@ def resolve(index, requested, side):
     return result, sorted(missing)
 
 
-def probe(root, args, mods):
+def probe(root, args, mods, omitted):
     libraries = args.server_args.resolve().parents[4]
     if libraries.name != "libraries":
         raise ValueError("pass libraries/net/minecraftforge/forge/<version>/unix_args.txt")
@@ -75,6 +75,9 @@ def probe(root, args, mods):
         except subprocess.TimeoutExpired:
             return "timeout"
     data = log.read_text(errors="replace")
+    if omitted:
+        return ("missing router detected" if "Missing mandatory dependencies" in data
+                and "modularrouters" in data else f"inspect log (exit {code})")
     if code or "ERROR" in data or any(f"({key})" not in data for key in mods):
         return f"inspect log (exit {code})"
     return "discovered only" if "Launching target" in data else "incomplete"
@@ -105,9 +108,9 @@ def main():
         for side, extra in [("client", client), ("server", server)]:
             root = args.output / name / side
             (root / "mods").mkdir(parents=True)
-            mods, missing = resolve(index, BASE | extra, side)
-            if name == "missing-router":
-                mods.pop("modularrouters", None)
+            omitted = {"modularrouters"} if name == "missing-router" else set()
+            available = {key: mod for key, mod in index.items() if key not in omitted}
+            mods, missing = resolve(available, (BASE | extra) - omitted, side)
             forced = sorted((mods.keys() & OPTIONAL) - extra)
             for info in mods.values():
                 target = root / "mods" / info["file"]
@@ -117,16 +120,16 @@ def main():
                     except OSError:
                         shutil.copyfile(info["path"], target)
             report = dict(group=name, side=side, missing=missing, forced=forced, environment=env,
-                          intentionally_omitted=["modularrouters"] if name == "missing-router" else [],
+                          intentionally_omitted=sorted(omitted),
                           log=f"{name}/{side}/logs/latest.log",
                           jars={k: {f: v for f, v in val.items() if f != "path"} for k, val in mods.items()},
                           startup="unverified", discovery="not run")
-            if missing:
+            if set(missing) != omitted:
                 failed = True
             elif side == "server" and args.server_args:
-                report["discovery"] = probe(root, args, mods)
-                if name != "missing-router" and report["discovery"] != "discovered only":
-                    failed = True
+                report["discovery"] = probe(root, args, mods, omitted)
+                expected = "missing router detected" if omitted else "discovered only"
+                failed |= report["discovery"] != expected
             print(name, side, "missing", missing, "forced", forced, report["discovery"], sorted(mods), flush=True)
             (root / "instance.json").write_text(json.dumps(report, indent=2))
             rows.append(report)
