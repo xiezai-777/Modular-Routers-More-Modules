@@ -117,3 +117,24 @@ if (project.hasProperty('matrix') || System.getenv('GITHUB_REF_NAME')?.startsWit
     }
     tasks.named('check') { dependsOn 'checkModMatrix' }
 }
+
+// Separate measurement tool, never packaged in the production mod or build/libs.
+tasks.register('compileTickSampler', JavaCompile) {
+    source = fileTree('tools/probe') { include '*.java' }
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('probe/classes')
+    javaCompiler = javaToolchains.compilerFor(java.toolchain)
+}
+tasks.register('tickSamplerJar', Jar) {
+    from tasks.named('compileTickSampler')
+    from('tools/probe') { include 'META-INF/**' }
+    archiveFileName = 'mrmm-development-sampler.jar'
+    destinationDirectory = layout.buildDirectory.dir('probe')
+}
+if (project.hasProperty('checkTools') || System.getenv('GITHUB_REF_NAME')?.startsWith('ci/')) {
+    tasks.register('collectSampler', Copy) {
+        from tasks.named('tickSamplerJar')
+        into layout.buildDirectory.dir('test-results/benchmark')
+    }
+    tasks.named('check') { dependsOn 'collectSampler' }
+}

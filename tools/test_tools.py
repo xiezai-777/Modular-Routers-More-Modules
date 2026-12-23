@@ -37,3 +37,17 @@ class ToolsTest(unittest.TestCase):
         self.assertIn("curios", mods)
         self.assertEqual(["geckolib"], missing)
         self.assertEqual(15, len(list(matrix.combinations())))
+
+    def test_pause_overlap_and_wakeups(self):
+        from join_ticks import combine
+        with tempfile.TemporaryDirectory() as folder:
+            d = Path(folder)
+            (d / "gc.log").write_text("[100ms][info][gc] GC(2) Pause Young (Normal) 2M->1M(5M) 12.500ms\n")
+            (d / "probe.csv").write_text("version,routers,load,adaptive,run,tick,mspt,wall_ms,delivered,heap_mib,uptime_ms\n"
+                                         "synthetic,0,empty,off,1,2,5,50,0,50,93\n"
+                                         "synthetic,0,empty,off,1,3,5,50,0,50,143\n")
+            self.assertEqual([5.5, 7], [r["gc_ms"] for r in combine(d)])
+            p = d / "wake.csv"
+            p.write_text("version,routers,adaptive,trial,supply_tick,first_delivery_tick\n" +
+                         "".join(f"synthetic,100,on,{i},100,{100+i}\n" for i in range(1, 21)))
+            self.assertEqual((20, 10.5, 19, 20), benchmark.wakeups(p)[0][3:])

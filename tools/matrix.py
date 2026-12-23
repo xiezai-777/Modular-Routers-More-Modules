@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import tomllib
@@ -92,6 +93,10 @@ def main():
     if ADDON not in index or index[ADDON]["path"] != args.candidate:
         p.error("candidate must be the MRMM jar")
     args.output.mkdir(parents=True, exist_ok=False)
+    java = subprocess.run([args.java, "-version"], capture_output=True, text=True, check=True)
+    env = dict(java=(java.stderr or java.stdout).splitlines()[0],
+               revision=os.environ.get("GITHUB_SHA", "local"),
+               neoforge=args.server_args.parent.name if args.server_args else "not launched")
     rows = []
     failed = False
     for name, client, server in combinations():
@@ -108,7 +113,9 @@ def main():
                 target = root / "mods" / info["file"]
                 if not target.exists():
                     shutil.copyfile(info["path"], target)
-            report = dict(group=name, side=side, missing=missing, forced=forced, log="logs/latest.log",
+            report = dict(group=name, side=side, missing=missing, forced=forced, environment=env,
+                          intentionally_omitted=["modularrouters"] if name == "missing-router" else [],
+                          log=f"{name}/{side}/logs/latest.log",
                           jars={k: {f: v for f, v in val.items() if f != "path"} for k, val in mods.items()},
                           startup="unverified", discovery="not run")
             if missing:
