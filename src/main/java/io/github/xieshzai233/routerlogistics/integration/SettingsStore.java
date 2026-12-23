@@ -24,7 +24,12 @@ final class SettingsStore {
     }
 
     public static CompoundTag state(ItemStack stack) {
-        return SettingsStore.root(stack).getCompound(STATE);
+        var root = SettingsStore.root(stack);
+        var state = root.getCompound(STATE);
+        if (root.contains(STATE) && !root.contains(STATE, net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            state.put(TransferJournal.UNREADABLE, root.get(STATE));
+        }
+        return state;
     }
 
     public static void saveState(ItemStack stack, CompoundTag state) {

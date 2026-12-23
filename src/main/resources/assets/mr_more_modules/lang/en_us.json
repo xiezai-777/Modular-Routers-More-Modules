@@ -17,6 +17,7 @@
   "item.mr_more_modules.air_module_mk2": "Air Module Mk2",
   "item.mr_more_modules.air_module_mk3": "Air Module Mk3",
   "transfer.mr_more_modules.paused": "Transfer paused · %s %s · Hold and run /mrmm status",
+  "transfer.mr_more_modules.locked": "Transfer paused. Check both endpoints with /mrmm status before archiving. No automatic reissue.",
   "transfer.mr_more_modules.counts": "Pending %s · Archived %s · /mrmm status",
   "transfer.mr_more_modules.unreadable": "Unreadable transfer records detected. Raw data is preserved. Ask an administrator to inspect the module.",
   "transfer.mr_more_modules.hold": "Hold one transfer module in your main hand.",

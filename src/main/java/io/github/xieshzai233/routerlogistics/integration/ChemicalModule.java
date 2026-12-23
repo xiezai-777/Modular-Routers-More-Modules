@@ -129,7 +129,7 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
             long now = level.getGameTime();
             var state = SettingsStore.state(moduleStack);
             var before = state.copy();
-            if (SettingsStore.quarantine(state, null).blocked(now)) return false;
+            if (TransferJournal.blocked(state) || SettingsStore.quarantine(state, null).blocked(now)) return false;
             var tank = ChemicalTankSlot.installed(router);
             if (tank == null) {
                 RouterActivity.record(router, moduleStack, RouterActivity.Outcome.CONTAINER, 0);
@@ -208,17 +208,18 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
                     ChemicalTankSlot.sized(candidate.sample(), Math.min(limit, candidate.sample().getAmount())));
             if (simulatedCapacity <= 0) return 0;
             var origin = TransferJournal.origin(router);
-            var result = ChemicalTransfer.move(source, dest, candidate, limit, simulatedCapacity);
-            pass.charge((int) result.quotaCharge());
-            if (result.pending() != null) {
+            return TransferJournal.settle(state, () -> {
+                var result = ChemicalTransfer.move(source, dest, candidate, limit, simulatedCapacity);
+                if (result.pending() == null && result.extracted() > 0) {
+                    router.setChanged();
+                    if (result.delivered() > 0) SettingsStore.storeQuarantine(state, key, Quarantine.CLEAR);
+                }
+                return result;
+            }, result -> {
                 TransferJournal.settlementFault(router, state, origin, key, key, direction, "chemical",
                         result, stack -> stack.write(new CompoundTag()));
                 router.setChanged();
-            } else if (result.extracted() > 0) {
-                router.setChanged();
-                if (result.delivered() > 0) SettingsStore.storeQuarantine(state, key, Quarantine.CLEAR);
-            }
-            return (int) result.delivered();
+            }, pass::charge);
         }
 
         private int gatherOrSend(ModularRouterBlockEntity router, CompoundTag state, ChemicalBudget.Pass pass, ChemicalTankSlot tank, ChemicalTankSlot remote,
@@ -229,7 +230,7 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
             var cursor = ChemicalCursor.key(inputIndex);
             for (var candidate : ChemicalTransfer.candidates(source, limit, filter, state.getInt(cursor))) {
                 int moved = transfer(router, state, pass, source, dest, key, direction, candidate, limit);
-                if (moved > 0 || SettingsStore.quarantine(state, key).blocked(router.nonNullLevel().getGameTime())) {
+                if (moved > 0 || TransferJournal.blocked(state) || SettingsStore.quarantine(state, key).blocked(router.nonNullLevel().getGameTime())) {
                     state.putInt(cursor, candidate.slot() + 1);
                     return moved;
                 }
@@ -251,7 +252,7 @@ public class ChemicalModule extends TargetedItem implements ChemicalModuleOption
                 // Pulling has a distinct source per target. Sending shares one buffer.
                 int moved = gatherOrSend(router, state, pass, tank, remote, key, limit, filter, pull,
                         pull ? targets.indexOf(target) : -1);
-                if (moved > 0 || SettingsStore.quarantine(state, key).blocked(now)) {
+                if (moved > 0 || TransferJournal.blocked(state) || SettingsStore.quarantine(state, key).blocked(now)) {
                     state.putInt("cursor", StockRouting.after(targets, target));
                     if (moved > 0) TransferPulse.sent(router, target, pull);
                     return moved;

@@ -16,11 +16,11 @@ final class FluidRemainder {
 
     // A module owns a single return balance. Never debit another target while it is occupied.
     static boolean canStart(CompoundTag state) {
-        return !state.contains(RETURN_ONLY);
+        return !TransferJournal.blocked(state) && !state.contains(RETURN_ONLY);
     }
 
     static boolean canReturn(int count, int maxStackSize, CompoundTag state) {
-        return canRun(count) && maxStackSize == 1 && state.contains(RETURN_ONLY);
+        return canRun(count) && maxStackSize == 1 && !TransferJournal.blocked(state) && state.contains(RETURN_ONLY);
     }
 
     /** Forge 1.20.1 reads uppercase "Amount". Never retain the original request alongside the balance. */
@@ -42,7 +42,8 @@ final class FluidRemainder {
         long amount = storedAmount(sample);
         if (amount <= 0 || amount > Integer.MAX_VALUE) return null;
         var normalized = sample.copy();
-        normalized.remove("amount");
+        for (String key : new String[]{"amount", "stage", "extracted", "delivered", "initial_refund", "quota", "origin"})
+            normalized.remove(key);
         normalized.putInt("Amount", (int) amount);
         return normalized;
     }
@@ -69,11 +70,12 @@ final class FluidRemainder {
         if (balance.isEmpty()) return;
         var buffer = io.github.xieshzai233.routerlogistics.logic.TransferProbe.read(io.github.xieshzai233.routerlogistics.logic.TransferProbe.Op.REFUND_BUFFER, () -> FluidTransfer.buffer(router), null);
         if (buffer == null) return;
+        var origin = TransferJournal.origin(router);
         var result = io.github.xieshzai233.routerlogistics.logic.FluidPass.refund(balance.getAmount(),
                 amount -> buffer.fill(new net.minecraftforge.fluids.FluidStack(balance, amount), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE),
                 amount -> buffer.fill(new net.minecraftforge.fluids.FluidStack(balance, amount), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE));
         storeAmount(state, sample, (int) Math.min(Integer.MAX_VALUE, result.remaining()));
-        if (result.fault() != null) TransferJournal.fault(router, state, TransferJournal.origin(router), null, null,
+        if (result.fault() != null) TransferJournal.fault(router, state, origin, null, null,
                 me.desht.modularrouters.item.module.FluidModule1.FluidDirection.IN, "fluid",
                 io.github.xieshzai233.routerlogistics.logic.TransferSettlement.Stage.REFUND_UNKNOWN,
                 sample::copy, result.uncertainOffer(), result.fault());

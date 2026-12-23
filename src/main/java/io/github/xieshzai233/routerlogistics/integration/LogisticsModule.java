@@ -80,7 +80,7 @@ public final class LogisticsModule extends TargetedItem implements TransferModul
             var before = SettingsStore.state(stack);
             var state = before.copy();
             long now = level.getGameTime();
-            if (SettingsStore.quarantine(state, null).blocked(now)) return false;
+            if (TransferJournal.blocked(state) || SettingsStore.quarantine(state, null).blocked(now)) return false;
             executing = true;
             try {
                 if (state.contains(FluidRemainder.RETURN_ONLY)) {
@@ -117,7 +117,7 @@ public final class LogisticsModule extends TargetedItem implements TransferModul
                 String key = targetKey(target);
                 if (!target.isSameWorld(level) || router.getBlockPos().equals(target.gPos.pos())
                         || !level.isLoaded(target.gPos.pos()) || SettingsStore.quarantine(state, key).blocked(now)) continue;
-                var remote = TransferProbe.read(TransferProbe.Op.DISTRIBUTOR_TARGET, () -> net.minecraftforge.fluids.FluidUtil.getFluidHandler(level, target.gPos.pos(), target.face).orElse(null), null);
+                var remote = TransferProbe.read(TransferProbe.Op.DISTRIBUTOR_TARGET, () -> FluidPort.at(level, target.gPos.pos(), target.face).orElse(null), null);
                 if (remote == null) continue;
                 boolean pull = direction == FluidDirection.IN;
                 int moved = FluidTransfer.move(router, state, key, key, direction, pull ? remote : buffer,

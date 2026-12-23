@@ -99,7 +99,7 @@ public final class FluidModule3 extends TargetedItem implements IPositionProvide
             if (executing || !FluidRemainder.canRun(moduleStack.getCount()) || !(router.getLevel() instanceof ServerLevel origin)) return false;
             long now = origin.getGameTime();
             var state = SettingsStore.state(moduleStack);
-            if (SettingsStore.quarantine(state, null).blocked(now)) return false;
+            if (TransferJournal.blocked(state) || SettingsStore.quarantine(state, null).blocked(now)) return false;
             var before = state.copy();
             executing = true;
             try {
@@ -131,7 +131,7 @@ public final class FluidModule3 extends TargetedItem implements IPositionProvide
                     return false;
                 }
                 // An errored capability lookup is not proof that the target is a world-fluid port.
-                var capability = TransferProbe.read(TransferProbe.Op.FLUID_MK3_TARGET, () -> FluidUtil.getFluidHandler(remote, target.gPos.pos(), target.face).resolve(), null);
+                var capability = TransferProbe.read(TransferProbe.Op.FLUID_MK3_TARGET, () -> FluidPort.at(remote, target.gPos.pos(), target.face), null);
                 if (capability == null) {
                     RouterActivity.record(router, moduleStack, RouterActivity.Outcome.UNAVAILABLE, 0);
                     return false;

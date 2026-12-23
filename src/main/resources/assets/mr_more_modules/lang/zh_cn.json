@@ -17,6 +17,7 @@
   "item.mr_more_modules.air_module_mk2": "空气模块 Mk2",
   "item.mr_more_modules.air_module_mk3": "空气模块 Mk3",
   "transfer.mr_more_modules.paused": "传输已暂停 · %s %s · 主手持有后输入 /mrmm status",
+  "transfer.mr_more_modules.locked": "传输暂停。用 /mrmm status 核对两端后再归档，不会自动补发。",
   "transfer.mr_more_modules.counts": "待处理 %s 条 · 已归档 %s 条 · /mrmm status",
   "transfer.mr_more_modules.unreadable": "检测到无法读取的传输日志，原始数据已保留。请联系管理员检查模块数据。",
   "transfer.mr_more_modules.hold": "请在主手拿着单件传输模块。",

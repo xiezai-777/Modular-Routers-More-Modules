@@ -73,7 +73,7 @@ public final class SourceModule extends TargetedItem implements IRangedModule, I
                     || !(router.getLevel() instanceof ServerLevel level) || router.isRemoved()
                     || ModularRouters.getDimensionBlacklist().test(level.dimension().location())) return false;
             var state = SettingsStore.state(moduleStack);
-            if (TransferPause.SOURCE.active(state)) return false;
+            if (TransferJournal.blocked(state) || TransferPause.SOURCE.active(state)) return false;
             var target = getTarget();
             if (target == null || !target.isSameWorld(level)) return false;
             BlockPos pos = target.gPos.pos();
@@ -121,11 +121,13 @@ public final class SourceModule extends TargetedItem implements IRangedModule, I
             };
             executing = true;
             try {
+                var evidence = TransferJournal.origin(router);
                 var result = SourceTransfer.execute(inbound ? world : buffer, senderBefore, inbound ? buffer : world, receiverBefore, move);
                 if (result == SourceTransfer.Result.UNCERTAIN) {
                     uncertain = true;
                     TransferPause.source(state, move.amount(), level.getGameTime(),
                             level.dimension().location().toString(), pos.asLong());
+                    TransferPause.SOURCE.evidence(state, evidence.get(), inbound ? "TO_ROUTER" : "FROM_ROUTER");
                     SettingsStore.saveState(moduleStack, state);
                     router.setChanged();
                     RouterLogistics.LOGGER.warn("Source transfer amount {} could not be verified at {} (jar {}) in {}; "

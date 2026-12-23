@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.transfer.CapabilityLease;
 import io.github.xieshzai233.routerlogistics.logic.TransferProbe;
 import io.github.xieshzai233.routerlogistics.logic.TransferSettlement;
 import java.util.ArrayList;
@@ -27,16 +28,22 @@ final class ChemicalTankSlot {
     private final List<Tank> tanks = new ArrayList<>();
     private final EnumMap<ChemicalType, IChemicalHandler<?, ?>> handlers = new EnumMap<>(ChemicalType.class);
     private final BooleanSupplier current;
+    private final List<CapabilityLease<?>> leases = new ArrayList<>();
 
     private ChemicalTankSlot(ICapabilityProvider provider, Direction side, BooleanSupplier current) {
-        this.current = current;
-        provider.getCapability(Capabilities.GAS_HANDLER, side).ifPresent(h -> add(ChemicalType.GAS, h));
-        provider.getCapability(Capabilities.INFUSION_HANDLER, side).ifPresent(h -> add(ChemicalType.INFUSION, h));
-        provider.getCapability(Capabilities.PIGMENT_HANDLER, side).ifPresent(h -> add(ChemicalType.PIGMENT, h));
-        provider.getCapability(Capabilities.SLURRY_HANDLER, side).ifPresent(h -> add(ChemicalType.SLURRY, h));
+        this.current = () -> current.getAsBoolean() && leases.stream().allMatch(CapabilityLease::current);
+        add(ChemicalType.GAS, provider.getCapability(Capabilities.GAS_HANDLER, side), current);
+        add(ChemicalType.INFUSION, provider.getCapability(Capabilities.INFUSION_HANDLER, side), current);
+        add(ChemicalType.PIGMENT, provider.getCapability(Capabilities.PIGMENT_HANDLER, side), current);
+        add(ChemicalType.SLURRY, provider.getCapability(Capabilities.SLURRY_HANDLER, side), current);
     }
 
-    private void add(ChemicalType family, IChemicalHandler<?, ?> handler) {
+    private void add(ChemicalType family, net.minecraftforge.common.util.LazyOptional<? extends IChemicalHandler<?, ?>> handle,
+                     BooleanSupplier owner) {
+        var lease = CapabilityLease.bind(handle, owner);
+        if (lease == null) return;
+        leases.add(lease);
+        var handler = lease.value();
         handlers.put(family, handler);
         int count = handler.getTanks();
         for (int i = 0; i < count; i++) tanks.add(new Tank(handler, i));
@@ -47,9 +54,10 @@ final class ChemicalTankSlot {
     }
 
     static ChemicalTankSlot at(Level level, BlockPos pos, Direction face) {
+        if (!CapabilityLease.loaded(level, pos)) return null;
         var block = level.getBlockEntity(pos);
         return block == null ? null : new ChemicalTankSlot(block, face,
-                () -> !block.isRemoved() && level.isLoaded(pos) && level.getBlockEntity(pos) == block).available();
+                () -> CapabilityLease.installed(level, pos, block)).available();
     }
 
     static ChemicalTankSlot installed(ModularRouterBlockEntity router) {
@@ -69,7 +77,7 @@ final class ChemicalTankSlot {
     int getChemicalTanks() { return current.getAsBoolean() ? tanks.size() : 0; }
     ChemicalStack<?> getChemicalInTank(int slot) {
         Tank tank = tanks.get(slot);
-        return tank.handler.getChemicalInTank(tank.index);
+        return current.getAsBoolean() ? tank.handler.getChemicalInTank(tank.index) : GasStack.EMPTY;
     }
 
     private ChemicalStack<?> invoke(Action action, Supplier<ChemicalStack<?>> operation, ChemicalStack<?> rejected) {

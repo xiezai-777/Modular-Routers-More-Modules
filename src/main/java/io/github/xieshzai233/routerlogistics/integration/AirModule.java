@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.transfer.CapabilityLease;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.AirTransfer;
 import io.github.xieshzai233.routerlogistics.logic.SourceTransfer;
@@ -122,7 +123,7 @@ class AirModule extends TargetedItem implements IPositionProvider, TransferModul
                 return false;
             }
             var state = SettingsStore.state(moduleStack);
-            if (TransferPause.AIR.active(state)) return false;
+            if (TransferJournal.blocked(state) || TransferPause.AIR.active(state)) return false;
             boolean timed = getAugmentCount(RouterLogistics.TIMING_AUGMENT::get) > 0;
             var before = state.copy();
             long now = origin.getGameTime();
@@ -135,7 +136,12 @@ class AirModule extends TargetedItem implements IPositionProvider, TransferModul
                 RouterActivity.record(router, moduleStack, RouterActivity.Outcome.UNAVAILABLE, 0);
                 var prepared = TransferProbe.read(TransferProbe.Op.AIR_TARGET, () -> {
                     var tank = updated.getCapability(PNCCapabilities.AIR_HANDLER_ITEM_CAPABILITY).orElse(null);
-                    var machine = machine(level, pos, target.face);
+                    if (!CapabilityLease.loaded(level, pos)) return null;
+                    var tile = level.getBlockEntity(pos);
+                    var lease = tile == null ? null : CapabilityLease.bind(
+                            tile.getCapability(PNCCapabilities.AIR_HANDLER_MACHINE_CAPABILITY, target.face),
+                            () -> CapabilityLease.installed(level, pos, tile));
+                    var machine = lease == null ? null : lease.value();
                     if (tank == null || machine == null) {
                         RouterActivity.record(router, moduleStack,
                                 tank == null ? RouterActivity.Outcome.CONTAINER : RouterActivity.Outcome.TARGET, 0);
@@ -177,25 +183,28 @@ class AirModule extends TargetedItem implements IPositionProvider, TransferModul
                     };
                     SourceTransfer.Port world = new SourceTransfer.Port() {
                         @Override public boolean at(int amount) {
-                            return level.isLoaded(pos) && machine(level, pos, target.face) == machine && machine.getAir() == amount
+                            return lease.current() && machine(level, pos, target.face) == machine && machine.getAir() == amount
                                     && (amount != stored || machine.getPressure() == measured)
                                     && machine.getVolume() == volume && machine.getDangerPressure() == danger
                                     && (inbound || AirTransfer.capacity(machine.getVolume(), machine.getDangerPressure())
                                             >= move.receiverAfter());
                         }
                         @Override public void set(int amount) {
-                            machine.addAir(amount - machine.getAir());
-                            var tile = level.getBlockEntity(pos);
-                            if (tile != null) tile.setChanged();
+                            int delta = amount - machine.getAir();
+                            if (!lease.current()) throw new IllegalStateException("Air machine disappeared");
+                            machine.addAir(delta);
+                            if (lease.current()) tile.setChanged();
                         }
                     };
                     return new AirTransfer.Batch(buffer, buffered, world, stored, move);
                 }, null);
                 if (prepared == null) return false;
+                var evidence = TransferJournal.origin(router);
                 var result = prepared.execute(inbound);
                 if (result == SourceTransfer.Result.UNCERTAIN) {
                     TransferPause.AIR.atTarget(state, prepared.move().amount(), origin.getGameTime(),
                             dimension.location().toString(), pos.asLong());
+                    TransferPause.AIR.evidence(state, evidence.get(), inbound ? "TO_ROUTER" : "FROM_ROUTER");
                     RouterLogistics.LOGGER.warn("Air module paused after unverified transfer of {} mL at {}",
                             prepared.move().amount(), target.gPos);
                 }

@@ -36,6 +36,11 @@ enum TransferPause {
         POWER.mark(state, pending.stage().name(), pending.amount(), tick);
     }
 
+    void evidence(CompoundTag state, CompoundTag origin, String direction) {
+        state.put(key + "_origin", origin);
+        state.putString(key + "_direction", direction);
+    }
+
     private void mark(CompoundTag state, String stage, long amount, long tick) {
         state.putString(key, stage);
         state.putLong(key + "_amount", amount);
@@ -47,7 +52,7 @@ enum TransferPause {
         var entry = new CompoundTag();
         entry.putString("resource", resource);
         entry.putString("stage", state.getString(key));
-        for (String field : new String[]{"amount", "tick", "dimension", "target", "id"}) {
+        for (String field : new String[]{"amount", "tick", "dimension", "target", "id", "origin", "direction"}) {
             Tag value = state.get(key + "_" + field);
             if (value != null) entry.put(field, value.copy());
         }
@@ -82,7 +87,7 @@ enum TransferPause {
             audit(entry, decision, actor, tick);
             TransferJournal.archiveEntry(state, entry);
             state.remove(pause.key);
-            for (String field : new String[]{"amount", "tick", "dimension", "target", "id"}) {
+            for (String field : new String[]{"amount", "tick", "dimension", "target", "id", "origin", "direction"}) {
                 state.remove(pause.key + "_" + field);
             }
             return true;

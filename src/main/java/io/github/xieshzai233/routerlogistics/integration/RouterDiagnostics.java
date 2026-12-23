@@ -78,7 +78,7 @@ final class RouterDiagnostics {
         return data;
     }
 
-    // Archived entries are history. A pending journal does not necessarily stop other targets.
+    // Archived entries are history. Only actionable records pause scheduling.
     static boolean fault(CompoundTag state, CompoundTag row, long now) {
         if (!TransferJournal.validLists(state) || state.contains(TransferJournal.UNREADABLE)) {
             return warn(row, "unreadable");
@@ -88,6 +88,7 @@ final class RouterDiagnostics {
         }
         if (state.contains(FluidRemainder.RETURN_ONLY) || state.contains("drop_return")) return warn(row, "return");
         if (!state.getList(TransferJournal.KEY, Tag.TAG_COMPOUND).isEmpty()) {
+            if (TransferJournal.blocked(state)) return warn(row, "paused");
             row.putBoolean("pending", true);
             row.putBoolean("alert", true);
         }

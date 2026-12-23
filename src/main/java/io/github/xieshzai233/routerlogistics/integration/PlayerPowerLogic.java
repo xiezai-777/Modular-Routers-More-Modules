@@ -1,5 +1,6 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.transfer.CapabilityLease;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.PlayerPowerTransfer;
 import io.github.xieshzai233.routerlogistics.logic.TransferProbe;
@@ -51,7 +52,7 @@ final class PlayerPowerLogic extends BaseLogic {
         if (router.isRemoved() || moduleStack.getCount() != 1 || !(router.getLevel() instanceof ServerLevel level)
                 || router.getUpgradeCount(ModItems.ENERGY_UPGRADE.get()) <= 0) return false;
         var state = SettingsStore.state(moduleStack);
-        if (TransferPause.POWER.active(state)) return false;
+        if (TransferJournal.blocked(state) || TransferPause.POWER.active(state)) return false;
         var owner = powerModule.getOwnerID(moduleStack);
         if (owner == null) return false;
         ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
@@ -87,6 +88,7 @@ final class PlayerPowerLogic extends BaseLogic {
             if (candidate == null) continue;
             int reserved = budget.reserve(now, limit, candidate.request());
             if (reserved <= 0) break;
+            var origin = TransferJournal.origin(router);
             TransferSettlement.Result<Integer> result;
             try {
                 result = PlayerPowerTransfer.settle(reserved,
@@ -98,14 +100,14 @@ final class PlayerPowerLogic extends BaseLogic {
                 // A misbehaving item must not abort the router's whole module pass.
                 var pending = new TransferSettlement.Result<>(0, 0, 0,
                         new TransferSettlement.Pending<>(TransferSettlement.Stage.DELIVERY_UNKNOWN, reserved, reserved), fault);
-                markUncertain(router, state, pending);
+                markUncertain(router, state, pending, origin.get(), player, slot);
                 logFault(router, pending);
                 break;
             }
             budget.release(reserved - PlayerPowerTransfer.used(reserved, result));
             if (result.delivered() > 0) charged = true;
             if (result.pending() != null) {
-                markUncertain(router, state, result);
+                markUncertain(router, state, result, origin.get(), player, slot);
                 logFault(router, result);
                 break; // Do not continue this pass after an untrusted write.
             }
@@ -118,10 +120,18 @@ final class PlayerPowerLogic extends BaseLogic {
     }
 
     private void markUncertain(ModularRouterBlockEntity router, net.minecraft.nbt.CompoundTag state,
-                               TransferSettlement.Result<Integer> result) {
+                               TransferSettlement.Result<Integer> result, net.minecraft.nbt.CompoundTag origin,
+                               ServerPlayer player, int slot) {
         var pending = result.pending();
         if (pending == null) return;
         TransferPause.power(state, pending, router.nonNullLevel().getGameTime());
+        origin.putUUID("player", player.getUUID());
+        origin.putString("player_dimension", player.level().dimension().location().toString());
+        origin.putInt("slot", slot);
+        origin.putLong("delivered", result.delivered());
+        origin.putLong("extracted", result.extracted());
+        origin.putLong("refunded", result.refunded());
+        TransferPause.POWER.evidence(state, origin, "FROM_ROUTER");
         SettingsStore.saveState(moduleStack, state);
         router.setChanged();
     }
@@ -136,10 +146,15 @@ final class PlayerPowerLogic extends BaseLogic {
                 ? () -> inventory.getItem(slot) : () -> curios.getStackInSlot(slot - vanillaSlots);
         var item = currentItem.get();
         int count = item.getCount();
-        BooleanSupplier current = () -> TransferProbe.read(TransferProbe.Op.PLAYER_POWER_ITEM,
-                () -> currentItem.get() == item && item.getCount() == count, false);
+        var player = inventory.player;
+        var level = player.level();
         if (item.isEmpty() || item.is(net.minecraft.tags.ItemTags.create(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("modularrouters", "player_module_blacklist")))) return null;
-        IEnergyStorage receiver = item.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY).orElse(null);
+        var lease = CapabilityLease.bind(item.getCapability(ForgeCapabilities.ENERGY),
+                () -> !player.isRemoved() && player.level() == level && player.isAlive()
+                        && currentItem.get() == item && item.getCount() == count);
+        if (lease == null) return null;
+        BooleanSupplier current = () -> TransferProbe.read(TransferProbe.Op.PLAYER_POWER_ITEM, lease::current, false);
+        IEnergyStorage receiver = lease.value();
         if (receiver == null || !receiver.canReceive()) return null;
         int requested = (int) TransferSettlement.checked(receiver.receiveEnergy(allowance, true), allowance);
         return requested == 0 || !current.getAsBoolean() ? null : new Candidate(receiver, requested, current);

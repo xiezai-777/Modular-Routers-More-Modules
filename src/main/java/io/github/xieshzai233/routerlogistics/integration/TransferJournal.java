@@ -75,6 +75,17 @@ final class TransferJournal {
         return entry;
     }
 
+    /** Close the scheduler gate before invoking a third-party handler, even after quarantine expires. */
+    public static <S> int settle(CompoundTag state, Supplier<TransferSettlement.Result<S>> operation,
+                                 java.util.function.Consumer<TransferSettlement.Result<S>> onPending,
+                                 java.util.function.IntConsumer charge) {
+        if (blocked(state)) return 0;
+        var result = operation.get();
+        if (result.pending() != null) onPending.accept(result);
+        if (result.quotaCharge() > 0) charge.accept((int) result.quotaCharge());
+        return (int) result.delivered();
+    }
+
     static <S> void settlementFault(ModularRouterBlockEntity router, CompoundTag state, Supplier<CompoundTag> origin,
                                     String pauseKey, String remote, FluidDirection direction, String kind,
                                     TransferSettlement.Result<S> result, Function<S, Tag> encode) {
@@ -159,6 +170,17 @@ final class TransferJournal {
                 && (list.isEmpty() || list.getElementType() == Tag.TAG_COMPOUND);
     }
 
+    /** Quarantine expires, but an unacknowledged write must survive every retry deadline. */
+    static boolean blocked(CompoundTag state) {
+        if (!validLists(state) || state.contains(UNREADABLE)) return true;
+        for (var record : state.getList(KEY, Tag.TAG_COMPOUND)) {
+            // Pre-settlement history without a stage or amount was informational only.
+            var entry = (CompoundTag) record;
+            if (entry.contains("stage") || entry.contains("amount")) return true;
+        }
+        return false;
+    }
+
     static boolean hasRecords(CompoundTag state) {
         return !state.getList(KEY, Tag.TAG_COMPOUND).isEmpty() || !state.getList(ARCHIVE, Tag.TAG_COMPOUND).isEmpty();
     }
@@ -181,6 +203,8 @@ final class TransferJournal {
         } catch (RuntimeException | IOException failure) {
             entry.putString("observed_drain_error", failure.getClass().getSimpleName());
         }
+        entry.putLong("quota", result.quotaCharge());
+        entry.putBoolean("confirmed_remainder", result.pending() != null && result.pending().stage() == Stage.REFUND_REFUSED);
         entry.putLong("extracted", result.extracted());
         entry.putLong("delivered", result.delivered());
         entry.putLong("refunded", result.refunded());
@@ -194,8 +218,9 @@ final class TransferJournal {
             return minimal;
         }
         var compact = new CompoundTag();
-        if (compound.contains("id")) {
-            String id = compound.getString("id");
+        for (String field : new String[]{"id", "FluidName", "gasName", "infuseTypeName", "pigmentName", "slurryName"}) {
+            if (!compound.contains(field, Tag.TAG_STRING)) continue;
+            String id = compound.getString(field);
             compact.putString("id", id.substring(0, Math.min(256, id.length())));
         }
         if (compound.contains("Amount")) compact.putLong("amount", compound.getLong("Amount"));

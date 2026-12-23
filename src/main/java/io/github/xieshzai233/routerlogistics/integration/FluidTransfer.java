@@ -19,23 +19,24 @@ final class FluidTransfer {
     /** Capture the slot before capability lookup, which may itself invoke another mod. */
     static IFluidHandler buffer(ModularRouterBlockEntity router) {
         var original = router.getBufferItemStack();
-        var item = net.minecraftforge.fluids.FluidUtil.getFluidHandler(original).orElse(null);
+        var handle = net.minecraftforge.fluids.FluidUtil.getFluidHandler(original);
+        var item = handle.orElse(null);
         if (item == null || original.isEmpty() || router.isRemoved() || original != router.getBufferItemStack()) return null;
-        var slot = new BufferSlot<>(original, () -> router.isRemoved() ? null : router.getBufferItemStack(),
+        var thisSlot = new BufferSlot<>(original, () -> router.isRemoved() || !handle.isPresent() ? null : router.getBufferItemStack(),
                 item::getContainer, router::setBufferItemStack);
         return new IFluidHandler() {
-            public int getTanks() { return slot.current() ? item.getTanks() : 0; }
-            public FluidStack getFluidInTank(int slot) { return item.getFluidInTank(slot); }
-            public int getTankCapacity(int slot) { return item.getTankCapacity(slot); }
-            public boolean isFluidValid(int slot, FluidStack stack) { return item.isFluidValid(slot, stack); }
+            public int getTanks() { return thisSlot.current() ? item.getTanks() : 0; }
+            public FluidStack getFluidInTank(int slot) { return thisSlot.current() ? item.getFluidInTank(slot) : FluidStack.EMPTY; }
+            public int getTankCapacity(int slot) { return thisSlot.current() ? item.getTankCapacity(slot) : 0; }
+            public boolean isFluidValid(int slot, FluidStack stack) { return thisSlot.current() && item.isFluidValid(slot, stack); }
             public int fill(FluidStack stack, FluidAction action) {
-                return slot.invoke(action.execute(), () -> item.fill(stack, action), 0);
+                return thisSlot.invoke(action.execute(), () -> item.fill(stack, action), 0);
             }
             public FluidStack drain(FluidStack stack, FluidAction action) {
-                return slot.invoke(action.execute(), () -> item.drain(stack, action), FluidStack.EMPTY);
+                return thisSlot.invoke(action.execute(), () -> item.drain(stack, action), FluidStack.EMPTY);
             }
             public FluidStack drain(int max, FluidAction action) {
-                return slot.invoke(action.execute(), () -> item.drain(max, action), FluidStack.EMPTY);
+                return thisSlot.invoke(action.execute(), () -> item.drain(max, action), FluidStack.EMPTY);
             }
         };
     }
@@ -104,21 +105,39 @@ final class FluidTransfer {
         // Never attach new spendable volume to an item that can be split.
         if (module.getMaxStackSize() != 1) return 0;
         var origin = TransferJournal.origin(router);
-        var result = TransferSettlement.move(request, FluidStack::getAmount, FluidStack::isFluidEqual,
+        return settle(state, template, () -> TransferSettlement.move(request, FluidStack::getAmount, FluidStack::isFluidEqual,
                 batch -> source.drain(batch, FluidAction.EXECUTE), batch -> destination.fill(batch, FluidAction.EXECUTE),
                 batch -> world && direction == FluidDirection.IN ? 0 : source.fill(batch, FluidAction.EXECUTE),
-                (stack, amount) -> new net.minecraftforge.fluids.FluidStack(stack, amount.intValue()));
-        int charge = (int) result.quotaCharge();
-        if (charge > 0) router.transferredFluid(charge, direction);
-        if (result.pending() != null) {
+                (stack, amount) -> new FluidStack(stack, amount.intValue())),
+                result -> TransferJournal.settlementFault(router, state, origin, pauseKey, target, direction, "fluid",
+                        result, stack -> stack.writeToNBT(new CompoundTag())), charge -> router.transferredFluid(charge, direction),
+                () -> {
+                    var facts = origin.get();
+                    facts.putString("target", target == null ? "" : target);
+                    facts.putString("direction", direction.name());
+                    facts.putLong("tick", router.nonNullLevel().getGameTime());
+                    return facts;
+                });
+    }
+
+    public static <S> int settle(CompoundTag state, CompoundTag template, Supplier<TransferSettlement.Result<S>> operation,
+                          Consumer<TransferSettlement.Result<S>> journal, java.util.function.IntConsumer charge,
+                          Supplier<CompoundTag> origin) {
+        if (!FluidRemainder.canStart(state)) return 0;
+        return TransferJournal.settle(state, operation, result -> {
             var pending = result.pending();
             if (pending.stage() == TransferSettlement.Stage.REFUND_REFUSED) {
                 FluidRemainder.storeAmount(state, template, (int) pending.amount());
+                var balance = state.getCompound(FluidRemainder.RETURN_ONLY);
+                balance.putString("stage", pending.stage().name());
+                balance.putLong("extracted", result.extracted());
+                balance.putLong("delivered", result.delivered());
+                balance.putLong("initial_refund", result.refunded());
+                balance.putLong("quota", result.quotaCharge());
+                balance.put("origin", origin.get());
             } else {
-                TransferJournal.settlementFault(router, state, origin, pauseKey, target, direction, "fluid",
-                        result, stack -> stack.writeToNBT(new CompoundTag()));
+                journal.accept(result);
             }
-        }
-        return (int) result.delivered();
+        }, charge);
     }
 }
