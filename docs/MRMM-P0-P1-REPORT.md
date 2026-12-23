@@ -69,11 +69,11 @@
 
 ### 最终 CI 产物与结果
 
-- 任务分支：`ci/mrmm-p0-p1-forge-1201`，提交 `5a0781131c82e938d89dedf2f3a410076173ba32`。
-- [Actions 构建、175 项 Forge/JUnit 测试和检查](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51362500104) 全部成功，JUnit 175 项通过，0 失败、0 跳过。Gradle `build` 还执行 Python 工具测试、依赖清单、JAR 类资源核对、重映射和独立采样器构建。
-- 分发文件 [modular-routers-more-modules-0.7.2-forge.jar](../build/libs/modular-routers-more-modules-0.7.2-forge.jar)，SHA-256 `1a01a2736b5d99e51535bfd567e601f545aaa51ec33c26b678d650354194a685`。验证 JAR 包含 Forge `[47.4.10,)`、Minecraft `[1.20.1]`、MR `[12.1.1,)` 元数据与 Java 17 Mixin 配置。候选保持版本号 0.7.2。
-- 依赖矩阵 34 份客户端／服务端条目均成功解析，含 JEI 必需的 Mezz Config 和 Ars 必需的 Curios / GeckoLib，缺失本体为有意负例。`startup=unverified`，因此不代表各模组完成启动、进世界或联机。
-- JAR 仅从上述 CI 下载并校验，工作树没有运行 Gradle 或游戏测试。该产物尚未上传正式 Release，也未在 Forge 正式分支提交。
+- 任务分支：`ci/mrmm-p0-p1-forge-1201`，最终验证提交 `864350df59242a59764bb7251258bfd0796fa9ff`。
+- [GitHub Actions 构建与测试](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51367260714) 成功。JUnit 167 项通过，0 失败、0 跳过。Gradle `build` 同时执行 Python 工具测试、依赖矩阵、JAR 条目检查、重映射和采样器构建。
+- 分发 JAR 为 [modular-routers-more-modules-0.7.2-forge.jar](../build/libs/modular-routers-more-modules-0.7.2-forge.jar)，SHA-256 `a44b8590da45268039da6a87633b905fbf98f6c00ba886d1f09f9e8eb10e9ff2`。核对 Forge、Minecraft 1.20.1、MR 12 元数据，并确认 JAR 内已没有 NBT Filter 物品、菜单或样本匹配类。
+- 34 份客户端／服务端依赖组合均解析成功，包含 JEI 的 Mezz Config 及 Ars 的 Curios / GeckoLib 前置。缺本体是预期负例。依赖清单的 `startup=unverified` 表示没有启动各组合的游戏客户端或专服。
+- 本机未运行 Gradle 或 Minecraft。新 JAR 来自上述 Actions，未发布到正式 Release，Forge 正式分支未提交。
 
 <!-- FINAL_CI_EVIDENCE -->
 
