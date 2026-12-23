@@ -1,7 +1,7 @@
 package io.github.xieshzai233.routerlogistics;
 
-import io.github.xieshzai233.routerlogistics.integration.PositionModules;
-import io.github.xieshzai233.routerlogistics.integration.ManagedLight;
+import io.github.xieshzai233.routerlogistics.module.world.PositionModules;
+import io.github.xieshzai233.routerlogistics.module.world.ManagedLight;
 import io.github.xieshzai233.routerlogistics.copier.RouterCopier;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,12 +16,12 @@ import io.github.xieshzai233.routerlogistics.integration.ArsNouveauIntegration;
 import io.github.xieshzai233.routerlogistics.integration.PneumaticIntegration;
 import io.github.xieshzai233.routerlogistics.upgrade.LogisticsAugments;
 import io.github.xieshzai233.routerlogistics.upgrade.LogisticsUpgrades;
-import io.github.xieshzai233.routerlogistics.integration.LogisticsModule;
+import io.github.xieshzai233.routerlogistics.module.fluid.LogisticsModule;
 import io.github.xieshzai233.routerlogistics.integration.MekanismIntegration;
 import net.minecraftforge.fml.ModList;
-import io.github.xieshzai233.routerlogistics.integration.FluidModule3;
+import io.github.xieshzai233.routerlogistics.module.fluid.FluidModule3;
 import io.github.xieshzai233.routerlogistics.integration.RouterLogisticsRecipeTypes;
-import io.github.xieshzai233.routerlogistics.integration.PlayerPowerModule;
+import io.github.xieshzai233.routerlogistics.module.player.PlayerPowerModule;
 import me.desht.modularrouters.container.ModuleMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;

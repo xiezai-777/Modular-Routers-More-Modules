@@ -1,6 +1,6 @@
 package io.github.xieshzai233.routerlogistics.diagnostics;
 
-import io.github.xieshzai233.routerlogistics.integration.FluidRemainder;
+import io.github.xieshzai233.routerlogistics.module.fluid.FluidRemainder;
 import io.github.xieshzai233.routerlogistics.integration.JournalFixture;
 import io.github.xieshzai233.routerlogistics.integration.SettingsStore;
 import io.github.xieshzai233.routerlogistics.upgrade.TimingSettings;

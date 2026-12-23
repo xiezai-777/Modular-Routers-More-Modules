@@ -1,7 +1,7 @@
 package io.github.xieshzai233.routerlogistics.mixin;
 
 import io.github.xieshzai233.routerlogistics.ServerPolicy;
-import io.github.xieshzai233.routerlogistics.integration.Feeding;
+import io.github.xieshzai233.routerlogistics.module.player.Feeding;
 import io.github.xieshzai233.routerlogistics.integration.Options;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.logic.compiled.CompiledPlayerModule;

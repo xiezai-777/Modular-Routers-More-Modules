@@ -1,4 +1,6 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.module.world;
+
+import io.github.xieshzai233.routerlogistics.integration.Options;
 
 import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;

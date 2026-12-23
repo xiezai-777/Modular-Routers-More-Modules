@@ -1,5 +1,7 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.module.world.PositionModules;
+
 import io.github.xieshzai233.routerlogistics.logic.AirTransfer;
 import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.item.module.PlayerModule;

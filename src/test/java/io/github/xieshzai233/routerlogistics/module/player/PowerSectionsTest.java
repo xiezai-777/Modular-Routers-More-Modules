@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.module.player;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;

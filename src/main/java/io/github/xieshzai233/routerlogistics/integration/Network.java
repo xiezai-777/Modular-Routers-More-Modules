@@ -1,5 +1,7 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.module.player.PlayerPowerEdit;
+
 import io.github.xieshzai233.routerlogistics.upgrade.AdaptiveStatus;
 import io.github.xieshzai233.routerlogistics.upgrade.TimingEdit;
 import io.github.xieshzai233.routerlogistics.upgrade.TimingSettings;

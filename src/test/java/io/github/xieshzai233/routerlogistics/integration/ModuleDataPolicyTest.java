@@ -1,5 +1,7 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.module.fluid.FluidRemainder;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import net.minecraft.nbt.CompoundTag;

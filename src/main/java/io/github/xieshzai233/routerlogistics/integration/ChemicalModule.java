@@ -1,5 +1,7 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.module.fluid.LogisticsModule;
+
 import io.github.xieshzai233.routerlogistics.diagnostics.RouterActivity;
 import io.github.xieshzai233.routerlogistics.upgrade.TimingSettings;
 import io.github.xieshzai233.routerlogistics.diagnostics.TransferPulse;

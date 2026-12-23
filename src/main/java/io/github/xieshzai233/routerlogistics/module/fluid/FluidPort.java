@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.module.fluid;
 
 import io.github.xieshzai233.routerlogistics.transfer.CapabilityLease;
 import java.util.Optional;

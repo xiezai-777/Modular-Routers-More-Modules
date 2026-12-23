@@ -1,5 +1,10 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.module.fluid.FluidRemainder;
+import io.github.xieshzai233.routerlogistics.module.fluid.LogisticsModule;
+import io.github.xieshzai233.routerlogistics.module.player.PlayerPowerModule;
+import io.github.xieshzai233.routerlogistics.module.world.PositionModules;
+
 import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;

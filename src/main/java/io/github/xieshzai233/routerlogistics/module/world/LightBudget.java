@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.module.world;
 
 import java.util.Map;
 import java.util.function.Consumer;

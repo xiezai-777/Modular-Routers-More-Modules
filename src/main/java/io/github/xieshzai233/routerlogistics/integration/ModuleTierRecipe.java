@@ -1,5 +1,8 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.module.fluid.FluidModule3;
+import io.github.xieshzai233.routerlogistics.module.player.PlayerPowerModule;
+
 import io.github.xieshzai233.routerlogistics.copier.RouterCopier;
 
 import me.desht.modularrouters.core.ModItems;

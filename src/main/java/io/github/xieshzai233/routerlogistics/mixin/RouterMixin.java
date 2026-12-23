@@ -4,7 +4,7 @@ import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.upgrade.AdaptiveStatus;
 import io.github.xieshzai233.routerlogistics.diagnostics.RouterActivity;
-import io.github.xieshzai233.routerlogistics.integration.ManagedLight;
+import io.github.xieshzai233.routerlogistics.module.world.ManagedLight;
 import io.github.xieshzai233.routerlogistics.logic.RouterRates;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.logic.compiled.CompiledModule;

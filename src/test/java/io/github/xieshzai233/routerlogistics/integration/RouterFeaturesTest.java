@@ -1,5 +1,9 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.module.fluid.FluidModule3;
+import io.github.xieshzai233.routerlogistics.module.fluid.FluidSettings;
+import io.github.xieshzai233.routerlogistics.module.fluid.LogisticsModule;
+
 import java.util.*;
 import me.desht.modularrouters.item.augment.FilterRoundRobinAugment;
 import me.desht.modularrouters.item.augment.RedstoneAugment;

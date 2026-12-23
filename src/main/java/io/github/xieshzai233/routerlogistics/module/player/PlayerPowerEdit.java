@@ -1,4 +1,6 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.module.player;
+
+import io.github.xieshzai233.routerlogistics.integration.ModuleEditTarget;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import me.desht.modularrouters.container.ModuleMenu;

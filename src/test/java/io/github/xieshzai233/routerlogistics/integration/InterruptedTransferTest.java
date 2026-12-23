@@ -1,5 +1,8 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.module.fluid.FluidRemainder;
+import io.github.xieshzai233.routerlogistics.module.fluid.FluidTransfer;
+
 import static org.junit.jupiter.api.Assertions.*;
 import io.github.xieshzai233.routerlogistics.logic.TransferSettlement.Stage;
 import io.github.xieshzai233.routerlogistics.logic.TransferSettlement;

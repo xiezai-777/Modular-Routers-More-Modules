@@ -1,4 +1,10 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.module.player;
+
+import io.github.xieshzai233.routerlogistics.integration.BaseLogic;
+import io.github.xieshzai233.routerlogistics.integration.PlayerPowerCurios;
+import io.github.xieshzai233.routerlogistics.integration.SettingsStore;
+import io.github.xieshzai233.routerlogistics.integration.TransferJournal;
+import io.github.xieshzai233.routerlogistics.integration.TransferPause;
 
 import io.github.xieshzai233.routerlogistics.diagnostics.TransferPulse;
 

@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.module.fluid;
 
 import java.util.ArrayList;
 import java.util.function.IntUnaryOperator;

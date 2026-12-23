@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.module.fluid;
 
 import static org.junit.jupiter.api.Assertions.*;
 
