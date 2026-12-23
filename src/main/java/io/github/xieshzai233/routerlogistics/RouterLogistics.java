@@ -6,6 +6,9 @@ import io.github.xieshzai233.routerlogistics.integration.RouterCopier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import io.github.xieshzai233.routerlogistics.filter.NbtFilter;
+import io.github.xieshzai233.routerlogistics.filter.NbtFilterMenu;
+import me.desht.modularrouters.util.MFLocator;
 
 import com.mojang.logging.LogUtils;
 import io.github.xieshzai233.routerlogistics.integration.AirSlots;
@@ -39,6 +42,8 @@ public final class RouterLogistics {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
+    public static final Supplier<MenuType<NbtFilterMenu>> NBT_MENU = MENUS.register("nbt_filter",
+            () -> IForgeMenuType.create((id, inv, buf) -> new NbtFilterMenu(id, inv, MFLocator.fromBuffer(buf))));
     public static final Supplier<MenuType<ModuleMenu>> LOGISTICS_MENU = !ModList.get().isLoaded("mekanism") ? () -> null : MENUS.register("logistics_module",
             () -> IForgeMenuType.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(singleMenuType(), id, inv, buf))));
     public static final Supplier<MenuType<ModuleMenu>> DISTRIBUTION_MENU = MENUS.register("logistics_distribution",
@@ -87,7 +92,7 @@ public final class RouterLogistics {
             ITEMS.register("fluid_distribution_module", LogisticsModule::new), FLUID_MK3, TIMING_AUGMENT,
             ITEMS.register("player_power_module_mk1", () -> new PlayerPowerModule(false)),
             ITEMS.register("player_power_module_mk2", () -> new PlayerPowerModule(true)),
-            PRECISION, LIGHT, EFFICIENCY, ADAPTIVE, COPIER);
+            PRECISION, LIGHT, EFFICIENCY, ADAPTIVE, COPIER, ITEMS.register("nbt_filter", NbtFilter::new));
 
     public RouterLogistics() {
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(

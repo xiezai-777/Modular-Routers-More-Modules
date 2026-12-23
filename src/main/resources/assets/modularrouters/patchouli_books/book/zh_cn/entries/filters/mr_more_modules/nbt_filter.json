@@ -1,0 +1,11 @@
+{
+  "name": "NBT 过滤器",
+  "category": "modularrouters:filters",
+  "icon": "mr_more_modules:nbt_filter",
+  "sortnum": 80,
+  "pages": [
+    {"type": "text", "text": "点击背包物品选取样本，点击样本槽清除。空样本不会匹配任何物品。 $(br2)包含全部样本条件 / 满足任一条件$(br)允许额外字段。按嵌套字段比较，列表整体匹配。忽略数量，耐久独立比较。"},
+    {"type": "text", "text": "严格匹配$(br)要求双方 NBT 完全相同，不能有额外字段。数量忽略，耐久独立比较。"},
+    {"type": "crafting", "recipe": "mr_more_modules:nbt_filter"}
+  ]
+}
