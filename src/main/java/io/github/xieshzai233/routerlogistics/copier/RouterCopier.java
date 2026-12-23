@@ -1,4 +1,9 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.copier;
+
+import io.github.xieshzai233.routerlogistics.integration.AirSlots;
+import io.github.xieshzai233.routerlogistics.integration.ModuleDataPolicy;
+import io.github.xieshzai233.routerlogistics.integration.Options;
+import io.github.xieshzai233.routerlogistics.integration.SettingsStore;
 
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.item.augment.AugmentItem;
@@ -45,7 +50,7 @@ public final class RouterCopier extends Item {
         return list.stream().allMatch(ItemStack::isEmpty) ? List.of() : list;
     }
 
-    static void setAugments(ItemStack module, List<ItemStack> items) {
+    public static void setAugments(ItemStack module, List<ItemStack> items) {
         var tag = me.desht.modularrouters.util.ModuleHelper.validateNBTForWriting(module);
         tag.remove("Augments");
         if (items.isEmpty()) return;
@@ -140,7 +145,7 @@ public final class RouterCopier extends Item {
         return compatibleAugments(stack, module);
     }
 
-    static boolean compatibleAugments(ItemStack stack, ModuleItem module) {
+    public static boolean compatibleAugments(ItemStack stack, ModuleItem module) {
         var found = new HashSet<Item>();
         var list = augments(stack);
         if (list.size() > AugmentItem.SLOTS) return false;
@@ -155,7 +160,7 @@ public final class RouterCopier extends Item {
     }
 
     // Only settings travel with the blueprint. Physical parts, ownership and pending transfers stay local.
-    static void copySettings(ItemStack from, ItemStack to) {
+    public static void copySettings(ItemStack from, ItemStack to) {
         var source = SettingsStore.root(from);
         SettingsStore.update(to, dest -> {
             var mr = source.getCompound("modularrouters").copy();

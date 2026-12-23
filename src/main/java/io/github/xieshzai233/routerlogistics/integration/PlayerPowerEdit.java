@@ -6,7 +6,7 @@ import me.desht.modularrouters.container.ModuleMenu;
 /** Edits exactly one switch on the server-open module, without accepting a client-supplied locator. */
 public record PlayerPowerEdit(int menuId, int section, boolean enabled) {
 
-    void apply(net.minecraft.server.level.ServerPlayer player) {
+    public void apply(net.minecraft.server.level.ServerPlayer player) {
         if (!validSection(section, PlayerPowerSettings.hasCurios())) return;
         if (!(player.containerMenu instanceof ModuleMenu menu) || menu.containerId != menuId
                 || menu.getType() != RouterLogistics.PLAYER_POWER_MENU.get()) return;

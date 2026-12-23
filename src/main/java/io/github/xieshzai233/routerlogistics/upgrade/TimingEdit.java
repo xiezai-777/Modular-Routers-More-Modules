@@ -1,4 +1,6 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.upgrade;
+
+import io.github.xieshzai233.routerlogistics.integration.ModuleEditTarget;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import me.desht.modularrouters.container.ModuleMenu;
@@ -15,7 +17,7 @@ public record TimingEdit(int menuId, int fieldMask, TimingSettings expected, Tim
 
     public static void setClientReceiver(java.util.function.Consumer<Rejected> receiver) { clientReceiver = receiver; }
 
-    void apply(net.minecraft.server.level.ServerPlayer player) {
+    public void apply(net.minecraft.server.level.ServerPlayer player) {
         if (!(player.containerMenu instanceof ModuleMenu menu) || menu.containerId != menuId) return;
         var type = menu.getType();
         if (type != RouterLogistics.LOGISTICS_MENU.get() && type != RouterLogistics.DISTRIBUTION_MENU.get()
@@ -41,7 +43,7 @@ public record TimingEdit(int menuId, int fieldMask, TimingSettings expected, Tim
         }
     }
 
-    static void receive(Rejected message) { clientReceiver.accept(message); }
+    public static void receive(Rejected message) { clientReceiver.accept(message); }
 
     public record Rejected(int menuId, TimingSettings values) {
     }

@@ -1,5 +1,9 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.diagnostics.RouterActivity;
+import io.github.xieshzai233.routerlogistics.upgrade.TimingSettings;
+import io.github.xieshzai233.routerlogistics.diagnostics.TransferPulse;
+
 import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import java.util.Comparator;
 import java.util.List;
@@ -51,12 +55,12 @@ public final class LogisticsModule extends TargetedItem implements TransferModul
         FluidRemainder.addNotes(stack, lines);
     }
 
-    static List<ModuleTarget> orderedTargets(List<ModuleTarget> targets) {
+    public static List<ModuleTarget> orderedTargets(List<ModuleTarget> targets) {
         return targets.stream().sorted(Comparator.comparingLong((ModuleTarget t) -> t.gPos.pos().asLong())
                 .thenComparingInt(t -> t.face == null ? -1 : t.face.ordinal())).toList();
     }
 
-    static String targetKey(ModuleTarget target) {
+    public static String targetKey(ModuleTarget target) {
         return target.gPos.dimension().location() + "/" + target.gPos.pos().asLong() + "/"
                 + (target.face == null ? "none" : target.face.getName());
     }

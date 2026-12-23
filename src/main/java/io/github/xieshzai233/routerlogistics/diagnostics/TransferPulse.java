@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.diagnostics;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
 /** Cosmetic only. MR batches and sends the empty-stack beams at the end of its module pass. */
-final class TransferPulse {
+public final class TransferPulse {
     static final int DURATION = 4;
     static final int INTERVAL = 8;
     private final Map<Long, Long> last = new HashMap<>();
@@ -33,7 +33,7 @@ final class TransferPulse {
         return delta >= -Byte.MAX_VALUE && delta <= -Byte.MIN_VALUE;
     }
 
-    static void sent(ModularRouterBlockEntity router, ModuleTarget target, boolean inbound) {
+    public static void sent(ModularRouterBlockEntity router, ModuleTarget target, boolean inbound) {
         if (router.isRemoved() || !(router.getLevel() instanceof ServerLevel level)
                 || !(router instanceof RouterActivity.Host host)
                 || router.getUpgradeCount(ModItems.MUFFLER_UPGRADE.get()) >= 2) return;

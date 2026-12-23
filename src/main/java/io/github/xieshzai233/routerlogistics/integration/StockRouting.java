@@ -30,7 +30,7 @@ public final class StockRouting {
     }
 
     /** Same selection rules as the stock distributor, with stable tie order and no chunk loads. */
-    static List<ModuleTarget> candidates(ModularRouterBlockEntity router, List<ModuleTarget> targets,
+    public static List<ModuleTarget> candidates(ModularRouterBlockEntity router, List<ModuleTarget> targets,
                                          DistributionStrategy strategy, int cursor) {
         var order = new ArrayList<>(targets);
         if (order.isEmpty()) return order;
@@ -48,7 +48,7 @@ public final class StockRouting {
         };
     }
 
-    static int after(List<ModuleTarget> targets, ModuleTarget target) {
+    public static int after(List<ModuleTarget> targets, ModuleTarget target) {
         return (targets.indexOf(target) + 1) % targets.size();
     }
 }

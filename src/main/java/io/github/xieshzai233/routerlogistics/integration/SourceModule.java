@@ -1,5 +1,8 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.diagnostics.RouterActivity;
+import io.github.xieshzai233.routerlogistics.diagnostics.TransferPulse;
+
 import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import com.hollingsworth.arsnouveau.common.block.tile.SourceJarTile;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;

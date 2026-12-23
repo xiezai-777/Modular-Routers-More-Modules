@@ -31,7 +31,7 @@ public final class PlayerPowerModule extends ModuleItem implements IPlayerOwned,
         this.crossDimension = crossDimension;
     }
 
-    boolean crossDimension() { return crossDimension; }
+    public boolean crossDimension() { return crossDimension; }
     @Override public boolean isDirectional() { return false; }
     @Override public boolean isItemValidForFilter(ItemStack stack) { return false; }
     @Override public TintColor getItemTint() { return GUI_TINT; }
@@ -85,9 +85,9 @@ public final class PlayerPowerModule extends ModuleItem implements IPlayerOwned,
         stack.setTag(tag.isEmpty() ? null : tag);
     }
 
-    static boolean canUnbind(ItemStack stack) { return stack.getCount() == 1 && stack.hasTag() && stack.getTag().contains("Owner"); }
+    public static boolean canUnbind(ItemStack stack) { return stack.getCount() == 1 && stack.hasTag() && stack.getTag().contains("Owner"); }
 
-    static ItemStack unbind(ItemStack source) {
+    public static ItemStack unbind(ItemStack source) {
         ItemStack result = source.copyWithCount(1);
         result.removeTagKey("Owner");
         removeCraftMarker(result);

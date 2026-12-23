@@ -9,8 +9,8 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 
 /** Use the native MR target keys, preserving order for light priorities. */
-final class Targets {
-    static List<ModuleTarget> read(ItemStack stack) {
+public final class Targets {
+    public static List<ModuleTarget> read(ItemStack stack) {
         var tag = ModuleHelper.validateNBT(stack);
         int limit = stack.getItem() instanceof PositionModules.Point p ? p.getMaxTargets()
                 : stack.getItem() instanceof TargetedItem t ? t.getMaxTargets() : 1;

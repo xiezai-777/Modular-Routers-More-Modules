@@ -1,5 +1,7 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.upgrade.LogisticsUpgrades;
+
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.world.item.Item;

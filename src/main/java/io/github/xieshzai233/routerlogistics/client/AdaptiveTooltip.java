@@ -1,8 +1,8 @@
 package io.github.xieshzai233.routerlogistics.client;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
-import io.github.xieshzai233.routerlogistics.integration.AdaptiveStatus;
-import io.github.xieshzai233.routerlogistics.integration.LogisticsUpgrades;
+import io.github.xieshzai233.routerlogistics.upgrade.AdaptiveStatus;
+import io.github.xieshzai233.routerlogistics.upgrade.LogisticsUpgrades;
 import java.lang.ref.WeakReference;
 import me.desht.modularrouters.client.util.ClientUtil;
 import me.desht.modularrouters.container.RouterMenu;

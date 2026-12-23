@@ -1,4 +1,10 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.upgrade;
+
+import io.github.xieshzai233.routerlogistics.integration.AirSlots;
+import io.github.xieshzai233.routerlogistics.integration.ChemicalModuleOptions;
+import io.github.xieshzai233.routerlogistics.integration.FluidModule3;
+import io.github.xieshzai233.routerlogistics.integration.LogisticsModule;
+import io.github.xieshzai233.routerlogistics.integration.PositionModules;
 
 import me.desht.modularrouters.item.augment.AugmentItem;
 import me.desht.modularrouters.item.module.ModuleItem;

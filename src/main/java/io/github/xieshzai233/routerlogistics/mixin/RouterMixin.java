@@ -2,8 +2,8 @@ package io.github.xieshzai233.routerlogistics.mixin;
 
 import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
-import io.github.xieshzai233.routerlogistics.integration.AdaptiveStatus;
-import io.github.xieshzai233.routerlogistics.integration.RouterActivity;
+import io.github.xieshzai233.routerlogistics.upgrade.AdaptiveStatus;
+import io.github.xieshzai233.routerlogistics.diagnostics.RouterActivity;
 import io.github.xieshzai233.routerlogistics.integration.ManagedLight;
 import io.github.xieshzai233.routerlogistics.logic.RouterRates;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;

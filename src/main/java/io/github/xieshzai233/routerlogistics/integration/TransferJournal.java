@@ -21,10 +21,10 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 
 /** Diagnostic records are not inventory; acknowledgement cannot reissue any resource. */
-final class TransferJournal {
-    static final String KEY = "pending_transfers";
-    static final String ARCHIVE = "archived_transfers";
-    static final String UNREADABLE = "unreadable_pending_transfers";
+public final class TransferJournal {
+    public static final String KEY = "pending_transfers";
+    public static final String ARCHIVE = "archived_transfers";
+    public static final String UNREADABLE = "unreadable_pending_transfers";
     private static final int MAX_SAMPLE_BYTES = 2 * 1024;
     private static final int MAX_PENDING_ENTRIES = 32;
     private static final int MAX_ARCHIVED_ENTRIES = 64;
@@ -50,7 +50,7 @@ final class TransferJournal {
     }
 
     /** Capture pre-write facts now, but allocate diagnostic NBT only on failure. */
-    static Supplier<CompoundTag> origin(ModularRouterBlockEntity router) {
+    public static Supplier<CompoundTag> origin(ModularRouterBlockEntity router) {
         var dimension = router.nonNullLevel().dimension().location();
         var pos = router.getBlockPos().immutable();
         var stack = router.getBufferItemStack();
@@ -86,7 +86,7 @@ final class TransferJournal {
         return (int) result.delivered();
     }
 
-    static <S> void settlementFault(ModularRouterBlockEntity router, CompoundTag state, Supplier<CompoundTag> origin,
+    public static <S> void settlementFault(ModularRouterBlockEntity router, CompoundTag state, Supplier<CompoundTag> origin,
                                     String pauseKey, String remote, FluidDirection direction, String kind,
                                     TransferSettlement.Result<S> result, Function<S, Tag> encode) {
         long now = router.nonNullLevel().getGameTime();
@@ -94,7 +94,7 @@ final class TransferJournal {
         logFault(state, origin, pauseKey, now, entry, result.fault());
     }
 
-    static void fault(ModularRouterBlockEntity router, CompoundTag state, Supplier<CompoundTag> origin,
+    public static void fault(ModularRouterBlockEntity router, CompoundTag state, Supplier<CompoundTag> origin,
                       String pauseKey, String remote, FluidDirection direction, String kind,
                       Stage stage, Supplier<? extends Tag> sample, long amount, RuntimeException fault) {
         long now = router.nonNullLevel().getGameTime();
@@ -161,7 +161,7 @@ final class TransferJournal {
         return true;
     }
 
-    static boolean validLists(CompoundTag state) {
+    public static boolean validLists(CompoundTag state) {
         return validList(state, KEY) && validList(state, ARCHIVE);
     }
 
@@ -171,7 +171,7 @@ final class TransferJournal {
     }
 
     /** Quarantine expires, but an unacknowledged write must survive every retry deadline. */
-    static boolean blocked(CompoundTag state) {
+    public static boolean blocked(CompoundTag state) {
         if (!validLists(state) || state.contains(UNREADABLE)) return true;
         for (var record : state.getList(KEY, Tag.TAG_COMPOUND)) {
             // Pre-settlement history without a stage or amount was informational only.

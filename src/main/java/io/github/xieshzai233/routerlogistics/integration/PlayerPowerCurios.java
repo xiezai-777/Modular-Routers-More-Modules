@@ -6,10 +6,10 @@ import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 /** Loaded only after the optional Curios presence check. Cosmetics are not equipment. */
-final class PlayerPowerCurios {
+public final class PlayerPowerCurios {
     private PlayerPowerCurios() {}
 
-    static IItemHandler equipped(ServerPlayer player) {
+    public static IItemHandler equipped(ServerPlayer player) {
         return CuriosApi.getCuriosInventory(player).map(ICuriosItemHandler::getEquippedCurios).orElse(null);
     }
 }

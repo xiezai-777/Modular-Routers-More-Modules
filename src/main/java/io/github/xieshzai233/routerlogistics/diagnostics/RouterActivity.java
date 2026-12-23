@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.diagnostics;
 
 import java.util.IdentityHashMap;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
@@ -15,7 +15,7 @@ public final class RouterActivity {
     private static boolean enabled;
     static void enable() { enabled = true; }
 
-    enum Outcome { MOVED, IDLE, CONTAINER, TARGET, UNAVAILABLE, LIMIT, PRESSURE, REGULATED }
+    public enum Outcome { MOVED, IDLE, CONTAINER, TARGET, UNAVAILABLE, LIMIT, PRESSURE, REGULATED }
     static final class Sample {
         Outcome outcome;
         int amount;
@@ -43,13 +43,13 @@ public final class RouterActivity {
         return pulses.ready(endpoint, now);
     }
 
-    static void record(ModularRouterBlockEntity router, ItemStack module, Outcome outcome, int amount) {
+    public static void record(ModularRouterBlockEntity router, ItemStack module, Outcome outcome, int amount) {
         if (!enabled || !(router instanceof Host host) || router.isRemoved() || router.getLevel() == null) return;
         host.mrmm$activity().samples.computeIfAbsent(module, ignored -> new Sample())
                 .update(outcome, amount, router.nonNullLevel().getGameTime());
     }
 
-    static void transferred(ModularRouterBlockEntity router, ItemStack module, int amount) {
+    public static void transferred(ModularRouterBlockEntity router, ItemStack module, int amount) {
         record(router, module, amount > 0 ? Outcome.MOVED : Outcome.IDLE, amount);
     }
 }

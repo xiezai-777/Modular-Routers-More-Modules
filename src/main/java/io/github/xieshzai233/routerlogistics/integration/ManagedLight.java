@@ -37,7 +37,7 @@ public final class ManagedLight extends Block {
     private static final Supplier<ManagedLight> BLOCK = BLOCKS.register("projected_light", ManagedLight::new);
     private static final Map<ModularRouterBlockEntity, List<Source>> SOURCES = new WeakHashMap<>();
     private static final Map<ServerLevel, Map<BlockPos, Map<Source, Long>>> OWNERS = new WeakHashMap<>();
-    private static final int COST = LightBudget.COST;
+    public static final int COST = LightBudget.COST;
 
     public static void register(IEventBus bus) { BLOCKS.register(bus); }
 
@@ -88,7 +88,7 @@ public final class ManagedLight extends Block {
         if (sources != null) for (var s : sources) s.selected = false;
     }
 
-    static int litCount(ModularRouterBlockEntity router, ItemStack stack) {
+    public static int litCount(ModularRouterBlockEntity router, ItemStack stack) {
         var sources = SOURCES.get(router);
         if (sources != null) for (var source : sources) if (source.stack == stack) return source.lit.size();
         return 0;

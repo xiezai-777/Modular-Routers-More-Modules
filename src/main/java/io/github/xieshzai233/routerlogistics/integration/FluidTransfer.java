@@ -13,7 +13,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 
-final class FluidTransfer {
+public final class FluidTransfer {
     private FluidTransfer() {}
 
     /** Capture the slot before capability lookup, which may itself invoke another mod. */

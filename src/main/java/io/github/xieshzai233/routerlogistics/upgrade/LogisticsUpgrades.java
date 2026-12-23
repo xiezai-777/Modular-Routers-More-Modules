@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.upgrade;
 
 import java.util.List;
 import io.github.xieshzai233.routerlogistics.logic.AirTransfer;

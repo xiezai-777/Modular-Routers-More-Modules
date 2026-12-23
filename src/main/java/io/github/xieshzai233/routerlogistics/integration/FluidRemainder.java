@@ -4,9 +4,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 
 /** Keep legacy balances as evidence: any old stack may be a fragment of a prior split. */
-final class FluidRemainder {
-    static final String LEGACY = "held_fluid";
-    static final String RETURN_ONLY = "fluid_to_return";
+public final class FluidRemainder {
+    public static final String LEGACY = "held_fluid";
+    public static final String RETURN_ONLY = "fluid_to_return";
 
     private FluidRemainder() {}
 
@@ -15,7 +15,7 @@ final class FluidRemainder {
     }
 
     // A module owns a single return balance. Never debit another target while it is occupied.
-    static boolean canStart(CompoundTag state) {
+    public static boolean canStart(CompoundTag state) {
         return !TransferJournal.blocked(state) && !state.contains(RETURN_ONLY);
     }
 
@@ -33,7 +33,7 @@ final class FluidRemainder {
     }
 
     /** In older saves the uppercase override is the balance, while lowercase can still be the full request. */
-    static long storedAmount(CompoundTag balance) {
+    public static long storedAmount(CompoundTag balance) {
         return balance.contains("Amount", Tag.TAG_ANY_NUMERIC) ? balance.getLong("Amount") : balance.getLong("amount");
     }
 

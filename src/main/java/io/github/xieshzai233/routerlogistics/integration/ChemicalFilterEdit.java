@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 /** A ghost edit sends a chemical identity (JEI) or samples the real server cursor; never receives an item stack. */
 public record ChemicalFilterEdit(int menuId, int slot, Optional<ResourceLocation> ingredient) {
 
-    void apply(net.minecraft.server.level.ServerPlayer player) {
+    public void apply(net.minecraft.server.level.ServerPlayer player) {
         if (!(player.containerMenu instanceof ModuleMenu menu) || menu.containerId != menuId
                 || slot < 0 || slot >= Filter.FILTER_SIZE || slot >= menu.slots.size()
                 || !(menu.getSlot(slot) instanceof FilterSlot filterSlot)

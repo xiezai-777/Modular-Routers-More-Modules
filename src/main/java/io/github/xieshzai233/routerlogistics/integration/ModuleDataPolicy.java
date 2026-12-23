@@ -4,12 +4,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
 /** Central policy for operations that replace a module stack with a newly constructed stack. */
-final class ModuleDataPolicy {
+public final class ModuleDataPolicy {
     private ModuleDataPolicy() {}
 
     // Mekanism 10.4 writes only occupied tank and inventory slots to these lists.
     // Check stored data even if a chemical can no longer be resolved in the registry.
-    static boolean emptyMekStorage(CompoundTag root) {
+    public static boolean emptyMekStorage(CompoundTag root) {
         if (!root.contains("mekData")) return true;
         if (!(root.get("mekData") instanceof CompoundTag data)) return false;
         for (String key : java.util.List.of("GasTanks", "InfusionTanks", "PigmentTanks", "SlurryTanks", "Items")) {
@@ -19,7 +19,7 @@ final class ModuleDataPolicy {
         return true;
     }
 
-    static boolean resetAllowed(ItemStack stack) {
+    public static boolean resetAllowed(ItemStack stack) {
         if (!(stack.getItem() instanceof TransferModule)) return true;
         var root = SettingsStore.root(stack);
         for (String key : new String[]{SettingsStore.STATE, "routerlogistics_chemical_state"}) {
@@ -31,13 +31,13 @@ final class ModuleDataPolicy {
     }
 
     /** Tier conversion is permitted only from a pristine stack; never discard targets, filters, augments, or journals. */
-    static boolean pristineForTierConversion(ItemStack stack) {
+    public static boolean pristineForTierConversion(ItemStack stack) {
         if (!(stack.getItem() instanceof ChemicalModuleOptions) || stack.getCount() != 1) return false;
         var fresh = new ItemStack(stack.getItem());
         return ItemStack.isSameItemSameTags(stack, fresh);
     }
 
-    static boolean hasProtectedState(CompoundTag state) {
+    public static boolean hasProtectedState(CompoundTag state) {
         if (!TransferJournal.validLists(state) || TransferJournal.hasRecords(state)) return true;
         if (state.contains(FluidRemainder.RETURN_ONLY) || state.contains(FluidRemainder.LEGACY)) return true;
         // Disposable runtime keys. Several are no longer written since 0.5.0 (fair_cursor, fairness_signature,

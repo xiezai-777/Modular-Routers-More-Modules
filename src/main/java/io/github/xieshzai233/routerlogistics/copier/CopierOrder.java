@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.copier;
 
 final class CopierOrder {
     private static final int SLOTS = 14;

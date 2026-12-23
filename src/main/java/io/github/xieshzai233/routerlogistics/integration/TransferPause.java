@@ -7,7 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 
 /** Keep the original flat keys readable by older saves and by the execution guards. */
-enum TransferPause {
+public enum TransferPause {
     AIR("air_uncertain_transfer", "mL"),
     SOURCE("source_uncertain_transfer", "source"),
     POWER("player_power_uncertain_transfer", "FE");
@@ -20,23 +20,23 @@ enum TransferPause {
         this.resource = resource;
     }
 
-    boolean active(CompoundTag state) { return state.contains(key); }
+    public boolean active(CompoundTag state) { return state.contains(key); }
 
-    static void source(CompoundTag state, long amount, long tick, String dimension, long target) {
+    public static void source(CompoundTag state, long amount, long tick, String dimension, long target) {
         SOURCE.atTarget(state, amount, tick, dimension, target);
     }
 
-    void atTarget(CompoundTag state, long amount, long tick, String dimension, long target) {
+    public void atTarget(CompoundTag state, long amount, long tick, String dimension, long target) {
         mark(state, "manual_confirmation_required", amount, tick);
         state.putString(key + "_dimension", dimension);
         state.putLong(key + "_target", target);
     }
 
-    static void power(CompoundTag state, TransferSettlement.Pending<Integer> pending, long tick) {
+    public static void power(CompoundTag state, TransferSettlement.Pending<Integer> pending, long tick) {
         POWER.mark(state, pending.stage().name(), pending.amount(), tick);
     }
 
-    void evidence(CompoundTag state, CompoundTag origin, String direction) {
+    public void evidence(CompoundTag state, CompoundTag origin, String direction) {
         state.put(key + "_origin", origin);
         state.putString(key + "_direction", direction);
     }

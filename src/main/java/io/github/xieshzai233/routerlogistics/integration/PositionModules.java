@@ -1,5 +1,8 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.upgrade.TimingSettings;
+import io.github.xieshzai233.routerlogistics.diagnostics.TransferPulse;
+
 import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.logic.TransferProbe;

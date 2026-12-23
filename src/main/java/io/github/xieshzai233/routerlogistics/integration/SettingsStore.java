@@ -1,25 +1,27 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.upgrade.TimingSettings;
+
 import io.github.xieshzai233.routerlogistics.logic.Quarantine;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
-final class SettingsStore {
+public final class SettingsStore {
     static final String STATE = "routerlogistics_state";
     private static final String QUARANTINE_PREFIX = "quarantine_";
     private SettingsStore() {}
 
-    static CompoundTag root(ItemStack stack) {
+    public static CompoundTag root(ItemStack stack) {
         return stack.hasTag() ? stack.getTag().copy() : new CompoundTag();
     }
 
-    static void update(ItemStack stack, java.util.function.Consumer<CompoundTag> edit) {
+    public static void update(ItemStack stack, java.util.function.Consumer<CompoundTag> edit) {
         CompoundTag tag = root(stack);
         edit.accept(tag);
         stack.setTag(tag.isEmpty() ? null : tag);
     }
 
-    static CompoundTag config(ItemStack stack) {
+    public static CompoundTag config(ItemStack stack) {
         return SettingsStore.root(stack).getCompound("routerlogistics_config");
     }
 
@@ -44,7 +46,7 @@ final class SettingsStore {
         return quarantine(state(stack), targetKey);
     }
 
-    static Quarantine quarantine(CompoundTag state, String targetKey) {
+    public static Quarantine quarantine(CompoundTag state, String targetKey) {
         CompoundTag entry = state.getCompound(quarantineKey(targetKey));
         if (entry.isEmpty()) return Quarantine.CLEAR;
         int strikes = Math.max(0, Math.min(Quarantine.MAX_STRIKES, entry.getInt("strikes")));
@@ -65,7 +67,7 @@ final class SettingsStore {
         saveState(stack, state);
     }
 
-    static void storeQuarantine(CompoundTag state, String targetKey, Quarantine quarantine) {
+    public static void storeQuarantine(CompoundTag state, String targetKey, Quarantine quarantine) {
         String key = quarantineKey(targetKey);
         if (!quarantine.active()) {
             state.remove(key);
@@ -84,11 +86,11 @@ final class SettingsStore {
         return next;
     }
 
-    static void markFault(CompoundTag state, String targetKey, long now, Quarantine.Reason reason) {
+    public static void markFault(CompoundTag state, String targetKey, long now, Quarantine.Reason reason) {
         storeQuarantine(state, targetKey, Quarantine.fault(quarantine(state, targetKey), now, reason));
     }
 
-    static boolean timingReady(CompoundTag state, long now, TimingSettings settings) {
+    public static boolean timingReady(CompoundTag state, long now, TimingSettings settings) {
         long last = state.getLong("timing_last_success");
         if (state.contains("timing_last_success") && last >= 0 && last <= now) {
             return now - last >= settings.cooldown();
@@ -102,12 +104,12 @@ final class SettingsStore {
         return now - first >= settings.delay();
     }
 
-    static void timingSuccess(CompoundTag state, long now) {
+    public static void timingSuccess(CompoundTag state, long now) {
         state.remove("timing_first_attempt");
         state.putLong("timing_last_success", now);
     }
 
-    static void resetTimingIfRemoved(me.desht.modularrouters.block.tile.ModularRouterBlockEntity router, ItemStack stack, boolean installed) {
+    public static void resetTimingIfRemoved(me.desht.modularrouters.block.tile.ModularRouterBlockEntity router, ItemStack stack, boolean installed) {
         if (installed || !(router.getLevel() instanceof net.minecraft.server.level.ServerLevel)) return;
         var state = state(stack);
         if (!state.contains("timing_first_attempt") && !state.contains("timing_last_success")) return;

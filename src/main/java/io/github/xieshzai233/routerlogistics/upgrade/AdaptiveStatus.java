@@ -1,4 +1,6 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.upgrade;
+
+import io.github.xieshzai233.routerlogistics.integration.Network;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import java.util.Map;
@@ -55,15 +57,15 @@ public record AdaptiveStatus(int menuId, long position, int base, int current, i
 
     public boolean matches(int menu, long pos) { return menuId == menu && position == pos; }
 
-    void write(FriendlyByteBuf buf) {
+    public void write(FriendlyByteBuf buf) {
         buf.writeVarInt(menuId).writeLong(position);
         buf.writeVarInt(base).writeVarInt(current).writeVarInt(idleSeconds);
     }
 
-    static AdaptiveStatus read(FriendlyByteBuf buf) {
+    public static AdaptiveStatus read(FriendlyByteBuf buf) {
         return new AdaptiveStatus(buf.readVarInt(), buf.readLong(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
     }
 
     public static void setClientReceiver(Consumer<AdaptiveStatus> receiver) { clientReceiver = receiver; }
-    static void receive(AdaptiveStatus status) { clientReceiver.accept(status); }
+    public static void receive(AdaptiveStatus status) { clientReceiver.accept(status); }
 }

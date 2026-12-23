@@ -1,4 +1,4 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.filter;
 
 /** Maps the 9x4 inventory widget (three main rows, then the hotbar) to player inventory slot indices. */
 public final class InventorySlotOrder {

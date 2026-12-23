@@ -1,4 +1,25 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.diagnostics;
+
+import io.github.xieshzai233.routerlogistics.upgrade.AdaptiveStatus;
+import io.github.xieshzai233.routerlogistics.integration.AirSlots;
+import io.github.xieshzai233.routerlogistics.integration.ChemicalModuleOptions;
+import io.github.xieshzai233.routerlogistics.integration.FluidModule3;
+import io.github.xieshzai233.routerlogistics.integration.FluidRemainder;
+import io.github.xieshzai233.routerlogistics.integration.LogisticsModule;
+import io.github.xieshzai233.routerlogistics.integration.ManagedLight;
+import io.github.xieshzai233.routerlogistics.integration.Options;
+import io.github.xieshzai233.routerlogistics.integration.PlayerPowerModule;
+import io.github.xieshzai233.routerlogistics.integration.PlayerPowerSettings;
+import io.github.xieshzai233.routerlogistics.integration.PositionModules;
+import io.github.xieshzai233.routerlogistics.integration.SettingsStore;
+import io.github.xieshzai233.routerlogistics.integration.StockRouting;
+import io.github.xieshzai233.routerlogistics.integration.TankRouting;
+import io.github.xieshzai233.routerlogistics.integration.TargetedItem;
+import io.github.xieshzai233.routerlogistics.integration.Targets;
+import io.github.xieshzai233.routerlogistics.upgrade.TimingSettings;
+import io.github.xieshzai233.routerlogistics.integration.TransferJournal;
+import io.github.xieshzai233.routerlogistics.integration.TransferModule;
+import io.github.xieshzai233.routerlogistics.integration.TransferPause;
 
 import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
@@ -229,7 +250,7 @@ final class RouterDiagnostics {
             row.putInt("total", Math.min(ServerPolicy.lightTargets(), Options.points(stack).size()));
             if (Options.brightness(stack) == 0) row.putString("status", "disabled");
             else if (router.getEnergyCapacity() == 0) warn(row, "upgrade");
-            else if (lit == 0 && energy < LightBudget.COST) warn(row, "energy");
+            else if (lit == 0 && energy < ManagedLight.COST) warn(row, "energy");
             else row.putString("status", "lit");
             return;
         }

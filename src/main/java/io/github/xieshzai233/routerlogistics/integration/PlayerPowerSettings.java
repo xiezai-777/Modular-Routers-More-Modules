@@ -11,7 +11,7 @@ public final class PlayerPowerSettings {
     public static boolean hasCurios() { return ModList.get().isLoaded("curios"); }
     public static int read(ItemStack stack) { return (stack.hasTag() && stack.getTag().contains(KEY) ? stack.getTag().getInt(KEY) : DEFAULT) & DEFAULT; }
     // Retain saved Curios preferences across modpack changes, but only schedule available sections.
-    static int active(ItemStack stack) { return active(read(stack), hasCurios()); }
+    public static int active(ItemStack stack) { return active(read(stack), hasCurios()); }
     static int active(int saved, boolean curios) { return saved & (curios ? DEFAULT : HOTBAR | EQUIPMENT | BACKPACK); }
 
     public static void set(ItemStack stack, int section, boolean enabled) {

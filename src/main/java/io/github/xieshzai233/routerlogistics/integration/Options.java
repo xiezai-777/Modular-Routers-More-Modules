@@ -15,11 +15,11 @@ import java.util.List;
 import java.util.Locale;
 
 public final class Options {
-    static final String KEY = "mrmm_options";
+    public static final String KEY = "mrmm_options";
     public static final int PRESSURE = 0, FOOD = 1, BRIGHTNESS = 2, OFFSET = 3, POSITION = 4, DELETE = 5, CLEAR = 6, HIT = 7;
     private Options() {}
 
-    static CompoundTag read(ItemStack stack) {
+    public static CompoundTag read(ItemStack stack) {
         return SettingsStore.root(stack).getCompound(KEY);
     }
 

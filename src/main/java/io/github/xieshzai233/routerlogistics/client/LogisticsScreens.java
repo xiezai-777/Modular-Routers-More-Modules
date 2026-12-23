@@ -1,10 +1,10 @@
 package io.github.xieshzai233.routerlogistics.client;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
-import io.github.xieshzai233.routerlogistics.integration.AdaptiveStatus;
+import io.github.xieshzai233.routerlogistics.upgrade.AdaptiveStatus;
 import io.github.xieshzai233.routerlogistics.integration.ChemicalModuleOptions;
 import io.github.xieshzai233.routerlogistics.integration.StockRouting;
-import io.github.xieshzai233.routerlogistics.integration.TimingEdit;
+import io.github.xieshzai233.routerlogistics.upgrade.TimingEdit;
 import me.desht.modularrouters.item.module.FluidModule1.FluidDirection;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.registries.BuiltInRegistries;

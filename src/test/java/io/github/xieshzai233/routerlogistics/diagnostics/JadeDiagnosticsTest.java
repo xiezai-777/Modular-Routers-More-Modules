@@ -1,4 +1,11 @@
-package io.github.xieshzai233.routerlogistics.integration;
+package io.github.xieshzai233.routerlogistics.diagnostics;
+
+import io.github.xieshzai233.routerlogistics.integration.FluidRemainder;
+import io.github.xieshzai233.routerlogistics.integration.JournalFixture;
+import io.github.xieshzai233.routerlogistics.integration.SettingsStore;
+import io.github.xieshzai233.routerlogistics.upgrade.TimingSettings;
+import io.github.xieshzai233.routerlogistics.integration.TransferJournal;
+import io.github.xieshzai233.routerlogistics.integration.TransferPause;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -56,7 +63,7 @@ class JadeDiagnosticsTest {
         var state = new CompoundTag();
         var entry = new CompoundTag();
         entry.putString("target", "private");
-        TransferJournal.appendPending(state, entry);
+        JournalFixture.appendPending(state, entry);
         var row = new CompoundTag();
         assertFalse(RouterDiagnostics.fault(state, row, 1));
         assertTrue(row.getBoolean("pending"));
@@ -68,7 +75,7 @@ class JadeDiagnosticsTest {
         assertEquals(123, row.getInt("value"));
         assertTrue(row.getBoolean("pending"));
         assertFalse(row.toString().contains("private"));
-        assertTrue(TransferJournal.archive(state, 0));
+        assertTrue(JournalFixture.archive(state, 0));
         assertFalse(RouterDiagnostics.fault(state, new CompoundTag(), 1));
         state.putString(TransferJournal.KEY, "broken");
         assertTrue(RouterDiagnostics.fault(state, row, 1));

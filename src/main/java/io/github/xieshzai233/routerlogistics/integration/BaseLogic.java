@@ -23,7 +23,7 @@ public abstract class BaseLogic extends CompiledSenderModule2 {
     private final Direction facing;
     private final boolean adjacent;
 
-    BaseLogic(ModularRouterBlockEntity router, ItemStack stack) {
+    protected BaseLogic(ModularRouterBlockEntity router, ItemStack stack) {
         super(router, stack);
         moduleItem = stack.getItem();
         augments = new AugmentCounter(stack);
