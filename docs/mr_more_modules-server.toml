@@ -1,0 +1,29 @@
+# 整合包示例，关闭跨维度物流。重新开启后跨维度运行费加倍。
+crossDimension = false
+crossDimensionEnergyMultiplier = 2.0
+distributionTargets = 4
+lightTargets = 8
+adaptiveMaxTicks = 40
+
+[rates]
+fluidMB = 1000
+chemical = 250
+airML = 750
+source = 500
+powerFE = 2000
+
+[modules]
+fluid_distribution_module = true
+fluid_module_mk3 = true
+chemical_module_mk1 = true
+chemical_module_mk2 = true
+chemical_module_mk3 = true
+chemical_distribution_module = true
+air_module_mk2 = true
+air_module_mk3 = true
+source_module = true
+player_power_module_mk1 = true
+player_power_module_mk2 = true
+precision_dropper_module = true
+light_module = true
+feeding = true
