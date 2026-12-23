@@ -1,6 +1,6 @@
 package io.github.xieshzai233.routerlogistics.client;
 
-import io.github.xieshzai233.routerlogistics.integration.RouterCopier;
+import io.github.xieshzai233.routerlogistics.copier.RouterCopier;
 import me.desht.modularrouters.client.gui.MouseOverHelp;
 import me.desht.modularrouters.client.util.TintColor;
 import net.minecraft.client.Minecraft;
@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import java.util.*;
-import static io.github.xieshzai233.routerlogistics.integration.RouterCopier.tr;
+import static io.github.xieshzai233.routerlogistics.copier.RouterCopier.tr;
 
 /** Blueprint slots are previews only. No client-supplied material lists are sent to the server. */
 final class CopierScreen extends Screen {

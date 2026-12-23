@@ -1,9 +1,9 @@
 package io.github.xieshzai233.routerlogistics.client;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
-import io.github.xieshzai233.routerlogistics.integration.AdaptiveStatus;
+import io.github.xieshzai233.routerlogistics.upgrade.AdaptiveStatus;
 import io.github.xieshzai233.routerlogistics.integration.AirSlots;
-import io.github.xieshzai233.routerlogistics.integration.LogisticsUpgrades;
+import io.github.xieshzai233.routerlogistics.upgrade.LogisticsUpgrades;
 import io.github.xieshzai233.routerlogistics.integration.Options;
 import me.desht.modularrouters.client.gui.module.PlayerModuleScreen;
 import me.desht.modularrouters.client.gui.MouseOverHelp;

@@ -1,6 +1,6 @@
 package io.github.xieshzai233.routerlogistics.client;
 
-import io.github.xieshzai233.routerlogistics.integration.ComponentRule;
+import io.github.xieshzai233.routerlogistics.filter.ComponentRule;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;

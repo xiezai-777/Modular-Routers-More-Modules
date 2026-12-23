@@ -256,4 +256,22 @@ class ResourceCoverageTest {
         assertNotNull(in, path);
         return in;
     }
+
+    @Test void optionalContentRequiresItsOwnerInBothBooksAndRecipes() throws Exception {
+        for (var item : ITEMS.entrySet()) {
+            String id = item.getKey();
+            String owner = id.startsWith("chemical_") ? "mekanism" : id.startsWith("air_") ? "pneumaticcraft"
+                    : id.equals("source_module") ? "ars_nouveau" : null;
+            if (owner == null) continue;
+            var recipe = com.google.gson.JsonParser.parseString(text("data/mr_more_modules/recipe/" + id + ".json")).getAsJsonObject();
+            var condition = recipe.getAsJsonArray("neoforge:conditions").get(0).getAsJsonObject();
+            assertEquals("neoforge:mod_loaded", condition.get("type").getAsString(), id);
+            assertEquals(owner, condition.get("modid").getAsString(), id);
+            for (var lang : List.of("en_us", "zh_cn")) {
+                String path = "assets/modularrouters/patchouli_books/book/" + lang + "/entries/" + item.getValue()
+                        + "/mr_more_modules/" + id + ".json";
+                assertTrue(text(path).contains("mod:" + owner), path);
+            }
+        }
+    }
 }

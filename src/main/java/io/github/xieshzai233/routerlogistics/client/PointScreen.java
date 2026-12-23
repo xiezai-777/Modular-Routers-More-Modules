@@ -1,7 +1,7 @@
 package io.github.xieshzai233.routerlogistics.client;
 
 import io.github.xieshzai233.routerlogistics.integration.Options;
-import io.github.xieshzai233.routerlogistics.integration.PositionModules;
+import io.github.xieshzai233.routerlogistics.module.world.PositionModules;
 import me.desht.modularrouters.client.gui.MouseOverHelp;
 import me.desht.modularrouters.client.gui.module.ModuleScreen;
 import me.desht.modularrouters.client.gui.widgets.button.TexturedToggleButton;

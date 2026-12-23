@@ -1,33 +1,33 @@
 package io.github.xieshzai233.routerlogistics;
 
-import io.github.xieshzai233.routerlogistics.integration.PositionModules;
-import io.github.xieshzai233.routerlogistics.integration.ManagedLight;
+import io.github.xieshzai233.routerlogistics.module.world.PositionModules;
+import io.github.xieshzai233.routerlogistics.module.world.ManagedLight;
 import io.github.xieshzai233.routerlogistics.integration.Options;
-import io.github.xieshzai233.routerlogistics.integration.RouterCopier;
+import io.github.xieshzai233.routerlogistics.copier.RouterCopier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
 import com.mojang.logging.LogUtils;
 import io.github.xieshzai233.routerlogistics.integration.AirSlots;
-import io.github.xieshzai233.routerlogistics.integration.ArsNouveauIntegration;
-import io.github.xieshzai233.routerlogistics.integration.PneumaticIntegration;
-import io.github.xieshzai233.routerlogistics.integration.ChemicalFilterEdit;
-import io.github.xieshzai233.routerlogistics.integration.ComponentFilter;
-import io.github.xieshzai233.routerlogistics.integration.ComponentFilterEdit;
-import io.github.xieshzai233.routerlogistics.integration.ComponentFilterMenu;
-import io.github.xieshzai233.routerlogistics.integration.ComponentRule;
-import io.github.xieshzai233.routerlogistics.integration.ComponentSampleMatch;
-import io.github.xieshzai233.routerlogistics.integration.LogisticsAugments;
-import io.github.xieshzai233.routerlogistics.integration.LogisticsUpgrades;
-import io.github.xieshzai233.routerlogistics.integration.LogisticsModule;
-import io.github.xieshzai233.routerlogistics.integration.MekanismIntegration;
+import io.github.xieshzai233.routerlogistics.compat.ars.ArsNouveauIntegration;
+import io.github.xieshzai233.routerlogistics.compat.pneumaticcraft.PneumaticIntegration;
+import io.github.xieshzai233.routerlogistics.compat.mekanism.ChemicalFilterEdit;
+import io.github.xieshzai233.routerlogistics.filter.ComponentFilter;
+import io.github.xieshzai233.routerlogistics.filter.ComponentFilterEdit;
+import io.github.xieshzai233.routerlogistics.filter.ComponentFilterMenu;
+import io.github.xieshzai233.routerlogistics.filter.ComponentRule;
+import io.github.xieshzai233.routerlogistics.filter.ComponentSampleMatch;
+import io.github.xieshzai233.routerlogistics.upgrade.LogisticsAugments;
+import io.github.xieshzai233.routerlogistics.upgrade.LogisticsUpgrades;
+import io.github.xieshzai233.routerlogistics.module.fluid.LogisticsModule;
+import io.github.xieshzai233.routerlogistics.compat.mekanism.MekanismIntegration;
 import net.neoforged.fml.ModList;
-import io.github.xieshzai233.routerlogistics.integration.FluidModule3;
+import io.github.xieshzai233.routerlogistics.module.fluid.FluidModule3;
 import io.github.xieshzai233.routerlogistics.integration.RouterLogisticsRecipeTypes;
-import io.github.xieshzai233.routerlogistics.integration.PlayerPowerEdit;
-import io.github.xieshzai233.routerlogistics.integration.PlayerPowerModule;
-import io.github.xieshzai233.routerlogistics.integration.PlayerPowerSettings;
+import io.github.xieshzai233.routerlogistics.module.player.PlayerPowerEdit;
+import io.github.xieshzai233.routerlogistics.module.player.PlayerPowerModule;
+import io.github.xieshzai233.routerlogistics.module.player.PlayerPowerSettings;
 import me.desht.modularrouters.container.ModuleMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -50,7 +50,7 @@ public final class RouterLogistics {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
-    public static final Supplier<MenuType<ModuleMenu>> LOGISTICS_MENU = MENUS.register("logistics_module",
+    public static final Supplier<MenuType<ModuleMenu>> LOGISTICS_MENU = optionalMenu("mekanism", "logistics_module",
             () -> IMenuTypeExtension.create((id, inv, buf) -> new ModuleMenu(singleMenuType(), id, inv, buf)));
     public static final Supplier<MenuType<ModuleMenu>> DISTRIBUTION_MENU = MENUS.register("logistics_distribution",
             () -> IMenuTypeExtension.create((id, inv, buf) -> new ModuleMenu(distributionMenuType(), id, inv, buf)));
@@ -61,14 +61,19 @@ public final class RouterLogistics {
     public static final Supplier<MenuType<ModuleMenu>> PLAYER_POWER_MENU = MENUS.register("player_power",
             () -> IMenuTypeExtension.create((id, inv, buf) -> new ModuleMenu(playerPowerMenuType(), id, inv, buf)));
 
-    public static final Supplier<MenuType<ModuleMenu>> AIR_MENU = MENUS.register("air_module",
+    public static final Supplier<MenuType<ModuleMenu>> AIR_MENU = optionalMenu("pneumaticcraft", "air_module",
             () -> IMenuTypeExtension.create((id, inv, buf) -> AirSlots.configure(new ModuleMenu(airMenuType(), id, inv, buf))));
     private static MenuType<ModuleMenu> airMenuType() { return AIR_MENU.get(); }
 
-    public static final Supplier<MenuType<ModuleMenu>> SOURCE_MENU = MENUS.register("source_module",
+    public static final Supplier<MenuType<ModuleMenu>> SOURCE_MENU = optionalMenu("ars_nouveau", "source_module",
             () -> IMenuTypeExtension.create((id, inv, buf) -> AirSlots.disableFilters(new ModuleMenu(sourceMenuType(), id, inv, buf))));
     public static final Supplier<MenuType<ComponentFilterMenu>> COMPONENT_FILTER_MENU = MENUS.register("component_filter",
             () -> IMenuTypeExtension.create(ComponentFilterMenu::new));
+
+    // Shared menu guards compare by identity. An absent optional menu never matches a live menu.
+    private static Supplier<MenuType<ModuleMenu>> optionalMenu(String mod, String name, Supplier<MenuType<ModuleMenu>> factory) {
+        return ModList.get().isLoaded(mod) ? MENUS.register(name, factory) : () -> null;
+    }
 
     private static MenuType<ModuleMenu> sourceMenuType() { return SOURCE_MENU.get(); }
     private static MenuType<ModuleMenu> playerPowerMenuType() { return PLAYER_POWER_MENU.get(); }
@@ -91,16 +96,19 @@ public final class RouterLogistics {
 
     private static final Supplier<FluidModule3> FLUID_MK3 = ITEMS.register("fluid_module_mk3", FluidModule3::new);
     public static final Supplier<LogisticsAugments.Timing> TIMING_AUGMENT = ITEMS.register("timing_augment", LogisticsAugments.Timing::new);
-    public static final Supplier<LogisticsAugments.ChemicalTransfer> CHEMICAL_TRANSFER_AUGMENT = ITEMS.register("chemical_transfer_augment", LogisticsAugments.ChemicalTransfer::new);
-    public static final Supplier<LogisticsUpgrades.ChemicalTransfer> CHEMICAL_TRANSFER_UPGRADE = ITEMS.register("chemical_transfer_upgrade", LogisticsUpgrades.ChemicalTransfer::new);
+    public static final Supplier<LogisticsAugments.ChemicalTransfer> CHEMICAL_TRANSFER_AUGMENT = ModList.get().isLoaded("mekanism")
+            ? ITEMS.register("chemical_transfer_augment", LogisticsAugments.ChemicalTransfer::new) : () -> null;
+    public static final Supplier<LogisticsUpgrades.ChemicalTransfer> CHEMICAL_TRANSFER_UPGRADE = ModList.get().isLoaded("mekanism")
+            ? ITEMS.register("chemical_transfer_upgrade", LogisticsUpgrades.ChemicalTransfer::new) : () -> null;
     private static final List<Supplier<? extends Item>> BASE_ITEMS = List.of(
             ITEMS.register("fluid_distribution_module", LogisticsModule::new), FLUID_MK3, TIMING_AUGMENT,
             ITEMS.register("player_power_module_mk1", () -> new PlayerPowerModule(false)),
             ITEMS.register("player_power_module_mk2", () -> new PlayerPowerModule(true)),
             ITEMS.register("component_filter", ComponentFilter::new), PRECISION, LIGHT, EFFICIENCY, ADAPTIVE, COPIER);
 
-    public RouterLogistics(IEventBus modBus) {
-        // Chemical-only items stay out of the creative tab when Mekanism is absent.
+    public RouterLogistics(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, ServerPolicy.SPEC);
+        // Optional items and their menus are registered only with the owning mod present.
         List<Supplier<? extends Item>> chemicalItems = new ArrayList<>();
         if (ModList.get().isLoaded("mekanism")) {
             chemicalItems.addAll(MekanismIntegration.registerModules(ITEMS));
@@ -132,8 +140,8 @@ public final class RouterLogistics {
         modBus.addListener(ComponentFilterEdit::register);
         modBus.addListener(PlayerPowerEdit::register);
         modBus.addListener(ChemicalFilterEdit::register);
-        io.github.xieshzai233.routerlogistics.integration.TimingSettings.register(modBus);
-        modBus.addListener(io.github.xieshzai233.routerlogistics.integration.TimingEdit::register);
+        io.github.xieshzai233.routerlogistics.upgrade.TimingSettings.register(modBus);
+        modBus.addListener(io.github.xieshzai233.routerlogistics.upgrade.TimingEdit::register);
     }
 
     /** Keep the v0.5.x item and data-component names readable without duplicate registry instances. */

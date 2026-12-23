@@ -16,7 +16,7 @@ public final class ModuleEditTarget {
     private ModuleEditTarget() {}
 
     /** The locator follows a slot. Only the menu's original handler identifies the opened stack. */
-    static ItemStack resolve(ModuleMenu menu, Player player) {
+    public static ItemStack resolve(ModuleMenu menu, Player player) {
         if (!menu.stillValid(player) || menu.slots.isEmpty()
                 || !(menu.getSlot(0) instanceof SlotItemHandler filter)
                 || !(filter.getItemHandler() instanceof ModuleFilterHandler handler)) return ItemStack.EMPTY;

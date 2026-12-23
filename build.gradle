@@ -55,3 +55,36 @@ tasks.named('jar') {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+// CI uses Python 3.11+ from the runner. Keep it optional for normal development builds.
+if (System.getenv('GITHUB_ACTIONS') == 'true' || project.hasProperty('checkTools')) {
+    tasks.register('checkDevelopmentTools', Exec) {
+        commandLine 'python3', '-B', '-m', 'unittest', 'discover', '-s', 'tools'
+    }
+    tasks.named('check') { dependsOn 'checkDevelopmentTools' }
+}
+
+tasks.register('verifyDistribution') {
+    dependsOn tasks.named('jar')
+    doLast {
+        def jar = tasks.named('jar').get().archiveFile.get().asFile
+        new java.util.zip.ZipFile(jar).withCloseable { zip ->
+            def requireEntry = { name ->
+                if (zip.getEntry(name) == null) throw new GradleException("Missing from JAR: $name")
+            }
+            def root = file('src/main/java').toPath()
+            fileTree('src/main/java').matching { include '**/*.java' }.each {
+                requireEntry(root.relativize(it.toPath()).toString().replace('\\', '/').replaceAll(/\.java$/, '.class'))
+            }
+            def mixins = new groovy.json.JsonSlurper().parse(file('src/main/resources/mr_more_modules.mixins.json'))
+            (mixins.mixins + mixins.client).each {
+                requireEntry(mixins['package'].replace('.', '/') + '/' + it + '.class')
+            }
+            ['META-INF/neoforge.mods.toml', 'mr_more_modules.mixins.json',
+             'assets/mr_more_modules/lang/en_us.json', 'assets/mr_more_modules/lang/zh_cn.json'].each(requireEntry)
+            if (zip.entries().any { it.name.toLowerCase().endsWith('agents.md') })
+                throw new GradleException('Local instructions leaked into JAR')
+        }
+    }
+}
+tasks.named('check') { dependsOn 'verifyDistribution' }

@@ -2,9 +2,9 @@ package io.github.xieshzai233.routerlogistics.client;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import io.github.xieshzai233.routerlogistics.integration.ChemicalModuleOptions;
-import io.github.xieshzai233.routerlogistics.integration.ComponentFilterEdit;
-import io.github.xieshzai233.routerlogistics.integration.StockRouting;
-import io.github.xieshzai233.routerlogistics.integration.TimingEdit;
+import io.github.xieshzai233.routerlogistics.filter.ComponentFilterEdit;
+import io.github.xieshzai233.routerlogistics.transfer.StockRouting;
+import io.github.xieshzai233.routerlogistics.upgrade.TimingEdit;
 import me.desht.modularrouters.core.ModDataComponents;
 import me.desht.modularrouters.logic.settings.TransferDirection;
 import net.minecraft.client.renderer.item.ItemProperties;

@@ -1,8 +1,8 @@
 package io.github.xieshzai233.routerlogistics.client;
 
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
-import io.github.xieshzai233.routerlogistics.integration.TimingEdit;
-import io.github.xieshzai233.routerlogistics.integration.TimingSettings;
+import io.github.xieshzai233.routerlogistics.upgrade.TimingEdit;
+import io.github.xieshzai233.routerlogistics.upgrade.TimingSettings;
 import me.desht.modularrouters.client.ModularRoutersClient;
 import me.desht.modularrouters.client.gui.MouseOverHelp;
 import me.desht.modularrouters.client.gui.widgets.textfield.IntegerTextField;

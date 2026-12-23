@@ -1,10 +1,10 @@
 package io.github.xieshzai233.routerlogistics.client;
 
-import io.github.xieshzai233.routerlogistics.integration.ComponentFilterEdit;
-import io.github.xieshzai233.routerlogistics.integration.ComponentFilterMenu;
-import io.github.xieshzai233.routerlogistics.integration.ComponentRule;
-import io.github.xieshzai233.routerlogistics.integration.ComponentSampleMatch;
-import io.github.xieshzai233.routerlogistics.integration.InventorySlotOrder;
+import io.github.xieshzai233.routerlogistics.filter.ComponentFilterEdit;
+import io.github.xieshzai233.routerlogistics.filter.ComponentFilterMenu;
+import io.github.xieshzai233.routerlogistics.filter.ComponentRule;
+import io.github.xieshzai233.routerlogistics.filter.ComponentSampleMatch;
+import io.github.xieshzai233.routerlogistics.filter.InventorySlotOrder;
 import me.desht.modularrouters.client.util.TintColor;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 import java.util.ArrayList;
@@ -134,6 +134,7 @@ final class ComponentFilterScreen extends Screen implements MenuAccess<Component
                     modes[(exact.nbtMode().ordinal() + 1) % modes.length]);
             b.setMessage(Component.literal("").append(label("nbt_mode")).append(": ")
                     .append(label("nbt_mode." + exact.nbtMode().getSerializedName())));
+            refresh();
         });
         nbtMode.setTooltip(Tooltip.create(label("nbt_mode_hint")));
     }
@@ -198,6 +199,9 @@ final class ComponentFilterScreen extends Screen implements MenuAccess<Component
             durability.active = !pending;
             components.active = !pending;
             nbtMode.active = !pending && exact.matchComponents();
+            var hint = label("nbt_mode_hint").copy();
+            if (!exactSample.isEmpty() && exact.typeOnly(exactSample)) hint.append("\n").append(label("type_only"));
+            nbtMode.setTooltip(Tooltip.create(hint));
         }
         save.active = !pending && !stale
                 && (editMode == 1 || (editMode == 0 ? picker.rule() != null : !exactSample.isEmpty() || sampleDirty));
@@ -298,6 +302,8 @@ final class ComponentFilterScreen extends Screen implements MenuAccess<Component
         drawStack(g, SAMPLE_X, SAMPLE_Y, editMode == 2 ? exactSample : picker.sample, x, y);
         if (editMode == 2) {
             if (exactSample.isEmpty()) drawText(g, "pick_exact_sample", 7, 99);
+            else if (exact.typeOnly(exactSample)) RouterPanel.centered(g, font, label("type_only_short"),
+                    left + WIDTH / 2, top + 99, WIDTH - 14, RouterPanel.TEXT);
         } else if (picker.choices.isEmpty()) {
             g.drawWordWrap(font, label(picker.sample.isEmpty() ? "pick_sample" : "no_sample_data"),
                     left + 59, top + 43, 108, RouterPanel.TEXT);

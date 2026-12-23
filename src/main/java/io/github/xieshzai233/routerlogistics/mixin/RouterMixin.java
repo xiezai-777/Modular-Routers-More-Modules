@@ -1,9 +1,10 @@
 package io.github.xieshzai233.routerlogistics.mixin;
 
+import io.github.xieshzai233.routerlogistics.ServerPolicy;
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
-import io.github.xieshzai233.routerlogistics.integration.AdaptiveStatus;
-import io.github.xieshzai233.routerlogistics.integration.RouterActivity;
-import io.github.xieshzai233.routerlogistics.integration.ManagedLight;
+import io.github.xieshzai233.routerlogistics.upgrade.AdaptiveStatus;
+import io.github.xieshzai233.routerlogistics.diagnostics.RouterActivity;
+import io.github.xieshzai233.routerlogistics.module.world.ManagedLight;
 import io.github.xieshzai233.routerlogistics.logic.RouterRates;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.logic.compiled.CompiledModule;
@@ -37,7 +38,7 @@ abstract class RouterMixin implements AdaptiveStatus.Metrics, RouterActivity.Hos
     @Redirect(method = "runAllModules", at = @At(value = "INVOKE",
             target = "Lme/desht/modularrouters/logic/compiled/CompiledModule;getEnergyCost()I"), require = 2)
     private int mrmm$fee(CompiledModule module) {
-        return RouterRates.cost(module.getEnergyCost(), mrmm$self().getUpgradeCount(RouterLogistics.EFFICIENCY.get()));
+        return ServerPolicy.fee(mrmm$self(), module);
     }
 
     @Inject(method = "compile", at = @At("RETURN"))
@@ -73,7 +74,7 @@ abstract class RouterMixin implements AdaptiveStatus.Metrics, RouterActivity.Hos
         mrmm$power = power;
         mrmm$energy = energy;
         mrmm$idle = Math.min(655340, mrmm$idle + 1);
-        mrmm$rate = RouterRates.interval(tickRate, mrmm$idle, tunedSyncValue >= 0);
+        mrmm$rate = RouterRates.interval(tickRate, mrmm$idle, tunedSyncValue >= 0, ServerPolicy.sleep());
         // If woken mid-period, resume on the next synchronized phase, not the wake tick.
         if (tunedSyncValue >= 0 && counter > mrmm$rate && counter % tickRate != 0)
             counter %= tickRate;

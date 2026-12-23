@@ -16,8 +16,17 @@ public final class RouterRates {
         return fee <= 0 ? 0 : (int) (((long) fee * (100 - savings(count)) + 99) / 100);
     }
     public static int interval(int base, int idle, boolean synced) {
-        int interval = Math.max(base, idle >= 3600 ? 80 : idle >= 1200 ? 40 : idle >= 300 ? 20
-                : idle >= 100 ? 10 : idle >= 40 ? 4 : 0);
+        return interval(base, idle, synced, 80);
+    }
+    public static int remoteCost(int discounted, boolean remote, double multiplier) {
+        if (!remote || discounted <= 0) return Math.max(0, discounted);
+        if (!Double.isFinite(multiplier) || multiplier < 0) return Integer.MAX_VALUE;
+        return (int) Math.min(Integer.MAX_VALUE, Math.ceil(discounted * multiplier));
+    }
+    public static int interval(int base, int idle, boolean synced, int maximum) {
+        int stage = idle >= 3600 ? maximum : idle >= 1200 ? 40 : idle >= 300 ? 20
+                : idle >= 100 ? 10 : idle >= 40 ? 4 : 0;
+        int interval = Math.max(base, Math.min(maximum, stage));
         return synced && base > 0 ? (interval / base) * base : interval;
     }
     public static boolean hungry(int mode, int food, int nutrition) {

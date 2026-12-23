@@ -14,7 +14,7 @@
     },
     {
       "type": "text",
-      "text": "Exact mode: click an inventory item to store a ghost sample. Matches that item, optionally its durability, and optionally its components - component mode All (AND) requires every sample component to match, Any (OR) requires just one."
+      "text": "Samples must match item type. All and Any test changes on the sample and allow extra components. Strict compares all effective keys and values, including defaults, with no extras. Damage is separate. Count is ignored. With no changes, All and Any only check type and enabled damage. An empty allowlist rejects all."
     },
     {
       "type": "crafting",

@@ -92,7 +92,7 @@ public final class AirSlots {
         return menu;
     }
 
-    static boolean allowed(ModuleItem module, ItemStack stack) {
+    public static boolean allowed(ModuleItem module, ItemStack stack) {
         return stack.is(ModItems.REDSTONE_AUGMENT.get())
                 || module instanceof Host && (stack.is(RouterLogistics.TIMING_AUGMENT.get()) || stack.is(ModItems.REGULATOR_AUGMENT.get()))
                 || module instanceof IRangedModule && (stack.is(ModItems.RANGE_UP_AUGMENT.get())
