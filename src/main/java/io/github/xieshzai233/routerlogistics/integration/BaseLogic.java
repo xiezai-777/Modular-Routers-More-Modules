@@ -15,14 +15,17 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /** MR 12 keeps its target list and augment accessors package-private. */
-abstract class BaseLogic extends CompiledSenderModule2 {
+public abstract class BaseLogic extends CompiledSenderModule2 {
     private List<ModuleTarget> bound;
+    private final Item moduleItem;
+    public final Item moduleItem() { return moduleItem; }
     private final AugmentCounter augments;
     private final Direction facing;
     private final boolean adjacent;
 
-    BaseLogic(ModularRouterBlockEntity router, ItemStack stack) {
+    protected BaseLogic(ModularRouterBlockEntity router, ItemStack stack) {
         super(router, stack);
+        moduleItem = stack.getItem();
         augments = new AugmentCounter(stack);
         adjacent = ((ModuleItem) stack.getItem()).isDirectional();
         facing = router == null ? null : router.getAbsoluteFacing(getDirection());

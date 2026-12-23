@@ -38,3 +38,93 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs += ['-Xmaxerrs', '500', '-proc:none']
 }
+
+// CI uses Python 3.11+ from the runner. Keep it optional for normal development builds.
+if (System.getenv('GITHUB_ACTIONS') == 'true' || project.hasProperty('checkTools')) {
+    tasks.register('checkDevelopmentTools', Exec) {
+        commandLine 'python3', '-B', '-m', 'unittest', 'discover', '-s', 'tools'
+    }
+    tasks.named('check') { dependsOn 'checkDevelopmentTools' }
+}
+
+tasks.register('verifyDistribution') {
+    dependsOn 'reobfJar'
+    doLast {
+        def jar = tasks.named('jar').get().archiveFile.get().asFile
+        new java.util.zip.ZipFile(jar).withCloseable { zip ->
+            def requireEntry = { name ->
+                if (zip.getEntry(name) == null) throw new GradleException("Missing from JAR: $name")
+            }
+            def root = file('src/main/java').toPath()
+            fileTree('src/main/java').matching { include '**/*.java' }.each {
+                requireEntry(root.relativize(it.toPath()).collect { part -> part.toString() }.join('/').replaceAll(/\.java$/, '.class'))
+            }
+            def mixins = new groovy.json.JsonSlurper().parse(file('src/main/resources/mr_more_modules.mixins.json'))
+            (mixins.mixins + (mixins.client ?: [])).each {
+                requireEntry(mixins['package'].replace('.', '/') + '/' + it + '.class')
+            }
+            ['META-INF/mods.toml', 'mr_more_modules.mixins.json',
+             'assets/mr_more_modules/lang/en_us.json', 'assets/mr_more_modules/lang/zh_cn.json'].each(requireEntry)
+            if (zip.entries().any { it.name.toLowerCase().endsWith('agents.md') })
+                throw new GradleException('Local instructions leaked into JAR')
+        }
+    }
+}
+tasks.named('check') { dependsOn 'verifyDistribution' }
+
+// Development-only dependency closure. No test fixture is included on the mod's runtime classpath.
+if (project.hasProperty('matrix') || System.getenv('GITHUB_ACTIONS') == 'true') {
+    configurations { matrixFixtures { transitive = false } }
+    dependencies {
+        matrixFixtures 'maven.modrinth:modular-routers:3QDNtJUd'
+        matrixFixtures 'maven.modrinth:pneumaticcraft-repressurized:ohRZqkHb'
+        matrixFixtures 'maven.modrinth:ars-nouveau:Hw2aD01e'
+        matrixFixtures 'maven.modrinth:mekanism:uxe1WQp4'
+        matrixFixtures 'maven.modrinth:jei:8v3RFqan'
+        matrixFixtures 'maven.modrinth:mezzconfig:toOvLp8Y' // JEI runtime requirement in the matrix only
+        matrixFixtures 'maven.modrinth:curios:IPQlZkz1'
+        matrixFixtures 'maven.modrinth:jade:Fsg63VLw'
+        matrixFixtures 'maven.modrinth:geckolib:l8N3pwg6'
+    }
+    tasks.register('checkModMatrix', Exec) {
+        dependsOn 'reobfJar'
+        def run = layout.buildDirectory.dir("matrix/" + UUID.randomUUID()).get().asFile
+        doFirst {
+            def deps = new File(run, 'deps')
+            copy { from configurations.matrixFixtures; into deps }
+            def output = new File(run, 'instances')
+            commandLine 'python3', '-B', 'tools/matrix.py', deps, tasks.jar.archiveFile.get().asFile, output,
+                    '--java', javaToolchains.launcherFor(java.toolchain).get().executablePath.asFile
+        }
+        doLast {
+            copy {
+                from new File(run, 'instances/matrix.json')
+                into layout.buildDirectory.dir('test-results/matrix')
+            }
+        }
+    }
+    tasks.named('check') { dependsOn 'checkModMatrix' }
+}
+
+// Separate measurement tool, never packaged in the production mod or build/libs.
+tasks.register('compileTickSampler', JavaCompile) {
+    source = fileTree('tools/probe') { include '*.java' }
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('probe/classes')
+    javaCompiler = javaToolchains.compilerFor(java.toolchain)
+}
+tasks.register('tickSamplerJar', Jar) {
+    from tasks.named('compileTickSampler')
+    from('tools/probe') { include 'META-INF/**' }
+    archiveFileName = 'mrmm-development-sampler.jar'
+    destinationDirectory = layout.buildDirectory.dir('probe')
+}
+if (project.hasProperty('checkTools') || System.getenv('GITHUB_ACTIONS') == 'true') {
+    reobf { tickSamplerJar {} }
+    tasks.register('collectSampler', Copy) {
+        dependsOn 'reobfTickSamplerJar'
+        from tasks.named('tickSamplerJar')
+        into layout.buildDirectory.dir('test-results/benchmark')
+    }
+    tasks.named('check') { dependsOn 'collectSampler' }
+}

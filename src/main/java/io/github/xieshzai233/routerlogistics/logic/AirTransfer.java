@@ -40,16 +40,22 @@ public final class AirTransfer {
 
     public static SourceTransfer.Move regulated(boolean inbound, int tank, int tankCapacity, int stored,
             int volume, float danger, int upgrades, int hundredths) {
+        return regulated(inbound, tank, tankCapacity, stored, volume, danger, upgrades, hundredths, -1);
+    }
+
+    public static SourceTransfer.Move regulated(boolean inbound, int tank, int tankCapacity, int stored,
+            int volume, float danger, int upgrades, int hundredths, int cap) {
+        int budget = cap == -1 ? limit(upgrades) : Math.min(cap, limit(upgrades));
         int safe = capacity(volume, danger);
-        if (hundredths < 0) return plan(inbound, tank, tankCapacity, stored, safe, upgrades);
+        if (hundredths < 0) return limited(inbound, tank, tankCapacity, stored, safe, budget);
         if (safe <= 0 || hundredths > MAX_PRESSURE || stored < 0) return null;
         long product = (long) volume * hundredths;
-        if (!inbound) return plan(false, tank, tankCapacity, stored, (int) Math.min(safe, product / 100), upgrades);
+        if (!inbound) return limited(false, tank, tankCapacity, stored, (int) Math.min(safe, product / 100), budget);
         // Round the reserve up and the fill limit down. Avoid float rounding at the boundary.
         long available = stored - (product + 99) / 100;
         if (available <= 0) return null;
         return SourceTransfer.plan(stored, Math.max(stored, safe), tank, tankCapacity,
-                (int) Math.min(available, limit(upgrades)));
+                (int) Math.min(available, budget));
     }
 
     public static int capacity(int volume, float pressure) {
@@ -63,7 +69,11 @@ public final class AirTransfer {
 
     public static SourceTransfer.Move plan(boolean inbound, int tank, int tankCapacity, int machine, int safeCapacity,
                                            int upgrades) {
-        int limit = limit(upgrades);
+        return limited(inbound, tank, tankCapacity, machine, safeCapacity, limit(upgrades));
+    }
+
+    private static SourceTransfer.Move limited(boolean inbound, int tank, int tankCapacity, int machine, int safeCapacity,
+                                               int limit) {
         // A machine above its danger threshold can still be drained. Never create a vacuum.
         if (safeCapacity <= 0 || tank < 0 || machine < 0) return null;
         return inbound

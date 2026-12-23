@@ -1,5 +1,13 @@
 package io.github.xieshzai233.routerlogistics.integration;
 
+import io.github.xieshzai233.routerlogistics.compat.mekanism.ChemicalFilterEdit;
+
+import io.github.xieshzai233.routerlogistics.module.player.PlayerPowerEdit;
+
+import io.github.xieshzai233.routerlogistics.upgrade.AdaptiveStatus;
+import io.github.xieshzai233.routerlogistics.upgrade.TimingEdit;
+import io.github.xieshzai233.routerlogistics.upgrade.TimingSettings;
+
 import io.github.xieshzai233.routerlogistics.RouterLogistics;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -57,7 +65,7 @@ public final class Network {
         return new TimingSettings(b.readVarInt(), b.readVarInt());
     }
     public static void sendToServer(Object message) { CHANNEL.sendToServer(message); }
-    static void sendToPlayer(ServerPlayer player, Object message) {
+    public static void sendToPlayer(ServerPlayer player, Object message) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message);
     }
 }

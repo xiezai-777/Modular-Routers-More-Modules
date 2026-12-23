@@ -10,7 +10,11 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Verify call sites on the actual MR dependency without loading Minecraft registries. */
 class ForgeCompatibilityTest {
     private static ClassNode read(String path) throws IOException {
-        try (var stream = ForgeCompatibilityTest.class.getResourceAsStream("/me/desht/modularrouters/" + path + ".class")) {
+        return readClass("/me/desht/modularrouters/" + path);
+    }
+
+    private static ClassNode readClass(String path) throws IOException {
+        try (var stream = ForgeCompatibilityTest.class.getResourceAsStream(path + ".class")) {
             assertNotNull(stream, path);
             var node = new ClassNode();
             new ClassReader(stream).accept(node, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
@@ -55,6 +59,24 @@ class ForgeCompatibilityTest {
             assertFalse(names.contains("RouterMenuMixin"));
             assertTrue(names.containsAll(java.util.List.of(
                     "RouterMixin", "ModuleMenuMixin", "PlayerMenuMixin", "PlayerModuleMixin")));
+        }
+    }
+
+    @Test void optionalModulesStayOutOfDependencyFreeEntrySignatures() throws IOException {
+        String root = "/io/github/xieshzai233/routerlogistics/";
+        String[] optional = {"mekanism/", "mezz/jei/", "snownee/jade/", "top/theillusivec4/curios/",
+                "com/hollingsworth/arsnouveau/", "me/desht/pneumaticcraft/", "net/minecraft/client/"};
+        for (String name : new String[]{"RouterLogistics", "integration/RouterLogisticsRecipeTypes"}) {
+            var type = readClass(root + name);
+            var signatures = new java.util.ArrayList<String>(type.interfaces);
+            signatures.add(type.superName);
+            type.fields.forEach(field -> signatures.add(field.desc));
+            type.methods.forEach(method -> signatures.add(method.desc));
+            for (String signature : signatures) {
+                for (String dependency : optional) {
+                    assertFalse(signature.contains(dependency), name + ": " + signature);
+                }
+            }
         }
     }
 

@@ -1,6 +1,6 @@
 package io.github.xieshzai233.routerlogistics.client;
 
-import io.github.xieshzai233.routerlogistics.integration.FluidSettings;
+import io.github.xieshzai233.routerlogistics.module.fluid.FluidSettings;
 import me.desht.modularrouters.client.gui.module.FluidModuleScreen;
 import me.desht.modularrouters.container.ModuleMenu;
 import me.desht.modularrouters.network.ModuleSettingsMessage;

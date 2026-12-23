@@ -1,8 +1,8 @@
 package io.github.xieshzai233.routerlogistics.client;
 
-import io.github.xieshzai233.routerlogistics.integration.PlayerPowerEdit;
-import io.github.xieshzai233.routerlogistics.integration.PlayerPowerModule;
-import io.github.xieshzai233.routerlogistics.integration.PlayerPowerSettings;
+import io.github.xieshzai233.routerlogistics.module.player.PlayerPowerEdit;
+import io.github.xieshzai233.routerlogistics.module.player.PlayerPowerModule;
+import io.github.xieshzai233.routerlogistics.module.player.PlayerPowerSettings;
 import me.desht.modularrouters.client.gui.MouseOverHelp;
 import me.desht.modularrouters.client.gui.widgets.button.BackButton;
 import me.desht.modularrouters.client.util.ClientUtil;
