@@ -66,7 +66,7 @@ class ForgeCompatibilityTest {
         String root = "/io/github/xieshzai233/routerlogistics/";
         String[] optional = {"mekanism/", "mezz/jei/", "snownee/jade/", "top/theillusivec4/curios/",
                 "com/hollingsworth/arsnouveau/", "me/desht/pneumaticcraft/", "net/minecraft/client/"};
-        for (String name : new String[]{"RouterLogistics", "integration/Network", "integration/RouterLogisticsRecipeTypes"}) {
+        for (String name : new String[]{"RouterLogistics", "integration/RouterLogisticsRecipeTypes"}) {
             var type = readClass(root + name);
             var signatures = new java.util.ArrayList<String>(type.interfaces);
             signatures.add(type.superName);

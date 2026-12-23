@@ -67,8 +67,8 @@
 | 编号 | 前置与操作 | 预期 | 结果 / 证据 |
 |---|---|---|---|
 | 基线 | 原 Forge 代码、Java 17、编译和测试 | 作为原行为对照 | [基线 Actions](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51337157149) |
-| P0-01 | 模拟源/目标空满、写入前后故障、错资源、非法回报。以调用方处理 250/80/30 并执行两次 NBT 重载 | 余 140，扣 80，未知写入只记录，继续调度不重复抽取 | [退避重放回归失败](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51337732332)，[修复后复测通过](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51338259719)，最终见下方证据 |
-| P0-02 | 读取固定版本 JAR 的实际必需依赖和侧别，按组合隔离，检查公共入口方法字节码签名 | 无意外缺项，缺本体负例有明确清单 | [加入 JEI 后发现缺 Mezz Config](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51358616472)，已按 JEI 元数据加入测试前置，最终见下方证据 |
+| P0-01 | 模拟源/目标空满、写入前后故障、错资源、非法回报。以调用方处理 250/80/30 并执行两次 NBT 重载 | 余 140，扣 80，未知写入只记录，继续调度不重复抽取 | [退避重放回归失败](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51337732332)，[修复后复测通过](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51338259719)，最终 Forge 构建与测试由本轮 Actions 报告 |
+| P0-02 | 读取固定版本 JAR 的实际必需依赖和侧别，按组合隔离，检查公共入口方法字节码签名 | 无意外缺项，缺本体负例有明确清单 | [加入 JEI 后发现缺 Mezz Config](https://github.com/xiezai-777/Modular-Routers-More-Modules/actions/runs/51358616472)，已按 JEI 元数据加入测试前置，最终 Actions 见本报告交付记录 |
 | P0-03 | Forge LazyOptional 写前与写中失效、所有者移除/替换、维度实例丢失后刷新模拟 | 原引用无法继续写入，写入中失效按未知处理 | `CapabilityLeaseTest`，真实区块、维度和设备补验见下节 |
 | P1-01 | NBT 真值表、耐久、无字段、默认值与异常枚举、编解码 | 新模式可显式选择，旧行为保持 | `NbtSampleMatchTest`，游戏界面交互待实测 |
 | P1-02 | 直接加载示例 TOML，检查默认和非法值、限值、费率取整、跨维开关及预算 | 旧配置补默认，保持旧吞吐，零限制正确 | `ServerPolicyTest`，旧档升级与实际跨维缺电待实测 |
